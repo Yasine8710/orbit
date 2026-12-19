@@ -111,41 +111,29 @@
   const keyOf = (i) => (i < 9 ? String(i + 1) : "");
   let lastPtr = null, under = -1;
   const subsEl = document.getElementById("subs");
-  let subEls = [], subOn = -1, underSub = -1, subId = "";
-  function showSubs(i) {
-    const a = acts[i], id = a ? a.id + ":" + i : "";
-    if (id === subId) return;
-    subId = id;
-    subsEl.textContent = "";
-    subOn = -1;
-    underSub = -1;
-    const subs = (a && a.subs) || [];
-    subsEl.hidden = !subs.length;
-    subEls = subs.map((b, k) => {
+  // Sub-options (#133): a small row above the highlighted button.
+  const subs = window.orbit.subMenu({
+    make: (b) => {
       const el = document.createElement("div");
       el.className = "st";
-      el.setAttribute("role", "menuitem");
-      el.setAttribute("aria-label", b.label);
       el.innerHTML = svgOf(b);
-      el.addEventListener("pointermove", () => { if (k !== subOn) { selectSub(k); window.orbit.ringHover(shown, k); } });
-      el.addEventListener("pointerenter", () => (underSub = k));
-      el.addEventListener("pointerleave", () => { if (underSub === k) underSub = -1; });
-      el.addEventListener("click", (e) => { e.stopPropagation(); if (e.button === 0) window.orbit.ringPick(shown, k); });
       subsEl.appendChild(el);
       return el;
-    });
-    if (subs.length && items[i]) {
-      const c = items[i].offsetLeft + items[i].offsetWidth / 2 + row.offsetLeft, w = subs.length * 36 + 8;
-      subsEl.style.left = Math.max(w / 2 + 4, Math.min(innerWidth - w / 2 - 4, c)) + "px";
-    }
-  }
-  function selectSub(k) {
-    subOn = k;
-    subEls.forEach((el, j) => el.classList.toggle("on", j === k));
-    const a = acts[shown];
-    if (!a) return;
-    clabel.textContent = k >= 0 ? a.subs[k].label : a.label;
-    ckey.hidden = k >= 0 || shown >= 9;
+    },
+    label: (k) => {
+      const a = acts[shown];
+      if (!a) return;
+      clabel.textContent = k >= 0 ? a.subs[k].label : a.label;
+      ckey.hidden = k >= 0 || shown >= 9;
+    },
+  });
+  function showSubs(i) {
+    if (!subs.show(acts, i)) return;
+    const n = subs.els.length;
+    subsEl.hidden = !n;
+    if (!n || !items[i]) return;
+    const c = items[i].offsetLeft + items[i].offsetWidth / 2 + row.offsetLeft, w = n * 36 + 8;
+    subsEl.style.left = Math.max(w / 2 + 4, Math.min(innerWidth - w / 2 - 4, c)) + "px";
   }
   function wire(el, i) {
     el.addEventListener("pointerenter", () => (under = i));
@@ -154,7 +142,7 @@
       if (lastPtr === null) { lastPtr = { x: e.clientX, y: e.clientY }; return; } // the menu opened under a still pointer
       if (Math.hypot(e.clientX - lastPtr.x, e.clientY - lastPtr.y) < 4) return;
       lastPtr = { x: e.clientX, y: e.clientY };
-      if (i !== shown || subOn >= 0) { select(i); selectSub(-1); window.orbit.ringHover(i); }
+      if (i !== shown || subs.on >= 0) { select(i); subs.select(-1); window.orbit.ringHover(i); }
     });
     el.addEventListener("click", (e) => { e.stopPropagation(); if (e.button === 0) window.orbit.ringPick(i); });
   }
@@ -217,7 +205,7 @@
 
   // Hold right button with "Release to choose" (#124): letting go on an action runs it; anywhere else closes.
   window.orbit.onRelease(() => {
-    if (underSub >= 0) window.orbit.ringPick(shown, underSub);
+    if (subs.under >= 0) window.orbit.ringPick(shown, subs.under);
     else if (under >= 0) window.orbit.ringPick(under);
     else window.orbit.ringDismiss();
   });
@@ -236,10 +224,10 @@
       stage.classList.remove("open");
       void stage.offsetWidth;
       stage.classList.add("open");
-      subId = "";
+      subs.reset();
     }
     select(index);
-    selectSub(Number.isInteger(sub) ? sub : -1);
+    subs.select(Number.isInteger(sub) ? sub : -1);
   });
 </script>
 </body>

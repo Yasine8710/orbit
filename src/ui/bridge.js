@@ -89,6 +89,36 @@
     ringHover: (index, sub) => send("ring-hover", index, sub ?? null),
     ringPick: (index, sub) => send("ring-pick", index, sub ?? null),
     ringDismiss: () => send("ring-dismiss"),
+    // Sub-options of the highlighted action (#133), shared by the Stack, Arc and Dock. The page draws one (make, which also
+    // places it) and says what a highlight shows (label); this keeps which one is highlighted or under the pointer.
+    subMenu: ({ make, label }) => {
+      const m = { on: -1, under: -1, key: "", parent: -1, els: [] };
+      m.select = (k) => {
+        m.on = k;
+        m.els.forEach((el, j) => el.classList.toggle("on", j === k));
+        if (label) label(k);
+      };
+      m.reset = () => (m.key = "");
+      m.show = (actions, i) => {
+        const a = actions[i], key = a ? a.id + ":" + i : "";
+        if (key === m.key) return false; // same group: keys move inside it, nothing is redrawn
+        m.els.forEach((el) => el.remove());
+        Object.assign(m, { key, parent: i, on: -1, under: -1 });
+        const subs = (a && a.subs) || [];
+        m.els = subs.map((b, k) => {
+          const el = make(b, k, subs.length, i);
+          el.setAttribute("role", "menuitem");
+          el.setAttribute("aria-label", b.label);
+          el.addEventListener("pointermove", () => { if (k !== m.on) { m.select(k); send("ring-hover", m.parent, k); } });
+          el.addEventListener("pointerenter", () => (m.under = k));
+          el.addEventListener("pointerleave", () => { if (m.under === k) m.under = -1; });
+          el.addEventListener("click", (e) => { e.stopPropagation(); if (e.button === 0) send("ring-pick", m.parent, k); });
+          return el;
+        });
+        return true;
+      };
+      return m;
+    },
     onRelease: on("ring-release"),
   };
 

@@ -82,7 +82,7 @@
   const ROW = 38;
   let rows = [], built = "", current = -1, lastPtr = null, under = -1; // under: the row the pointer is on
   const side = document.getElementById("side");
-  let acts = [], subRows = [], subOn = -1, underSub = -1, sideId = "";
+  let acts = [];
 
   const ICONS = {
     translate: '<path d="M4 5h9M8.5 3v2M6 5c.5 3 2.4 5.4 5.4 7M11 5c-.6 3-3 5.6-6.5 7.4"/><path d="M12.5 20.5l4-9 4 9M14 17.5h5"/>',
@@ -119,9 +119,9 @@
         }
         if (Math.hypot(e.clientX - lastPtr.x, e.clientY - lastPtr.y) < 4) return;
         lastPtr = { x: e.clientX, y: e.clientY };
-        if (i !== current || subOn >= 0) {
+        if (i !== current || subs.on >= 0) {
           select(i);
-          selectSub(-1);
+          subs.select(-1);
           window.orbit.ringHover(i);
         }
       };
@@ -136,37 +136,22 @@
     });
   }
 
-  function showSubs(i) {
-    const a = acts[i], id = a ? a.id + ":" + i : "";
-    if (id === sideId) return;
-    sideId = id;
-    side.textContent = "";
-    subOn = -1;
-    underSub = -1;
-    const subs = (a && a.subs) || [];
-    side.hidden = !subs.length;
-    subRows = subs.map((b, k) => {
+  // Sub-options (#133): a card beside the highlighted row.
+  const subs = window.orbit.subMenu({
+    make: (b) => {
       const el = document.createElement("div");
       el.className = "srow";
-      el.setAttribute("role", "menuitem");
-      el.setAttribute("aria-label", b.label);
       el.innerHTML = icon(b) + "<span></span>";
       el.querySelector("span").textContent = b.label;
-      el.addEventListener("pointermove", () => { if (k !== subOn) { selectSub(k); window.orbit.ringHover(current, k); } });
-      el.addEventListener("pointerenter", () => (underSub = k));
-      el.addEventListener("pointerleave", () => { if (underSub === k) underSub = -1; });
-      el.addEventListener("click", (e) => { if (e.button === 0) window.orbit.ringPick(current, k); });
       side.appendChild(el);
       return el;
-    });
-    if (subs.length) {
-      const h = subs.length * 34 + 12;
-      side.style.top = Math.max(0, Math.min(8 + i * ROW - 6, innerHeight - h - 2)) + "px";
-    }
-  }
-  function selectSub(k) {
-    subOn = k;
-    subRows.forEach((el, j) => el.classList.toggle("on", j === k));
+    },
+  });
+  function showSubs(i) {
+    if (!subs.show(acts, i)) return;
+    const n = subs.els.length;
+    side.hidden = !n;
+    if (n) side.style.top = Math.max(0, Math.min(8 + i * ROW - 6, innerHeight - (n * 34 + 12) - 2)) + "px";
   }
 
   function select(index) {
@@ -184,7 +169,7 @@
 
   // Hold right button with "Release to choose" (#124): letting go on a row runs it; anywhere else closes.
   window.orbit.onRelease(() => {
-    if (underSub >= 0) window.orbit.ringPick(current, underSub);
+    if (subs.under >= 0) window.orbit.ringPick(current, subs.under);
     else if (under >= 0) window.orbit.ringPick(under);
     else window.orbit.ringDismiss();
   });
@@ -192,7 +177,7 @@
   window.orbit.onState(({ actions, index, sub, reveal }) => {
     lastPtr = null;
     acts = actions;
-    if (reveal) sideId = "";
+    if (reveal) subs.reset();
     const sig = JSON.stringify(actions.map((x) => x.id + ":" + x.label).sort());
     if (sig !== built) { // a custom action was added, renamed or removed: rebuild
       rows.forEach((el) => el.remove());
@@ -208,7 +193,7 @@
       void stage.offsetWidth;
       stage.classList.add("open");
     } else select(index);
-    selectSub(Number.isInteger(sub) ? sub : -1);
+    subs.select(Number.isInteger(sub) ? sub : -1);
   });
 </script>
 </body>

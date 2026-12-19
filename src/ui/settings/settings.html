@@ -1023,7 +1023,7 @@
       card.dataset.parent = a.parent || "";
       parent.onchange = () => { card.dataset.parent = parent.value; refreshActions(); save(); };
       where.append("Show in", parent);
-      card.insertBefore(where, prompt);
+      prompt.before(where);
     }
     return card;
   }
@@ -1088,6 +1088,15 @@
   }
   // Each own action can sit under a visible built-in or under a top-level own action; one that has sub-options stays
   // on the menu, so nothing nests deeper than one level.
+  // One "Show in" choice for card c. Each action holds at most MAX_SUB sub-options: the count shows, a full one is disabled.
+  function parentOption(c, own, v, text) {
+    if (!v) return new Option(text, v);
+    const mine = c.dataset.parent === v;
+    const used = own.filter((o) => o !== c && o.dataset.parent === v).length;
+    const opt = new Option(text + " (" + (used + Number(mine)) + "/" + MAX_SUB + ")", v);
+    opt.disabled = used >= MAX_SUB && !mine;
+    return opt;
+  }
   function refreshParents() {
     const own = [...$("actlist").querySelectorAll(".act")];
     const builtins = [...$("builtinlist").querySelectorAll(".act")]; // a hidden one keeps its sub-options for later
@@ -1097,13 +1106,7 @@
       const hasSubs = own.some((o) => o !== c && o.dataset.parent === c.dataset.id);
       const choices = [["", "Main menu"], ...builtins.map((b) => [b.dataset.id, label(b)]), ...own.filter((o) => o !== c && !o.dataset.parent).map((o) => [o.dataset.id, label(o)])];
       sel.textContent = "";
-      for (const [v, t] of choices) {
-        // Each action holds at most MAX_SUB sub-options: show the count, and a full one cannot be picked.
-        const used = v ? own.filter((o) => o !== c && o.dataset.parent === v).length : 0;
-        const opt = new Option(v ? t + " (" + (used + (c.dataset.parent === v ? 1 : 0)) + "/" + MAX_SUB + ")" : t, v);
-        opt.disabled = v !== "" && used >= MAX_SUB && c.dataset.parent !== v;
-        sel.add(opt);
-      }
+      for (const [v, t] of choices) sel.add(parentOption(c, own, v, t));
       const keep = !hasSubs && choices.some(([v]) => v === c.dataset.parent);
       c.dataset.parent = keep ? c.dataset.parent : "";
       sel.value = c.dataset.parent;

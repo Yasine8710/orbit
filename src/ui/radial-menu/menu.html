@@ -337,7 +337,7 @@
       arm.style.transition = hl.style.transition = "none";
       arm.style.transform = "rotate(" + angle + "deg)";
       hl.style.transform = "rotate(" + -angle + "deg)";
-      void arm.offsetWidth;
+      arm.getBoundingClientRect(); // applies the jump before the transition comes back
       arm.style.transition = hl.style.transition = "";
       shown = -1;
       stage.classList.remove("open");

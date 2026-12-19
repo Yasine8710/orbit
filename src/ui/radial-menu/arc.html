@@ -106,42 +106,27 @@
   const keyOf = (i) => (i < 9 ? String(i + 1) : "");
   let lastPtr = null, under = -1;
   // Sub-options (#133): where the bubbles are, so a fan can go beyond the highlighted one.
-  let geo = null, subEls = [], subOn = -1, underSub = -1, subId = "";
-  function showSubs(i) {
-    const a = acts[i], id = a ? a.id + ":" + i : "";
-    if (id === subId) return;
-    subId = id;
-    subEls.forEach((el) => el.remove());
-    subOn = -1;
-    underSub = -1;
-    const subs = (a && a.subs) || [];
-    const t = geo ? geo.angles[i] : 0, r = geo ? geo.R + 52 : 0, gap = 36 / (r || 1);
-    subEls = subs.map((b, k) => {
-      const u = t + (k - (subs.length - 1) / 2) * gap;
+  let geo = null;
+  // Sub-options (#133): a fan beyond the highlighted bubble, in its direction.
+  const subs = window.orbit.subMenu({
+    make: (b, k, n, i) => {
+      const r = geo.R + 52, u = geo.angles[i] + (k - (n - 1) / 2) * (36 / r);
       const el = document.createElement("div");
       el.className = "st glass";
       el.style.setProperty("--k", k);
       el.style.left = geo.cx + r * Math.cos(u) + "px";
       el.style.top = geo.cy + r * Math.sin(u) + "px";
-      el.setAttribute("role", "menuitem");
-      el.setAttribute("aria-label", b.label);
       el.innerHTML = svgOf(b);
-      el.addEventListener("pointermove", () => { if (k !== subOn) { selectSub(k); window.orbit.ringHover(shown, k); } });
-      el.addEventListener("pointerenter", () => (underSub = k));
-      el.addEventListener("pointerleave", () => { if (underSub === k) underSub = -1; });
-      el.addEventListener("click", (e) => { e.stopPropagation(); if (e.button === 0) window.orbit.ringPick(shown, k); });
       stage.appendChild(el);
       return el;
-    });
-  }
-  function selectSub(k) {
-    subOn = k;
-    subEls.forEach((el, j) => el.classList.toggle("on", j === k));
-    const a = acts[shown];
-    if (!a) return;
-    clabel.textContent = k >= 0 ? a.subs[k].label : a.label;
-    ckey.hidden = k >= 0 || shown >= 9;
-  }
+    },
+    label: (k) => {
+      const a = acts[shown];
+      if (!a) return;
+      clabel.textContent = k >= 0 ? a.subs[k].label : a.label;
+      ckey.hidden = k >= 0 || shown >= 9;
+    },
+  });
   function wire(el, i) {
     el.addEventListener("pointerenter", () => (under = i));
     el.addEventListener("pointerleave", () => { if (under === i) under = -1; });
@@ -149,7 +134,7 @@
       if (lastPtr === null) { lastPtr = { x: e.clientX, y: e.clientY }; return; } // the menu opened under a still pointer
       if (Math.hypot(e.clientX - lastPtr.x, e.clientY - lastPtr.y) < 4) return;
       lastPtr = { x: e.clientX, y: e.clientY };
-      if (i !== shown || subOn >= 0) { select(i); selectSub(-1); window.orbit.ringHover(i); }
+      if (i !== shown || subs.on >= 0) { select(i); subs.select(-1); window.orbit.ringHover(i); }
     });
     el.addEventListener("click", (e) => { e.stopPropagation(); if (e.button === 0) window.orbit.ringPick(i); });
   }
@@ -168,7 +153,7 @@
     const cy = down ? Math.min(Math.max(origin[1], back + pad), H - R - pad) : Math.max(Math.min(origin[1], H - back - pad), R + pad);
     const step = n > 1 ? span / (n - 1) : 0;
     geo = { cx, cy, R, angles: [] };
-    subId = "";
+    subs.reset();
     items = actions.map((a, i) => {
       const t = down ? Math.PI / 2 + span / 2 - i * step : -Math.PI / 2 - span / 2 + i * step; // always left to right
       geo.angles.push(t);
@@ -205,12 +190,12 @@
       ckey.hidden = index >= 9;
       shown = index;
     }
-    showSubs(index);
+    subs.show(acts, index);
   }
 
   // Hold right button with "Release to choose" (#124): letting go on an action runs it; anywhere else closes.
   window.orbit.onRelease(() => {
-    if (underSub >= 0) window.orbit.ringPick(shown, underSub);
+    if (subs.under >= 0) window.orbit.ringPick(shown, subs.under);
     else if (under >= 0) window.orbit.ringPick(under);
     else window.orbit.ringDismiss();
   });
@@ -227,7 +212,7 @@
       stage.classList.add("open");
     }
     select(index);
-    selectSub(Number.isInteger(sub) ? sub : -1);
+    subs.select(Number.isInteger(sub) ? sub : -1);
   });
 </script>
 </body>
