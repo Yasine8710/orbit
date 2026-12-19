@@ -140,6 +140,11 @@ pub const DEFAULT_HOLD_MS: u16 = 350;
 pub const MIN_MENU_SCALE: u16 = 70;
 pub const MAX_MENU_SCALE: u16 = 150;
 pub const DEFAULT_MENU_SCALE: u16 = 100;
+/// Result card size the user dragged it to (#142), in logical pixels without the shadow margin; 0 means it fits its text.
+pub const MIN_POPUP_WIDTH: u16 = 280;
+pub const MAX_POPUP_WIDTH: u16 = 1600;
+pub const MIN_POPUP_HEIGHT: u16 = 120;
+pub const MAX_POPUP_HEIGHT: u16 = 1400;
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -185,6 +190,8 @@ pub struct Settings {
     /// Hold right button only: letting go runs the action under the pointer, anywhere else closes the menu (#124).
     pub hold_release: bool,
     pub menu_scale: u16,
+    pub popup_width: u16,
+    pub popup_height: u16,
 }
 
 impl Default for Settings {
@@ -228,6 +235,8 @@ impl Default for Settings {
             hold_ms: DEFAULT_HOLD_MS,
             hold_release: false,
             menu_scale: DEFAULT_MENU_SCALE,
+            popup_width: 0,
+            popup_height: 0,
         }
     }
 }
@@ -837,6 +846,18 @@ pub fn validate_settings(input: &Value) -> Result<Settings, String> {
             _ => return Err("Menu size is not valid.".into()),
         },
     };
+    let size = |key: &str, min: u16, max: u16| -> Result<u16, String> {
+        match o.get(key) {
+            None => Ok(0),
+            Some(v) => match v.as_u64() {
+                Some(0) => Ok(0),
+                Some(n) if (min as u64..=max as u64).contains(&n) => Ok(n as u16),
+                _ => Err("Answer box size is not valid.".into()),
+            },
+        }
+    };
+    let popup_width = size("popupWidth", MIN_POPUP_WIDTH, MAX_POPUP_WIDTH)?;
+    let popup_height = size("popupHeight", MIN_POPUP_HEIGHT, MAX_POPUP_HEIGHT)?;
 
     Ok(Settings {
         language,
@@ -877,6 +898,8 @@ pub fn validate_settings(input: &Value) -> Result<Settings, String> {
         hold_ms,
         hold_release: flag("holdRelease", false),
         menu_scale,
+        popup_width,
+        popup_height,
     })
 }
 
@@ -921,6 +944,10 @@ pub fn validate_settings_with_current(
     }
     if !o.is_some_and(|m| m.contains_key("popupTextDir")) {
         next.popup_text_dir = current.popup_text_dir;
+    }
+    // Set by dragging the card, not by the Settings page, which leaves these keys out.
+    if !o.is_some_and(|m| m.contains_key("popupWidth") && m.contains_key("popupHeight")) {
+        (next.popup_width, next.popup_height) = (current.popup_width, current.popup_height);
     }
     Ok(next)
 }
@@ -1579,6 +1606,38 @@ mod tests {
                 "Menu size is not valid."
             );
         }
+    }
+
+    #[test]
+    fn popup_size_validates_and_survives_a_settings_page_save() {
+        let mut v = valid();
+        v["popupWidth"] = json!(520);
+        v["popupHeight"] = json!(0);
+        let s = validate_settings(&v).unwrap();
+        assert_eq!((s.popup_width, s.popup_height), (520, 0));
+        for (k, bad) in [
+            ("popupWidth", 279),
+            ("popupWidth", 1601),
+            ("popupHeight", 119),
+        ] {
+            let mut v = valid();
+            v[k] = json!(bad);
+            assert_eq!(
+                validate_settings(&v).unwrap_err(),
+                "Answer box size is not valid."
+            );
+        }
+        // The Settings page sends no size: the dragged size stays.
+        let current = Settings {
+            popup_width: 600,
+            popup_height: 500,
+            ..Settings::default()
+        };
+        let mut page = valid();
+        page.as_object_mut().unwrap().remove("popupWidth");
+        page.as_object_mut().unwrap().remove("popupHeight");
+        let next = validate_settings_with_current(&page, &current).unwrap();
+        assert_eq!((next.popup_width, next.popup_height), (600, 500));
     }
 
     #[test]

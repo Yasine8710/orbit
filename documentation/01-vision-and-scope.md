@@ -77,6 +77,7 @@ Orbit stays what it is: a quiet glass instrument at the cursor. Select text anyw
 | Linux: in a terminal, Orbit reads the selection without Ctrl+C and replaces with Ctrl+Shift+V | Ctrl+C would stop the running program |
 | Linux on Wayland (GNOME): Orbit's shortcuts are GNOME custom shortcuts; GNOME asks once before the first screenshot; its remote-control sign shows for a moment when Orbit sends Ctrl+C or Ctrl+V; while the ring or a card is open Orbit holds the keyboard, and the first key typed into the app is passed on; after a click into another app the ring and card keys stop until Orbit is opened again | Wayland lets apps grab keys, see the pointer and send keys only through the desktop's own channels |
 | Linux: a default shortcut the desktop already uses moves to its fallback at start and is saved (Ubuntu opens a terminal with `Ctrl+Alt+T`, so Translate and read aloud becomes `Ctrl+Alt+Shift+T`); a key the user chose is kept and Settings says it is taken, as on Windows | Issue #119. Without it Orbit opened Settings at every start on Ubuntu, for a key the user never picked |
+| The answer card moves by dragging its header and resizes from a corner grip; the size is remembered, a double-click on the grip fits it to the text again (#141, #142) | Asked for by users: a long answer needs a bigger box without scaling the whole menu |
 
 Anything else that differs is a bug.
 
