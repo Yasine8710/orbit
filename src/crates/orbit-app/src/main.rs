@@ -67,7 +67,10 @@ pub enum Ev {
     ShowPopup(Popup, Option<CancellationToken>),
     Partial(String),
     ClosePopup,
-    AskText(tokio::sync::oneshot::Sender<String>),
+    /// Opens the paste box for the named action; the answer is the text, or "" if cancelled.
+    AskText(tokio::sync::oneshot::Sender<String>, String),
+    /// The text an action works on, quoted at the top of the card. Shown on screen only, never logged.
+    CardSource(String),
     Warm,
     RefreshUi,
     OpenSettings,
@@ -212,6 +215,8 @@ struct RingState {
 
 struct CardState {
     kind: &'static str,
+    /// What the current action works on, for the quote under the card's title.
+    source: String,
     last_text: String,
     following: bool,
     pinned: bool,
@@ -231,6 +236,7 @@ impl Default for CardState {
     fn default() -> Self {
         CardState {
             kind: "loading",
+            source: String::new(),
             last_text: String::new(),
             following: false,
             pinned: false,
@@ -536,10 +542,11 @@ impl App {
         &mut self,
         target: &EventLoopWindowTarget<Ev>,
         tx: tokio::sync::oneshot::Sender<String>,
+        action: &str,
     ) {
         self.settle_manual(String::new()); // a box that is already open is abandoned
-        const W: f64 = 468.0; // card 420 plus a 24px transparent margin for its shadow
-        const H: f64 = 316.0;
+        const W: f64 = 488.0; // field 440 plus a 24px transparent margin for its shadow
+        const H: f64 = 236.0; // room for the field to grow to five lines and the hint under it
         let html = include_str!("../../../ui/manual-input/manual.html");
         let mut w = Overlay::new(
             target,
@@ -558,6 +565,7 @@ impl App {
             pw as u32,
             ph as u32,
         );
+        w.emit("manual-state", &json!({ "action": action }));
         w.show_focused();
         self.manual = Some(w);
         self.manual_tx = Some(tx);
@@ -1148,6 +1156,7 @@ impl App {
         payload["fontSize"] = json!(cfg.popup_font_size);
         payload["textAlign"] = json!(cfg.popup_text_align);
         payload["textDir"] = json!(cfg.popup_text_dir);
+        payload["source"] = json!(self.cs.source);
         let visible = self.card.as_ref().is_some_and(|c| c.visible);
         if let Some(c) = self.card.as_mut() {
             c.emit("popup-state", &payload);
@@ -2191,7 +2200,8 @@ fn main() {
             }
             Ev::Warm => app.warm_up(target),
             Ev::RefreshUi => app.refresh_ui(target),
-            Ev::AskText(tx) => app.ask_text(target, tx),
+            Ev::AskText(tx, action) => app.ask_text(target, tx, &action),
+            Ev::CardSource(text) => app.cs.source = text,
             Ev::SpeakKey(t) => app.speak_key(target, t),
             Ev::StopSpeaking => app.stop_speaking(),
             Ev::SpeakText(text, translate) => {
