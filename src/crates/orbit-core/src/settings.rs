@@ -2,7 +2,7 @@
 //! Validation reads a `serde_json::Value` so it behaves like Orbit's on loosely typed files.
 use crate::actions::{
     default_prompt, is_builtin, ActionKind, BuiltinOverride, BuiltinOverrides, CustomAction,
-    RewriteTone, BUILTIN, MAX_CUSTOM_ACTIONS, MAX_SUB_ACTIONS, MAX_SUB_TOTAL,
+    RewriteTone, BUILTIN, MAX_CUSTOM_ACTIONS, MAX_RING_ACTIONS, MAX_SUB_ACTIONS, MAX_SUB_TOTAL,
 };
 use regex::Regex;
 use serde::{Deserialize, Serialize};
@@ -483,7 +483,7 @@ pub fn validate_custom_actions(input: Option<&Value>) -> Result<Vec<CustomAction
     Ok(out)
 }
 
-/// #133: at most 4 actions on the menu; sub-options sit under a built-in or a top-level custom action, one level deep.
+/// #133: at most 12 own actions on the menu (#149: the visible total is checked with the built-ins); sub-options sit under a built-in or a top-level custom action, one level deep.
 fn check_parents(list: &[CustomAction]) -> Result<(), String> {
     let top: Vec<&str> = list
         .iter()
@@ -754,6 +754,10 @@ pub fn validate_settings(input: &Value) -> Result<Settings, String> {
     let hidden = builtins.values().filter(|b| b.hidden == Some(true)).count();
     if hidden >= BUILTIN.len() && custom.is_empty() {
         return Err("Keep at least one action.".into());
+    }
+    let top = custom.iter().filter(|c| c.parent.is_none()).count();
+    if BUILTIN.len() - hidden.min(BUILTIN.len()) + top > MAX_RING_ACTIONS {
+        return Err(format!("At most {MAX_RING_ACTIONS} actions on the menu."));
     }
 
     let secs = match o.get("popupAutoCloseSeconds") {
@@ -1122,10 +1126,13 @@ mod tests {
         .is_err());
         let dup = json!([{ "id": "a", "label": "A", "prompt": "p" }, { "id": "a", "label": "B", "prompt": "p" }]);
         assert!(validate_custom_actions(Some(&dup)).is_err());
-        let five: Vec<Value> = (0..5)
-            .map(|i| json!({ "id": format!("a{i}"), "label": "A", "prompt": "p" }))
-            .collect();
-        assert!(validate_custom_actions(Some(&Value::Array(five))).is_err());
+        let many = |n: usize| -> Value {
+            (0..n)
+                .map(|i| json!({ "id": format!("a{i}"), "label": "A", "prompt": "p" }))
+                .collect()
+        };
+        assert!(validate_custom_actions(Some(&many(12))).is_ok()); // #149: the menu total is checked with the built-ins
+        assert!(validate_custom_actions(Some(&many(13))).is_err());
     }
 
     #[test]
@@ -1274,6 +1281,28 @@ mod tests {
         assert_eq!(
             validate_settings(&v).unwrap_err(),
             "Keep at least one action."
+        );
+    }
+
+    #[test]
+    fn hidden_builtins_free_menu_slots() {
+        let mut v = valid();
+        let hide = |n: usize| -> Map<String, Value> {
+            BUILTIN[..n]
+                .iter()
+                .map(|(id, _)| ((*id).to_string(), json!({ "hidden": true })))
+                .collect()
+        };
+        let own: Vec<Value> = (0..8)
+            .map(|i| json!({ "id": format!("c{i}"), "label": "A", "prompt": "B" }))
+            .collect();
+        v["customActions"] = Value::Array(own);
+        v["builtinOverrides"] = Value::Object(hide(4)); // 4 built-ins + 8 own = 12
+        assert_eq!(validate_settings(&v).unwrap().custom_actions.len(), 8);
+        v["builtinOverrides"] = Value::Object(hide(3)); // 5 + 8 = 13
+        assert_eq!(
+            validate_settings(&v).unwrap_err(),
+            "At most 12 actions on the menu."
         );
     }
 

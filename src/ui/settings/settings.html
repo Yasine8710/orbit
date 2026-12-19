@@ -580,8 +580,10 @@
     for (const l of list) add(l.code, l.native);
     sel.value = current;
   }
-  // Keep in step with MAX_CUSTOM_ACTIONS, MAX_SUB_ACTIONS and MAX_SUB_TOTAL in orbit-core actions.rs (#133).
-  const MAX_CUSTOM = 4, MAX_SUB = 6, MAX_SUB_TOTAL = 24;
+  // Keep in step with MAX_RING_ACTIONS, MAX_SUB_ACTIONS and MAX_SUB_TOTAL in orbit-core actions.rs (#133).
+  const MAX_RING = 12, MAX_SUB = 6, MAX_SUB_TOTAL = 24;
+  // Slots left for top-level own actions: hidden built-ins free theirs (#149).
+  const ownRoom = () => MAX_RING - [...$("builtinlist").querySelectorAll(".act")].filter((c) => !c.hidden).length;
   let providers = [], hasKey = {}, defaults = {}, loaded = false, provider = "", savedVoice = "";
   let actionIcons = [], typeIcons = {};
 
@@ -1090,7 +1092,11 @@
   // on the menu, so nothing nests deeper than one level.
   // One "Show in" choice for card c. Each action holds at most MAX_SUB sub-options: the count shows, a full one is disabled.
   function parentOption(c, own, v, text) {
-    if (!v) return new Option(text, v);
+    if (!v) {
+      const opt = new Option(text, v);
+      opt.disabled = !!c.dataset.parent && own.filter((o) => !o.dataset.parent).length >= ownRoom();
+      return opt;
+    }
     const mine = c.dataset.parent === v;
     const used = own.filter((o) => o !== c && o.dataset.parent === v).length;
     const opt = new Option(text + " (" + (used + Number(mine)) + "/" + MAX_SUB + ")", v);
@@ -1117,8 +1123,9 @@
     refreshParents();
     const own = [...$("actlist").querySelectorAll(".act")];
     const n = own.filter((c) => !c.dataset.parent).length;
-    $("actadd").disabled = n >= MAX_CUSTOM && own.length - n >= MAX_SUB_TOTAL;
-    $("actcap").textContent = n + " of " + MAX_CUSTOM + " used";
+    const room = ownRoom();
+    $("actadd").disabled = n >= room && own.length - n >= MAX_SUB_TOTAL;
+    $("actcap").textContent = n + " of " + Math.max(room, n) + " used";
     // Hidden default actions can be restored from the line under the list.
     const gone = [...$("builtinlist").querySelectorAll(".act")].filter((c) => c.hidden);
     $("hiddenrow").hidden = !gone.length;
@@ -1128,6 +1135,7 @@
       b.type = "button";
       b.className = "link";
       b.textContent = "Restore " + c.querySelector("input").value;
+      b.disabled = n >= ownRoom(); // the menu is full: restoring would push it past 12
       b.onclick = () => { c.hidden = false; refreshActions(); save(); };
       $("hiddenlist").appendChild(b);
     }
@@ -1171,11 +1179,11 @@
   }
   $("actadd").onclick = () => {
     const id = "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-    // The menu holds 4 own actions; past that a new one starts as a sub-option of the first action with room.
+    // While the menu has room a new action goes on it; past that it starts as a sub-option of the first action with room.
     const own = [...$("actlist").querySelectorAll(".act")];
     const top = own.filter((c) => !c.dataset.parent).length;
     const room = [...$("builtinlist").querySelectorAll(".act")].filter((c) => !c.hidden).map((c) => c.dataset.id).find((p) => own.filter((c) => c.dataset.parent === p).length < MAX_SUB);
-    const card = actionCard({ id, label: "New action", prompt: NEW_PROMPT, parent: top < MAX_CUSTOM ? "" : room });
+    const card = actionCard({ id, label: "New action", prompt: NEW_PROMPT, parent: top < ownRoom() ? "" : room });
     $("actlist").appendChild(card);
     refreshActions();
     const input = card.querySelector("input");
