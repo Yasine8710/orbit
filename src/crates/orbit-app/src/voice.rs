@@ -82,7 +82,7 @@ impl RecorderWin {
         target: &EventLoopWindowTarget<Ev>,
         proxy: EventLoopProxy<Ev>,
         ctx: &mut WebContext,
-    ) -> RecorderWin {
+    ) -> Option<RecorderWin> {
         let window = WindowBuilder::new()
             .with_title("Orbit recorder")
             .with_visible(false)
@@ -126,8 +126,16 @@ impl RecorderWin {
                 wry::PermissionKind::Microphone => wry::PermissionResponse::Allow,
                 _ => wry::PermissionResponse::Deny,
             })
-            .build_in(&window)
-            .expect("recorder webview");
+            .build_in(&window);
+        // WebView2 can time out when the PC is busy (seen 2026-12-19): no recorder this time, Orbit keeps running and
+        // the next voice press tries again.
+        let view = match view {
+            Ok(v) => v,
+            Err(e) => {
+                eprintln!("recorder webview failed: {e}");
+                return None;
+            }
+        };
         // WebKitGTK answers getUserMedia only with media streams on; the permission handler above still decides (F-87).
         #[cfg(target_os = "linux")]
         if let Some(s) = crate::platform::webkit_settings(&view) {
@@ -135,14 +143,14 @@ impl RecorderWin {
             s.set_enable_media_stream(true);
             crate::sys::webkit::allow_hidden_microphone(&s);
         }
-        RecorderWin {
+        Some(RecorderWin {
             _window: window,
             view,
             #[cfg(target_os = "linux")]
             _ctx: own,
             loaded: false,
             pending: vec![],
-        }
+        })
     }
 
     pub fn on_loaded(&mut self) {
@@ -182,7 +190,7 @@ impl App {
 
     fn ensure_recorder(&mut self, target: &EventLoopWindowTarget<Ev>) {
         if self.voice.rec.is_none() {
-            self.voice.rec = Some(RecorderWin::new(target, self.proxy.clone(), &mut self.web));
+            self.voice.rec = RecorderWin::new(target, self.proxy.clone(), &mut self.web);
         }
     }
 
@@ -199,8 +207,9 @@ impl App {
 
     fn start_recording(&mut self, target: &EventLoopWindowTarget<Ev>, id: u64) {
         self.ensure_recorder(target);
-        if let Some(r) = self.voice.rec.as_mut() {
-            r.emit("voice-rec-start", &json!(id));
+        match self.voice.rec.as_mut() {
+            Some(r) => r.emit("voice-rec-start", &json!(id)),
+            None => self.voice_fail(target, mic_text("error")), // the recorder page could not start this time
         }
     }
 

@@ -1097,7 +1097,13 @@
       const hasSubs = own.some((o) => o !== c && o.dataset.parent === c.dataset.id);
       const choices = [["", "Main menu"], ...builtins.map((b) => [b.dataset.id, label(b)]), ...own.filter((o) => o !== c && !o.dataset.parent).map((o) => [o.dataset.id, label(o)])];
       sel.textContent = "";
-      for (const [v, t] of choices) sel.add(new Option(t, v));
+      for (const [v, t] of choices) {
+        // Each action holds at most MAX_SUB sub-options: show the count, and a full one cannot be picked.
+        const used = v ? own.filter((o) => o !== c && o.dataset.parent === v).length : 0;
+        const opt = new Option(v ? t + " (" + (used + (c.dataset.parent === v ? 1 : 0)) + "/" + MAX_SUB + ")" : t, v);
+        opt.disabled = v !== "" && used >= MAX_SUB && c.dataset.parent !== v;
+        sel.add(opt);
+      }
       const keep = !hasSubs && choices.some(([v]) => v === c.dataset.parent);
       c.dataset.parent = keep ? c.dataset.parent : "";
       sel.value = c.dataset.parent;
