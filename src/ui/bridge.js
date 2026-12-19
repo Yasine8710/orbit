@@ -120,7 +120,30 @@
       return m;
     },
     onRelease: on("ring-release"),
+    // #148: a hidden window paints nothing, so the open animation waits for "menu-shown" and then for real frames.
+    reveal: (el) => {
+      shownEl = el;
+      el.classList.remove("open");
+      el.style.opacity = "0";
+    },
   };
+  let shownEl = null;
+  on("menu-shown")(() => {
+    const el = shownEl;
+    if (!el) return;
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      el.style.opacity = "";
+      void el.offsetWidth;
+      el.classList.add("open");
+    }));
+  });
+  // Leave an empty last frame, so the next show does not flash the old menu.
+  on("menu-hide")(() => {
+    if (shownEl) {
+      shownEl.classList.remove("open");
+      shownEl.style.opacity = "0";
+    }
+  });
 
   // Bundled Vazirmatn font: injected only for the Persian (`fa`) interface.
   const injectFont = () => {
