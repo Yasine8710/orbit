@@ -277,6 +277,10 @@
           <div class="ctl"><select id="menustyle" style="width:160px"><option value="ring">Ring</option><option value="list">Stack</option><option value="arc">Arc</option><option value="dock">Dock</option></select></div>
         </div>
         <div class="row">
+          <label class="name" for="menuscale">Menu size<small>How big the action menu looks on screen</small></label>
+          <div class="ctl"><input id="menuscale" type="range" min="70" max="150" step="5" /><span id="menuscalelabel" class="val"></span></div>
+        </div>
+        <div class="row">
           <label class="name" for="selbtn">Floating selection button<small>Show a small Orbit button near text you select. The Orbit mark opens the menu; the other half runs the action that fits: Translate for a word, Explain for a sentence, Summarize for a paragraph</small></label>
           <div class="ctl"><input id="selbtn" class="switch" type="checkbox" role="switch" aria-checked="false" /></div>
         </div>
@@ -744,6 +748,11 @@
     $("holdlabel").textContent = r.value + " ms";
     r.style.setProperty("--p", ((r.value - r.min) / (r.max - r.min)) * 100 + "%");
   };
+  const showScale = () => {
+    const r = $("menuscale");
+    $("menuscalelabel").textContent = r.value + "%";
+    r.style.setProperty("--p", ((r.value - r.min) / (r.max - r.min)) * 100 + "%");
+  };
   const showRate = () => {
     const r = $("rate");
     $("ratelabel").textContent = parseFloat(r.value).toFixed(1) + "x";
@@ -797,6 +806,8 @@
     $("theme").value = d.settings.theme;
     $("popupfollow").checked = d.settings.popupFollowPointer;
     $("menustyle").value = d.settings.menuStyle;
+    $("menuscale").value = d.settings.menuScale;
+    showScale();
     $("selbtn").checked = d.settings.selectionButton;
     $("selbtn").setAttribute("aria-checked", String(d.settings.selectionButton));
     $("mousetrig").value = d.settings.mouseTrigger;
@@ -1171,6 +1182,7 @@
       theme: $("theme").value,
       popupFollowPointer: $("popupfollow").checked,
       menuStyle: $("menustyle").value,
+      menuScale: parseInt($("menuscale").value, 10),
       selectionButton: $("selbtn").checked,
       mouseTrigger: $("mousetrig").value,
       holdMs: parseInt($("holdms").value, 10),
@@ -1228,6 +1240,7 @@
   $("theme").onchange = save;
   $("popupfollow").onchange = save;
   $("menustyle").onchange = save;
+  $("menuscale").oninput = () => { showScale(); later(); };
   $("keepalive").onchange = save;
   $("selbtn").onchange = () => {
     $("selbtn").setAttribute("aria-checked", String($("selbtn").checked));

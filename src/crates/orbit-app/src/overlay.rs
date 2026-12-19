@@ -326,6 +326,11 @@ impl Overlay {
     }
 
     /// Moves and resizes in physical pixels, only when something changed, so following never flickers.
+    /// Page zoom: the menu size setting scales the whole page, pointer coordinates included.
+    pub fn zoom(&self, factor: f64) {
+        let _ = self.view.zoom(factor);
+    }
+
     pub fn set_bounds(&self, x: i32, y: i32, w: u32, h: u32) {
         let pos = self.window.outer_position().ok();
         let size = self.window.inner_size();
