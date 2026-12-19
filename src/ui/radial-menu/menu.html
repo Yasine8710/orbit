@@ -66,14 +66,15 @@
   #clabel.swap { animation: swap 200ms var(--ease-out) both; }
   kbd { font: 600 11px/1 var(--font); padding: 3px 7px; border-radius: 6px; color: var(--ink-2); background: rgba(var(--sh), 0.07); box-shadow: inset 0 0 0 1px var(--edge); direction: ltr; unicode-bidi: isolate; }
 
-  .item { position: absolute; width: 40px; height: 40px; margin: -20px 0 0 -20px; display: grid; place-items: center; z-index: 2; isolation: isolate; color: var(--ink-2); transition: color 120ms var(--ease-out), transform 160ms var(--ease-out); }
+  .item { position: absolute; width: 40px; height: 40px; margin: -20px 0 0 -20px; display: grid; place-items: center; z-index: 2; color: var(--ink-2); transition: color 120ms var(--ease-out), transform 160ms var(--ease-out); }
   .item svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
   .item.on { color: var(--accent); transform: scale(1.16); }
 
   /* #133: the highlight sits on the action under the pointer at once, no bead travelling round the ring. */
-  .item::before {
-    content: ""; position: absolute; left: -7px; top: -7px; width: 54px; height: 54px; border-radius: 50%; z-index: -1;
-    opacity: 0; transform: scale(0.6); transition: opacity 120ms var(--ease-out), transform 160ms var(--ease-out);
+  /* One highlight disc glides to the action under the pointer: quick and without bounce, so it never lags (#133). */
+  #arm { position: absolute; left: 124px; top: 124px; width: 0; height: 0; z-index: 1; transition: transform 150ms var(--ease-out); }
+  #hl {
+    left: -23px; top: -113px; width: 46px; height: 46px; border-radius: 50%; transition: transform 150ms var(--ease-out);
     background: radial-gradient(circle at 34% 26%, rgba(255, 255, 255, 0.98), rgba(255, 255, 255, 0.5) 42%, var(--bead-tint) 100%);
     box-shadow:
       inset 0 1.5px 0 #fff,
@@ -82,10 +83,20 @@
       0 0 0 0.5px var(--edge),
       0 6px 14px -3px rgba(var(--sh), 0.35);
   }
-  .item.on::before { opacity: 1; transform: scale(0.8); }
+  #hl::after { display: none; }
   @media (prefers-color-scheme: dark) {
-    .item::before { background: radial-gradient(circle at 34% 26%, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.14) 44%, rgba(255, 255, 255, 0.2) 100%); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.55), inset 0 -7px 11px -4px rgba(255, 255, 255, 0.28), inset 0 0 0 1px rgba(255, 255, 255, 0.16), 0 0 0 0.5px var(--edge), 0 6px 14px -3px rgba(0, 0, 0, 0.55); }
+    #hl { background: radial-gradient(circle at 34% 26%, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.14) 44%, rgba(255, 255, 255, 0.2) 100%); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.55), inset 0 -7px 11px -4px rgba(255, 255, 255, 0.28), inset 0 0 0 1px rgba(255, 255, 255, 0.16), 0 0 0 0.5px var(--edge), 0 6px 14px -3px rgba(0, 0, 0, 0.55); }
   }
+  /* #133: sub-options are curved tiles hugging the outside of the ring, beside the highlighted action. */
+  #band { position: absolute; left: 0; top: 0; width: 320px; height: 364px; z-index: 4; overflow: visible; pointer-events: none; }
+  .seg { transform-box: view-box; transform-origin: 160px 160px; animation: seg 200ms var(--ease-out) backwards; animation-delay: calc(var(--k) * 28ms); }
+  .seg > path { fill: var(--glass-a); stroke: var(--edge); stroke-width: 0.6; filter: drop-shadow(0 5px 9px rgba(var(--sh), 0.35)); transition: fill 120ms var(--ease-out); }
+  .seg .ic { color: var(--ink-2); transition: color 120ms var(--ease-out); }
+  .seg .ic * { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .seg.on > path { fill: var(--accent); }
+  .seg.on .ic { color: #fff; }
+  @media (prefers-color-scheme: dark) { .seg.on .ic { color: #111; } }
+  @keyframes seg { from { opacity: 0; transform: scale(0.94); } }
   /* #133: thin lines between actions so each one reads as its own slice. */
   .divider { position: absolute; left: 124px; top: 124px; width: 1px; height: 66px; margin-left: -0.5px; z-index: 1; transform-origin: 50% 0; background: var(--edge); opacity: 0.6; pointer-events: none; }
 
@@ -107,7 +118,7 @@
   @keyframes swap { from { opacity: 0; translate: 0 4px; } }
   @media (prefers-reduced-motion: reduce) {
     .open #dial, .open .item, .open .divider, .open #center, .open #hint, #clabel.swap { animation: none; }
-    .item, .item::before { transition: none; }
+    .item, #arm, #hl, .seg, .seg > path, .seg .ic { transition: none; animation: none; }
   }
 </style>
 </head>
@@ -115,8 +126,10 @@
 <div id="stage">
   <div id="dial" class="glass" role="menu" aria-label="Orbit actions">
     <div id="well"></div>
+    <div id="arm"><div id="hl" class="glass"></div></div>
     <div id="center" aria-hidden="true"><span id="clabel"></span><kbd id="ckey"></kbd></div>
   </div>
+  <svg id="band" viewBox="0 0 320 364" role="menu" aria-label="More actions"></svg>
   <div id="hint" class="glass" aria-hidden="true"><kbd>&larr;</kbd><kbd>&rarr;</kbd><svg class="wheel" viewBox="0 0 10 14" width="9" height="12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><rect x="0.7" y="0.7" width="8.6" height="12.6" rx="4.3"/><path d="M5 3.4v2.6"/></svg> choose <span class="sep"></span><kbd>Enter</kbd> run <span class="sep"></span><kbd>Esc</kbd> close</div>
 </div>
 <script>
@@ -125,7 +138,19 @@
   const clabel = document.getElementById("clabel");
   const ckey = document.getElementById("ckey");
   const C = 124, R = 90, TAU = 2 * Math.PI;
-  let shown = -1, items = [], dividers = [], built = "", lastActions = [], lastPtr = null;
+  const arm = document.getElementById("arm");
+  const hl = document.getElementById("hl");
+  // Sub-options of the highlighted action (#133): drawn round the dial centre, 15 degrees apart at radius 142.
+  // Tiles sit in a band from radius 128 to 151 round the dial centre, 21 degrees each with a 2 degree gap.
+  const R1 = 128, R2 = 151, SR = (R1 + R2) / 2, SSTEP = (21 * Math.PI) / 180, SGAP = (2 * Math.PI) / 180, SC = 36 + C;
+  const band = document.getElementById("band");
+  const pt = (rad, t) => (SC + rad * Math.cos(t)).toFixed(2) + " " + (SC + rad * Math.sin(t)).toFixed(2);
+  const tile = (t) => {
+    const a = t - (SSTEP - SGAP) / 2, b = t + (SSTEP - SGAP) / 2;
+    return "M" + pt(R2, a) + " A" + R2 + " " + R2 + " 0 0 1 " + pt(R2, b) + " L" + pt(R1, b) + " A" + R1 + " " + R1 + " 0 0 0 " + pt(R1, a) + "Z";
+  };
+  let subEls = [], subOf = -1, subOn = -1, subId = "";
+  let angle = 0, shown = -1, items = [], dividers = [], built = "", lastActions = [], lastPtr = null;
 
   const ICONS = {
     translate: '<path d="M4 5h9M8.5 3v2M6 5c.5 3 2.4 5.4 5.4 7M11 5c-.6 3-3 5.6-6.5 7.4"/><path d="M12.5 20.5l4-9 4 9M14 17.5h5"/>',
@@ -179,6 +204,11 @@
   }
 
   function select(actions, index) {
+    // Short way round: keep a running angle instead of spinning back from the last action to the first.
+    const target = (index * 360) / actions.length;
+    angle += ((((target - angle) % 360) + 540) % 360) - 180;
+    arm.style.transform = "rotate(" + angle + "deg)";
+    hl.style.transform = "rotate(" + -angle + "deg)";
     items.forEach((el, i) => {
       el.classList.toggle("on", i === index);
       if (i === index) el.setAttribute("aria-current", "true");
@@ -193,6 +223,39 @@
       clabel.classList.add("swap");
       shown = index;
     }
+    showSubs(index);
+  }
+
+  const subAngle = (i, k, m) => (i / lastActions.length) * TAU - Math.PI / 2 + (k - (m - 1) / 2) * SSTEP;
+  function showSubs(i) {
+    const id = lastActions[i] ? lastActions[i].id : "";
+    if (subOf === i && subId === id) return; // same fan: keep it still while keys move inside it
+    subEls.forEach((el) => el.remove());
+    subOf = i;
+    subId = id;
+    subOn = -1;
+    const subs = (lastActions[i] && lastActions[i].subs) || [];
+    const NS = "http://www.w3.org/2000/svg";
+    subEls = subs.map((a, k) => {
+      const t = subAngle(i, k, subs.length);
+      const g = document.createElementNS(NS, "g");
+      g.setAttribute("class", "seg");
+      g.style.setProperty("--k", k);
+      g.setAttribute("role", "menuitem");
+      g.setAttribute("aria-label", a.label);
+      const x = SC + SR * Math.cos(t) - 7.5, y = SC + SR * Math.sin(t) - 7.5;
+      g.innerHTML = '<path d="' + tile(t) + '"/><svg class="ic" x="' + x + '" y="' + y + '" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">' + (a.icon || '<circle cx="12" cy="12" r="8"/>') + "</svg>";
+      band.appendChild(g);
+      return g;
+    });
+  }
+  function selectSub(k) {
+    subOn = k;
+    subEls.forEach((el, j) => el.classList.toggle("on", j === k));
+    const a = lastActions[shown];
+    if (!a) return;
+    clabel.textContent = k >= 0 ? a.subs[k].label : a.label;
+    ckey.hidden = k >= 0 || shown >= 9;
   }
 
   function sectorAt(clientX, clientY) {
@@ -202,6 +265,13 @@
     const dist = Math.hypot(dx, dy);
     const n = lastActions.length;
     if (!n) return { kind: "outside", idx: -1 };
+    if (dist >= R1 - 3 && dist <= R2 + 4) {
+      const at = Math.atan2(dy, dx);
+      for (let k = 0; k < subEls.length; k++) {
+        const d = Math.abs(((at - subAngle(subOf, k, subEls.length)) % TAU + TAU + Math.PI) % TAU - Math.PI);
+        if (d <= SSTEP / 2) return { kind: "sub", idx: subOf, sub: k };
+      }
+    }
     if (dist < 44) return { kind: "center", idx: Math.max(shown, 0) };
     if (dist <= 130) {
       const theta = ((Math.atan2(dy, dx) + Math.PI / 2) % TAU + TAU) % TAU;
@@ -211,7 +281,7 @@
     return { kind: "outside", idx: -1 };
   }
 
-  dial.addEventListener("pointermove", (e) => {
+  stage.addEventListener("pointermove", (e) => {
     if (lastPtr === null) {
       lastPtr = { x: e.clientX, y: e.clientY };
       return;
@@ -219,15 +289,21 @@
     if (Math.hypot(e.clientX - lastPtr.x, e.clientY - lastPtr.y) < 4) return;
     lastPtr = { x: e.clientX, y: e.clientY };
     const hit = sectorAt(e.clientX, e.clientY);
-    if (hit.kind === "sector" && hit.idx !== shown) {
+    if (hit.kind === "sub" && hit.sub !== subOn) {
+      selectSub(hit.sub);
+      window.orbit.ringHover(hit.idx, hit.sub);
+    } else if (hit.kind === "sector" && (hit.idx !== shown || subOn >= 0)) {
       select(lastActions, hit.idx);
+      selectSub(-1);
       window.orbit.ringHover(hit.idx);
     }
   });
   stage.addEventListener("click", (e) => {
     if (e.button !== 0 || e.target.closest("#hint")) return;
     const hit = sectorAt(e.clientX, e.clientY);
-    if (hit.kind === "sector" || hit.kind === "center") {
+    if (hit.kind === "sub") {
+      window.orbit.ringPick(hit.idx, hit.sub);
+    } else if (hit.kind === "sector" || hit.kind === "center") {
       window.orbit.ringPick(hit.idx);
     } else {
       window.orbit.ringDismiss();
@@ -241,12 +317,14 @@
   document.documentElement.addEventListener("pointerleave", () => (ptr = null));
   window.orbit.onRelease(() => {
     const hit = ptr ? sectorAt(ptr.x, ptr.y) : { kind: "outside" };
-    if (hit.kind === "sector") window.orbit.ringPick(hit.idx);
+    if (hit.kind === "sub") window.orbit.ringPick(hit.idx, hit.sub);
+    else if (hit.kind === "sector") window.orbit.ringPick(hit.idx);
     else window.orbit.ringDismiss();
   });
 
-  window.orbit.onState(({ actions, index, reveal }) => {
+  window.orbit.onState(({ actions, index, sub, reveal }) => {
     lastActions = actions;
+    if (reveal) subOf = -1; // a fresh open redraws the fan
     lastPtr = null;
     const sig = JSON.stringify(actions.map((x) => x.id + ":" + x.label).sort());
     if (sig !== built) { // a custom action was added, renamed or removed: rebuild
@@ -255,12 +333,19 @@
       built = sig;
     } else relabel(actions); // same set, new order
     if (reveal) {
+      angle = (index * 360) / actions.length; // opens on the first action, no glide
+      arm.style.transition = hl.style.transition = "none";
+      arm.style.transform = "rotate(" + angle + "deg)";
+      hl.style.transform = "rotate(" + -angle + "deg)";
+      arm.getBoundingClientRect(); // applies the jump before the transition comes back
+      arm.style.transition = hl.style.transition = "";
       shown = -1;
       stage.classList.remove("open");
       void stage.offsetWidth;
       stage.classList.add("open");
     }
     select(actions, index);
+    selectSub(Number.isInteger(sub) ? sub : -1);
   });
 </script>
 </body>

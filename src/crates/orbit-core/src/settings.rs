@@ -2,7 +2,7 @@
 //! Validation reads a `serde_json::Value` so it behaves like Orbit's on loosely typed files.
 use crate::actions::{
     default_prompt, is_builtin, ActionKind, BuiltinOverride, BuiltinOverrides, CustomAction,
-    RewriteTone, BUILTIN, MAX_CUSTOM_ACTIONS,
+    RewriteTone, BUILTIN, MAX_CUSTOM_ACTIONS, MAX_SUB_ACTIONS, MAX_SUB_TOTAL,
 };
 use regex::Regex;
 use serde::{Deserialize, Serialize};
@@ -404,7 +404,7 @@ pub fn validate_custom_actions(input: Option<&Value>) -> Result<Vec<CustomAction
     let Some(arr) = input.as_array() else {
         return Err("Custom actions must be a list.".into());
     };
-    if arr.len() > MAX_CUSTOM_ACTIONS {
+    if arr.len() > MAX_CUSTOM_ACTIONS + MAX_SUB_TOTAL {
         return Err(format!("At most {MAX_CUSTOM_ACTIONS} custom actions."));
     }
     let mut seen = HashSet::new();
@@ -472,9 +472,42 @@ pub fn validate_custom_actions(input: Option<&Value>) -> Result<Vec<CustomAction
             provider,
             model,
             icon,
+            parent: o
+                .get("parent")
+                .and_then(Value::as_str)
+                .filter(|p| !p.is_empty())
+                .map(str::to_string),
         });
     }
+    check_parents(&out)?;
     Ok(out)
+}
+
+/// #133: at most 4 actions on the menu; sub-options sit under a built-in or a top-level custom action, one level deep.
+fn check_parents(list: &[CustomAction]) -> Result<(), String> {
+    let top: Vec<&str> = list
+        .iter()
+        .filter(|c| c.parent.is_none())
+        .map(|c| c.id.as_str())
+        .collect();
+    if top.len() > MAX_CUSTOM_ACTIONS {
+        return Err(format!("At most {MAX_CUSTOM_ACTIONS} custom actions."));
+    }
+    let subs: Vec<&str> = list.iter().filter_map(|c| c.parent.as_deref()).collect();
+    if subs.len() > MAX_SUB_TOTAL {
+        return Err(format!("At most {MAX_SUB_TOTAL} sub-actions."));
+    }
+    for p in &subs {
+        if !is_builtin(p) && !top.contains(p) {
+            return Err("Sub-action is under an action that does not exist.".into());
+        }
+        if subs.iter().filter(|q| *q == p).count() > MAX_SUB_ACTIONS {
+            return Err(format!(
+                "At most {MAX_SUB_ACTIONS} sub-actions under one action."
+            ));
+        }
+    }
+    Ok(())
 }
 
 /// An https address as typed; a bare name such as `example.com` gets `https://`. Any other scheme is refused.
@@ -1093,6 +1126,50 @@ mod tests {
             .map(|i| json!({ "id": format!("a{i}"), "label": "A", "prompt": "p" }))
             .collect();
         assert!(validate_custom_actions(Some(&Value::Array(five))).is_err());
+    }
+
+    #[test]
+    fn sub_actions_need_a_real_parent_and_stay_in_limits() {
+        let one = |id: &str, parent: Value| json!({ "id": id, "label": "A", "prompt": "p", "parent": parent });
+        let ok = json!([
+            one("a", Value::Null),
+            one("b", json!("a")),
+            one("c", json!("translate")),
+            one("d", json!(""))
+        ]);
+        let v = validate_custom_actions(Some(&ok)).unwrap();
+        let parents: Vec<_> = v.iter().map(|c| c.parent.as_deref()).collect();
+        assert_eq!(parents, [None, Some("a"), Some("translate"), None]);
+        for bad in [
+            json!([one("b", json!("nope"))]),
+            json!([
+                one("a", Value::Null),
+                one("b", json!("a")),
+                one("c", json!("b"))
+            ]), // no nesting
+            json!([one("b", json!("b"))]),
+        ] {
+            assert_eq!(
+                validate_custom_actions(Some(&bad)).unwrap_err(),
+                "Sub-action is under an action that does not exist."
+            );
+        }
+        let seven: Vec<Value> = (0..7)
+            .map(|i| one(&format!("s{i}"), json!("fix")))
+            .collect();
+        assert_eq!(
+            validate_custom_actions(Some(&Value::Array(seven))).unwrap_err(),
+            "At most 6 sub-actions under one action."
+        );
+        // Sub-options do not count against the 4 actions on the menu.
+        let mut many: Vec<Value> = (0..4).map(|i| one(&format!("t{i}"), Value::Null)).collect();
+        many.extend((0..6).map(|i| one(&format!("s{i}"), json!("t0"))));
+        assert_eq!(
+            validate_custom_actions(Some(&Value::Array(many)))
+                .unwrap()
+                .len(),
+            10
+        );
     }
 
     #[test]
