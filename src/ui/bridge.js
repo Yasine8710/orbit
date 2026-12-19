@@ -86,8 +86,8 @@
     regionCancel: () => send("region-cancel"),
     submitManual: (t) => send("manual-submit", t),
     cancelManual: () => send("manual-cancel"),
-    ringHover: (index) => send("ring-hover", index),
-    ringPick: (index) => send("ring-pick", index),
+    ringHover: (index, sub) => send("ring-hover", index, sub ?? null),
+    ringPick: (index, sub) => send("ring-pick", index, sub ?? null),
     ringDismiss: () => send("ring-dismiss"),
     onRelease: on("ring-release"),
   };

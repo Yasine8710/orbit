@@ -7,6 +7,8 @@ pub struct Action {
     pub label: String,
     /// For a custom action, the SVG of its icon (`icons`); the menus draw built-ins by id.
     pub icon: Option<&'static str>,
+    /// Sub-options shown when this action is highlighted (#133). Never nested.
+    pub subs: Vec<Action>,
 }
 
 pub const BUILTIN: [(&str, &str); 8] = [
@@ -23,6 +25,9 @@ pub const BUILTIN: [(&str, &str); 8] = [
 /// The ring holds at most this many discs: the 8 built-ins plus the user's own.
 pub const MAX_RING_ACTIONS: usize = 12;
 pub const MAX_CUSTOM_ACTIONS: usize = MAX_RING_ACTIONS - BUILTIN.len();
+/// Sub-options under one action (#133), and under all of them together. They take no slot on the menu.
+pub const MAX_SUB_ACTIONS: usize = 6;
+pub const MAX_SUB_TOTAL: usize = 24;
 
 /// Entries that work on the screen, not on a selection.
 pub const TOOLS: [(&str, &str); 2] = [("screenshot", "Screenshot"), ("ocr", "Screen text")];
@@ -71,6 +76,9 @@ pub struct CustomAction {
     /// An id from `icons::ACTION_ICONS`; none means the icon of its type.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub icon: Option<String>,
+    /// The action this one is a sub-option of (a built-in or a top-level custom id); none puts it on the menu itself.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub parent: Option<String>,
 }
 
 /// What the user changed about a built-in action. Only differences from the default are stored.
@@ -139,13 +147,27 @@ pub fn with_rewrite_tone(overrides: &BuiltinOverrides, tone: RewriteTone) -> Bui
     out
 }
 
-/// Visible built-ins (with the user's names), then custom actions.
+fn custom_action(c: &CustomAction) -> Action {
+    Action {
+        id: c.id.clone(),
+        label: c.label.clone(),
+        icon: crate::icons::svg(
+            c.icon
+                .as_deref()
+                .unwrap_or(crate::icons::default_icon(c.kind)),
+        ),
+        subs: vec![],
+    }
+}
+
+/// Visible built-ins (with the user's names), then top-level custom actions; each carries its sub-options.
 pub fn ring_actions(custom: &[CustomAction], overrides: &BuiltinOverrides) -> Vec<Action> {
     let mut v: Vec<Action> = BUILTIN
         .iter()
         .filter(|(id, _)| overrides.get(*id).and_then(|o| o.hidden) != Some(true))
         .map(|(id, label)| Action {
             icon: None,
+            subs: vec![],
             id: (*id).into(),
             label: overrides
                 .get(*id)
@@ -153,18 +175,48 @@ pub fn ring_actions(custom: &[CustomAction], overrides: &BuiltinOverrides) -> Ve
                 .unwrap_or_else(|| (*label).into()),
         })
         .collect();
-    v.extend(custom.iter().take(MAX_CUSTOM_ACTIONS).map(|c| {
-        Action {
-            id: c.id.clone(),
-            label: c.label.clone(),
-            icon: crate::icons::svg(
-                c.icon
-                    .as_deref()
-                    .unwrap_or(crate::icons::default_icon(c.kind)),
-            ),
-        }
-    }));
+    v.extend(
+        custom
+            .iter()
+            .filter(|c| c.parent.is_none())
+            .take(MAX_CUSTOM_ACTIONS)
+            .map(custom_action),
+    );
+    for a in &mut v {
+        a.subs = custom
+            .iter()
+            .filter(|c| c.parent.as_deref() == Some(a.id.as_str()))
+            .take(MAX_SUB_ACTIONS)
+            .map(custom_action)
+            .collect();
+    }
     v
+}
+
+/// One key or wheel step through the menu: down an action's sub-options, then on to the next action (and back).
+/// `subs[i]` is how many sub-options action `i` has; `at` is the highlighted action and sub-option.
+pub fn step(subs: &[usize], at: (usize, Option<usize>), forward: bool) -> (usize, Option<usize>) {
+    let n = subs.len();
+    if n == 0 {
+        return (0, None);
+    }
+    let (i, s) = (at.0.min(n - 1), at.1);
+    if forward {
+        match s {
+            None if subs[i] > 0 => (i, Some(0)),
+            Some(k) if k + 1 < subs[i] => (i, Some(k + 1)),
+            _ => ((i + 1) % n, None),
+        }
+    } else {
+        match s {
+            Some(0) => (i, None),
+            Some(k) => (i, Some(k - 1)),
+            None => {
+                let p = (i + n - 1) % n;
+                (p, subs[p].checked_sub(1))
+            }
+        }
+    }
 }
 
 #[cfg(test)]
@@ -205,6 +257,54 @@ mod tests {
         let r = ring_actions(&[], &o);
         assert!(r.iter().all(|a| a.id != "fix"));
         assert_eq!(r[1].label, "Explique");
+    }
+
+    fn sub(id: &str, parent: &str) -> CustomAction {
+        CustomAction {
+            id: id.into(),
+            label: id.into(),
+            prompt: "p".into(),
+            parent: Some(parent.into()),
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn sub_options_sit_under_their_action_and_take_no_slot() {
+        let mut c = vec![sub("fr", "translate"), sub("de", "translate")];
+        c.push(CustomAction {
+            id: "poem".into(),
+            label: "Poem".into(),
+            prompt: "x".into(),
+            ..Default::default()
+        });
+        c.push(sub("haiku", "poem"));
+        let r = ring_actions(&c, &BuiltinOverrides::new());
+        assert_eq!(r.len(), 9);
+        let ids = |a: &Action| a.subs.iter().map(|s| s.id.clone()).collect::<Vec<_>>();
+        assert_eq!(ids(&r[0]), ["fr", "de"]);
+        assert_eq!(ids(&r[8]), ["haiku"]);
+        assert!(r[1].subs.is_empty());
+    }
+
+    #[test]
+    fn steps_go_through_sub_options_both_ways() {
+        let subs = [0, 2, 0];
+        let mut at = (0, None);
+        let mut seen = vec![];
+        for _ in 0..5 {
+            at = step(&subs, at, true);
+            seen.push(at);
+        }
+        assert_eq!(
+            seen,
+            [(1, None), (1, Some(0)), (1, Some(1)), (2, None), (0, None)]
+        );
+        for want in [(2, None), (1, Some(1)), (1, Some(0)), (1, None), (0, None)] {
+            at = step(&subs, at, false);
+            assert_eq!(at, want);
+        }
+        assert_eq!(step(&[], (3, Some(1)), true), (0, None));
     }
 
     #[test]

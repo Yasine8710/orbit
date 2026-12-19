@@ -19,10 +19,11 @@ mod voice;
 use global_hotkey::hotkey::HotKey;
 #[cfg(windows)]
 use global_hotkey::{GlobalHotKeyEvent, GlobalHotKeyManager, HotKeyState};
-use orbit_core::actions::{ring_actions, Action, TOOLS};
+use orbit_core::actions::{ring_actions, step, Action, TOOLS};
 use orbit_core::kind::{badge_action, classify_selection, order_action_ids};
 use orbit_core::layout::{
-    menu_size, place_arc, place_dock, BADGE_H, BADGE_OFFSET, BADGE_W, LIST_OFFSET, RING,
+    menu_size, place_arc, place_dock, with_sub_room, BADGE_H, BADGE_OFFSET, BADGE_W, LIST_OFFSET,
+    RING,
 };
 use orbit_core::place::{place_popup, Pt, Rect};
 use orbit_core::settings::{
@@ -206,6 +207,8 @@ struct RingState {
     /// Arc and Dock: the pointer inside the window (DIP) and whether the Arc opens downward.
     origin: (f64, f64),
     down: bool,
+    /// The highlighted sub-option of the highlighted action (#133), if any.
+    sub: Option<usize>,
     /// Menu size setting as a factor (1.0 = 100 %), set on every open before the window is placed.
     zoom: f64,
 }
@@ -584,6 +587,7 @@ impl App {
                 id: (*id).into(),
                 label: (*label).into(),
                 icon: None,
+                subs: vec![],
             }));
         } else if let Some(t) = &known_text {
             let ids: Vec<String> = items.iter().map(|a| a.id.clone()).collect();
@@ -600,6 +604,7 @@ impl App {
         }
         self.rs.items = items;
         self.rs.index = 0;
+        self.rs.sub = None;
         self.rs.touched = false;
         self.rs.from_screen = from_screen;
         self.rs.open_id += 1;
@@ -674,9 +679,16 @@ impl App {
             .rs
             .items
             .iter()
-            .map(|a| json!({"id": a.id, "label": a.label, "icon": a.icon}))
+            .map(|a| {
+                let subs: Vec<Value> = a
+                    .subs
+                    .iter()
+                    .map(|b| json!({"id": b.id, "label": b.label, "icon": b.icon}))
+                    .collect();
+                json!({"id": a.id, "label": a.label, "icon": a.icon, "subs": subs})
+            })
             .collect();
-        let payload = json!({"actions": actions, "index": self.rs.index, "reveal": reveal,
+        let payload = json!({"actions": actions, "index": self.rs.index, "sub": self.rs.sub, "reveal": reveal,
             "origin": [self.rs.origin.0, self.rs.origin.1], "down": self.rs.down});
         if let Some(r) = self.ring.as_mut() {
             r.emit("menu-state", &payload);
@@ -705,6 +717,7 @@ impl App {
             self.rs.items.drain(..).map(|a| (a.id.clone(), a)).collect();
         self.rs.items = order.iter().filter_map(|i| by_id.remove(i)).collect();
         self.rs.index = 0;
+        self.rs.sub = None;
         self.ring_send(false);
     }
 
@@ -713,7 +726,8 @@ impl App {
         let (cx, cy) = screen::cursor();
         let m = screen::monitor_at(cx, cy);
         let s = m.scale * self.rs.zoom;
-        let (w, h) = menu_size(style, self.rs.items.len());
+        let subs = self.rs.items.iter().any(|a| !a.subs.is_empty());
+        let (w, h) = with_sub_room(style, menu_size(style, self.rs.items.len()), subs);
         let (pw, ph) = (w * s, h * s);
         let area = Rect {
             x: m.work.x,
@@ -728,9 +742,9 @@ impl App {
             }
             MenuStyle::Arc | MenuStyle::Dock => {
                 let p = if style == MenuStyle::Arc {
-                    place_arc(cx, cy, area, s)
+                    place_arc(cx, cy, area, s, w)
                 } else {
-                    place_dock(cx, cy, area, s, self.rs.items.len())
+                    place_dock(cx, cy, area, s, (w, h))
                 };
                 self.rs.origin = p.origin;
                 self.rs.down = p.down;
@@ -759,12 +773,14 @@ impl App {
         }
         let ch = v["ch"].as_str().unwrap_or("");
         let idx = v["a"][0].as_u64().map(|n| n as usize);
+        let sub = v["a"][1].as_u64().map(|n| n as usize);
         match ch {
             "ring-hover" => {
                 if let Some(i) = idx.filter(|&i| i < self.rs.items.len()) {
                     sys::wheel::disarm_click();
                     self.rs.touched = true;
                     self.rs.index = i;
+                    self.rs.sub = sub.filter(|&k| k < self.rs.items[i].subs.len());
                     self.rs.hide_at = Some(Instant::now() + AUTO_HIDE);
                 }
             }
@@ -772,7 +788,7 @@ impl App {
                 if let Some(i) = idx.filter(|&i| i < self.rs.items.len()) {
                     sys::wheel::disarm_click();
                     self.rs.touched = true;
-                    self.pick(i);
+                    self.pick(i, sub);
                 }
             }
             "ring-dismiss" => self.ring_hide(),
@@ -1000,22 +1016,18 @@ impl App {
         if !self.ring_open() || self.rs.items.is_empty() {
             return;
         }
-        let len = self.rs.items.len();
         match n {
-            Nav::Up => {
+            Nav::Up | Nav::Down => {
                 self.rs.touched = true;
-                self.rs.index = (self.rs.index + len - 1) % len;
+                let counts: Vec<usize> = self.rs.items.iter().map(|a| a.subs.len()).collect();
+                (self.rs.index, self.rs.sub) =
+                    step(&counts, (self.rs.index, self.rs.sub), n == Nav::Down);
                 self.ring_send(false);
             }
-            Nav::Down => {
-                self.rs.touched = true;
-                self.rs.index = (self.rs.index + 1) % len;
-                self.ring_send(false);
-            }
-            Nav::Enter => self.pick(self.rs.index),
+            Nav::Enter => self.pick(self.rs.index, self.rs.sub),
             Nav::Digit(i) => {
                 self.rs.touched = true;
-                self.pick(i);
+                self.pick(i, None);
             }
         }
     }
@@ -1036,10 +1048,12 @@ impl App {
         }
     }
 
-    fn pick(&mut self, i: usize) {
-        let Some(a) = self.rs.items.get(i).cloned() else {
+    /// Runs action `i`, or its sub-option `sub` when one is given (#133).
+    fn pick(&mut self, i: usize, sub: Option<usize>) {
+        let Some(top) = self.rs.items.get(i) else {
             return;
         };
+        let a = sub.and_then(|k| top.subs.get(k)).unwrap_or(top).clone();
         let cap = self.rs.cap.take();
         self.ring_hide();
         let shared = self.shared.clone();

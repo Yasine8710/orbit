@@ -183,6 +183,8 @@
   .act .rt { display: flex; gap: 8px; }
   .act .rt select { flex: 1; min-width: 0; }
   .act select.kind { width: 180px; flex: none; }
+  .act .where { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink-2); }
+  .act .where select { width: 180px; }
   .act .rt[hidden], .act select.kind[hidden] { display: none; }
   /* The icon a custom action shows in the ring: a button that opens a grid of icons */
   .act .iconwrap { position: relative; flex: none; }
@@ -578,7 +580,8 @@
     for (const l of list) add(l.code, l.native);
     sel.value = current;
   }
-  const MAX_CUSTOM = 5; // keep in step with MAX_CUSTOM_ACTIONS in actions.ts (the free plan limit)
+  // Keep in step with MAX_CUSTOM_ACTIONS, MAX_SUB_ACTIONS and MAX_SUB_TOTAL in orbit-core actions.rs (#133).
+  const MAX_CUSTOM = 4, MAX_SUB = 6, MAX_SUB_TOTAL = 24;
   let providers = [], hasKey = {}, defaults = {}, loaded = false, provider = "", savedVoice = "";
   let actionIcons = [], typeIcons = {};
 
@@ -992,7 +995,8 @@
       del.setAttribute("aria-label", "Delete " + (name.value || "action"));
     };
     sync();
-    name.oninput = prompt.oninput = () => { sync(); later(); };
+    name.oninput = () => { sync(); refreshParents(); later(); }; // sub-option choices show action names
+    prompt.oninput = () => { sync(); later(); };
     reset.onclick = () => {
       name.value = def.label;
       prompt.value = def.prompt;
@@ -1010,6 +1014,17 @@
     else top.append(iconPicker(card, a.icon || "", () => kind.value), name, kind, del);
     foot.append(recBtn, more, reset, count);
     card.append(top, prompt, rt, foot);
+    if (!def) {
+      // #133: on the menu itself, or as a sub-option of another action (filled by refreshParents).
+      const where = document.createElement("label");
+      where.className = "where";
+      const parent = document.createElement("select");
+      parent.className = "parent";
+      card.dataset.parent = a.parent || "";
+      parent.onchange = () => { card.dataset.parent = parent.value; refreshActions(); save(); };
+      where.append("Show in", parent);
+      card.insertBefore(where, prompt);
+    }
     return card;
   }
   // The icon button of an own action. "" = the icon of its type, which follows a change of type.
@@ -1071,9 +1086,29 @@
     wrap.append(btn, pick);
     return wrap;
   }
+  // Each own action can sit under a visible built-in or under a top-level own action; one that has sub-options stays
+  // on the menu, so nothing nests deeper than one level.
+  function refreshParents() {
+    const own = [...$("actlist").querySelectorAll(".act")];
+    const builtins = [...$("builtinlist").querySelectorAll(".act")]; // a hidden one keeps its sub-options for later
+    const label = (c) => c.querySelector("input").value || c.dataset.id;
+    for (const c of own) {
+      const sel = c.querySelector("select.parent");
+      const hasSubs = own.some((o) => o !== c && o.dataset.parent === c.dataset.id);
+      const choices = [["", "Main menu"], ...builtins.map((b) => [b.dataset.id, label(b)]), ...own.filter((o) => o !== c && !o.dataset.parent).map((o) => [o.dataset.id, label(o)])];
+      sel.textContent = "";
+      for (const [v, t] of choices) sel.add(new Option(t, v));
+      const keep = !hasSubs && choices.some(([v]) => v === c.dataset.parent);
+      c.dataset.parent = keep ? c.dataset.parent : "";
+      sel.value = c.dataset.parent;
+      sel.disabled = hasSubs;
+    }
+  }
   function refreshActions() {
-    const n = $("actlist").querySelectorAll(".act").length;
-    $("actadd").disabled = n >= MAX_CUSTOM;
+    refreshParents();
+    const own = [...$("actlist").querySelectorAll(".act")];
+    const n = own.filter((c) => !c.dataset.parent).length;
+    $("actadd").disabled = n >= MAX_CUSTOM && own.length - n >= MAX_SUB_TOTAL;
     $("actcap").textContent = n + " of " + MAX_CUSTOM + " used";
     // Hidden default actions can be restored from the line under the list.
     const gone = [...$("builtinlist").querySelectorAll(".act")].filter((c) => c.hidden);
@@ -1107,7 +1142,7 @@
     return out;
   }
   function collectActions() {
-    return [...$("actlist").querySelectorAll(".act")].map((c) => ({ id: c.dataset.id, label: c.querySelector("input").value, prompt: c.querySelector("textarea").value, kind: c.querySelector(".kind").value, icon: c.dataset.icon || null, ...route(c) }));
+    return [...$("actlist").querySelectorAll(".act")].map((c) => ({ id: c.dataset.id, label: c.querySelector("input").value, prompt: c.querySelector("textarea").value, kind: c.querySelector(".kind").value, icon: c.dataset.icon || null, parent: c.dataset.parent || null, ...route(c) }));
   }
   function route(c) { return { provider: c.querySelector(".rt-provider").value, model: c.querySelector(".rt-model").value }; }
   function fillBuiltins(defs, overrides) {
@@ -1127,7 +1162,11 @@
   }
   $("actadd").onclick = () => {
     const id = "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-    const card = actionCard({ id, label: "New action", prompt: NEW_PROMPT });
+    // The menu holds 4 own actions; past that a new one starts as a sub-option of the first action with room.
+    const own = [...$("actlist").querySelectorAll(".act")];
+    const top = own.filter((c) => !c.dataset.parent).length;
+    const room = [...$("builtinlist").querySelectorAll(".act")].filter((c) => !c.hidden).map((c) => c.dataset.id).find((p) => own.filter((c) => c.dataset.parent === p).length < MAX_SUB);
+    const card = actionCard({ id, label: "New action", prompt: NEW_PROMPT, parent: top < MAX_CUSTOM ? "" : room });
     $("actlist").appendChild(card);
     refreshActions();
     const input = card.querySelector("input");
