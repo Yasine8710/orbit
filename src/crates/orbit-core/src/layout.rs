@@ -55,12 +55,12 @@ pub fn place_arc(cx: f64, cy: f64, work: Rect, scale: f64) -> MenuPlace {
     }
 }
 
-/// Dock: centred under the pointer, or above it when there is no room below.
+/// Dock: centred above the pointer (owner's choice), or under it when there is no room above.
 pub fn place_dock(cx: f64, cy: f64, work: Rect, scale: f64, count: usize) -> MenuPlace {
     let (w, h) = menu_size(MenuStyle::Dock, count);
     let (pw, ph) = (w * scale, h * scale);
     let gap = DOCK_OFFSET * scale;
-    let below = cy + gap + ph <= work.y + work.height;
+    let below = cy - gap - ph < work.y;
     let x = clamp(cx - pw / 2.0, work.x, work.x + work.width - pw).round();
     let y = clamp(
         if below { cy + gap } else { cy - gap - ph },
@@ -123,14 +123,14 @@ mod tests {
     }
 
     #[test]
-    fn dock_sits_under_the_pointer_or_above_it_at_the_bottom() {
+    fn dock_sits_above_the_pointer_or_under_it_at_the_top() {
         let p = place_dock(960.0, 300.0, WORK, 1.0, 8);
-        assert!(p.down);
-        assert_eq!(p.y, 306.0);
+        assert!(!p.down);
+        assert_eq!(p.y, 300.0 - 6.0 - DOCK_H);
         assert_eq!(p.origin.0, menu_size(MenuStyle::Dock, 8).0 / 2.0);
-        let low = place_dock(960.0, 1000.0, WORK, 1.0, 8);
-        assert!(!low.down);
-        assert_eq!(low.y, 1000.0 - 6.0 - DOCK_H);
+        let top = place_dock(960.0, 100.0, WORK, 1.0, 8);
+        assert!(top.down);
+        assert_eq!(top.y, 106.0);
         let left = place_dock(10.0, 300.0, WORK, 1.0, 8);
         assert_eq!(left.x, 0.0);
     }
