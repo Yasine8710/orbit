@@ -136,6 +136,10 @@ pub const MAX_AUTO_CLOSE_SECONDS: i64 = 120;
 pub const MIN_HOLD_MS: u16 = 150;
 pub const MAX_HOLD_MS: u16 = 600;
 pub const DEFAULT_HOLD_MS: u16 = 350;
+/// Menu size in percent (#133): the same menu looks big on one screen and small on another.
+pub const MIN_MENU_SCALE: u16 = 70;
+pub const MAX_MENU_SCALE: u16 = 150;
+pub const DEFAULT_MENU_SCALE: u16 = 100;
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -180,6 +184,7 @@ pub struct Settings {
     pub hold_ms: u16,
     /// Hold right button only: letting go runs the action under the pointer, anywhere else closes the menu (#124).
     pub hold_release: bool,
+    pub menu_scale: u16,
 }
 
 impl Default for Settings {
@@ -222,6 +227,7 @@ impl Default for Settings {
             mouse_trigger: MouseTrigger::Off,
             hold_ms: DEFAULT_HOLD_MS,
             hold_release: false,
+            menu_scale: DEFAULT_MENU_SCALE,
         }
     }
 }
@@ -787,6 +793,13 @@ pub fn validate_settings(input: &Value) -> Result<Settings, String> {
             _ => return Err("Hold time is not valid.".into()),
         },
     };
+    let menu_scale = match o.get("menuScale") {
+        None => d.menu_scale,
+        Some(v) => match v.as_u64() {
+            Some(n) if (MIN_MENU_SCALE as u64..=MAX_MENU_SCALE as u64).contains(&n) => n as u16,
+            _ => return Err("Menu size is not valid.".into()),
+        },
+    };
 
     Ok(Settings {
         language,
@@ -826,6 +839,7 @@ pub fn validate_settings(input: &Value) -> Result<Settings, String> {
         mouse_trigger,
         hold_ms,
         hold_release: flag("holdRelease", false),
+        menu_scale,
     })
 }
 
@@ -1436,6 +1450,27 @@ mod tests {
             assert_eq!(
                 validate_settings(&v).unwrap_err(),
                 "Hold time is not valid."
+            );
+        }
+    }
+
+    #[test]
+    fn menu_size_defaults_and_rejects_out_of_range() {
+        assert_eq!(
+            validate_settings(&valid()).unwrap().menu_scale,
+            DEFAULT_MENU_SCALE
+        );
+        for ok in [70, 125, 150] {
+            let mut v = valid();
+            v["menuScale"] = json!(ok);
+            assert_eq!(validate_settings(&v).unwrap().menu_scale, ok);
+        }
+        for bad in [json!(69), json!(151), json!(-1), json!(1.5), json!("100")] {
+            let mut v = valid();
+            v["menuScale"] = bad;
+            assert_eq!(
+                validate_settings(&v).unwrap_err(),
+                "Menu size is not valid."
             );
         }
     }

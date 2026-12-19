@@ -206,6 +206,8 @@ struct RingState {
     /// Arc and Dock: the pointer inside the window (DIP) and whether the Arc opens downward.
     origin: (f64, f64),
     down: bool,
+    /// Menu size setting as a factor (1.0 = 100 %), set on every open before the window is placed.
+    zoom: f64,
 }
 
 struct CardState {
@@ -592,6 +594,10 @@ impl App {
         }
         let style = cfg.menu_style;
         self.ensure_ring(target, style, items.len());
+        self.rs.zoom = f64::from(cfg.menu_scale) / 100.0;
+        if let Some(r) = self.ring.as_ref() {
+            r.zoom(self.rs.zoom); // the page scales; ring_place sizes the window to match
+        }
         self.rs.items = items;
         self.rs.index = 0;
         self.rs.touched = false;
@@ -706,7 +712,7 @@ impl App {
         let style = self.rs.style?;
         let (cx, cy) = screen::cursor();
         let m = screen::monitor_at(cx, cy);
-        let s = m.scale;
+        let s = m.scale * self.rs.zoom;
         let (w, h) = menu_size(style, self.rs.items.len());
         let (pw, ph) = (w * s, h * s);
         let area = Rect {
