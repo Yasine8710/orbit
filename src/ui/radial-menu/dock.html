@@ -54,7 +54,8 @@
 
   #stage { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; padding-top: 30px; gap: 10px; }
   #row { position: relative; display: flex; align-items: flex-end; gap: 6px; padding: 8px 10px; border-radius: 22px; }
-  .it { position: relative; z-index: 1; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--well); color: var(--ink-2); cursor: pointer; transform-origin: 50% 100%; transition: transform 300ms var(--spring), background 180ms var(--ease-out), color 180ms var(--ease-out); }
+  .it { position: relative; z-index: 1; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--well); color: var(--ink-2); cursor: pointer; transform-origin: 50% 100%; transition: transform 150ms var(--ease-out), background 120ms var(--ease-out), color 120ms var(--ease-out); }
+  #row.glide .it { transition: transform 60ms linear, background 120ms var(--ease-out), color 120ms var(--ease-out); }
   .it svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
   .it.nb { transform: scale(1.18); }
   .it.on { transform: scale(1.5); background: var(--accent); color: #fff; }
@@ -110,6 +111,28 @@
     });
     el.addEventListener("click", (e) => { e.stopPropagation(); if (e.button === 0) window.orbit.ringPick(i); });
   }
+  // Magnify by distance to the pointer (1.5 under it, fading out over 2 buttons); keys and wheel keep the step look.
+  let frame = 0, px = null;
+  function magnify() {
+    frame = 0;
+    if (px === null) return;
+    for (const el of items) {
+      const r = el.getBoundingClientRect();
+      const d = Math.abs(px - (r.left + r.right) / 2); // the centre does not move: buttons grow from their bottom middle
+      const k = Math.max(0, 1 - d / 84);
+      el.style.transform = "scale(" + (1 + 0.5 * k * k * (3 - 2 * k)).toFixed(3) + ")";
+    }
+  }
+  row.addEventListener("pointermove", (e) => {
+    px = e.clientX;
+    row.classList.add("glide");
+    if (!frame) frame = requestAnimationFrame(magnify);
+  });
+  row.addEventListener("pointerleave", () => {
+    px = null;
+    row.classList.remove("glide");
+    for (const el of items) el.style.transform = "";
+  });
   document.addEventListener("click", (e) => { if (e.button === 0) window.orbit.ringDismiss(); });
   document.addEventListener("contextmenu", (e) => e.preventDefault());
 
@@ -157,6 +180,9 @@
     if (reveal) {
       lastPtr = null;
       under = -1;
+      px = null;
+      row.classList.remove("glide");
+      for (const el of items) el.style.transform = "";
       stage.classList.remove("open");
       void stage.offsetWidth;
       stage.classList.add("open");
