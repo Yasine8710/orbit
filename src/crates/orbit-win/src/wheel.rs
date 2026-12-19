@@ -9,9 +9,10 @@ use crate::keys;
 use std::cell::{Cell, RefCell};
 use windows::Win32::Foundation::{LPARAM, LRESULT, WPARAM};
 use windows::Win32::UI::WindowsAndMessaging::{
-    CallNextHookEx, KillTimer, SetTimer, SetWindowsHookExW, UnhookWindowsHookEx, HC_ACTION, HHOOK,
-    LLMHF_INJECTED, MSLLHOOKSTRUCT, WH_MOUSE_LL, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MBUTTONDOWN,
-    WM_MBUTTONUP, WM_MOUSEMOVE, WM_MOUSEWHEEL, WM_RBUTTONDOWN, WM_RBUTTONUP,
+    CallNextHookEx, GetSystemMetrics, KillTimer, SetTimer, SetWindowsHookExW, UnhookWindowsHookEx,
+    HC_ACTION, HHOOK, LLMHF_INJECTED, MSLLHOOKSTRUCT, SM_CXDRAG, SM_CYDRAG, WH_MOUSE_LL,
+    WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MBUTTONDOWN, WM_MBUTTONUP, WM_MOUSEMOVE, WM_MOUSEWHEEL,
+    WM_RBUTTONDOWN, WM_RBUTTONUP,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -24,8 +25,9 @@ pub enum TriggerMode {
     RightHold,
 }
 
-/// How far the held right button may move before it counts as a drag.
-const HOLD_SLOP: i32 = 8;
+/// How many system drag sizes the held right button may move before it counts as a drag (#147).
+/// The drag size scales with DPI (4 px at 100%), so this is 16 px at 100% and 24 px at 150%.
+const HOLD_SLOP_DRAGS: i32 = 4;
 /// Marks Orbit's own replayed right clicks (`dwExtraInfo`), so the hook lets them pass.
 const REPLAY_TAG: usize = 0x4F52_4254;
 
@@ -331,12 +333,22 @@ fn handle_move(x: i32, y: i32) {
     let Some((hx, hy)) = HOLD.with(Cell::get) else {
         return;
     };
-    if HOLD_FIRED.with(Cell::get) || ((x - hx).abs() < HOLD_SLOP && (y - hy).abs() < HOLD_SLOP) {
+    if HOLD_FIRED.with(Cell::get) {
+        return;
+    }
+    // SAFETY: GetSystemMetrics only reads a system value.
+    let (dx, dy) = unsafe { (GetSystemMetrics(SM_CXDRAG), GetSystemMetrics(SM_CYDRAG)) };
+    if within_slop(x - hx, y - hy, dx, dy) {
         return;
     }
     hold_cancel_timer();
     HOLD.with(|c| c.set(None));
     replay_right(true, false); // its real release then reaches the app on its own
+}
+
+/// True while a move of (mx, my) stays inside the hold tolerance for a system drag size of (dx, dy).
+fn within_slop(mx: i32, my: i32, dx: i32, dy: i32) -> bool {
+    mx.abs() < dx.max(1) * HOLD_SLOP_DRAGS && my.abs() < dy.max(1) * HOLD_SLOP_DRAGS
 }
 
 fn handle_mbutton_down(x: i32, y: i32, badge: Option<RectI>) -> bool {
@@ -524,5 +536,14 @@ mod tests {
             ibeam: true,
         };
         assert!(!is_selection_gesture(dbl_down, slow_up, Some(short_up)));
+    }
+
+    #[test]
+    fn hold_slop_follows_drag_size() {
+        assert!(within_slop(10, -12, 4, 4)); // ordinary drift at 100% still opens the menu
+        assert!(!within_slop(16, 0, 4, 4)); // a real drag goes to the app
+        assert!(within_slop(20, 20, 6, 6)); // 150%: drag size 6, tolerance 24
+        assert!(!within_slop(0, 4, 0, 0)); // a zero drag size still leaves a tolerance
+        assert!(within_slop(0, 3, 0, 0));
     }
 }
