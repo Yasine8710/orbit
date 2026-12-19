@@ -22,9 +22,10 @@ pub const BUILTIN: [(&str, &str); 8] = [
     ("simplify", "Simplify"),
 ];
 
-/// The ring holds at most this many discs: the 8 built-ins plus the user's own.
+/// The ring holds at most this many discs: visible built-ins plus the user's own.
 pub const MAX_RING_ACTIONS: usize = 12;
-pub const MAX_CUSTOM_ACTIONS: usize = MAX_RING_ACTIONS - BUILTIN.len();
+/// Hiding built-ins frees their slots (#149), so with all of them hidden every slot can be the user's.
+pub const MAX_CUSTOM_ACTIONS: usize = MAX_RING_ACTIONS;
 /// Sub-options under one action (#133), and under all of them together. They take no slot on the menu.
 pub const MAX_SUB_ACTIONS: usize = 6;
 pub const MAX_SUB_TOTAL: usize = 24;
@@ -175,11 +176,12 @@ pub fn ring_actions(custom: &[CustomAction], overrides: &BuiltinOverrides) -> Ve
                 .unwrap_or_else(|| (*label).into()),
         })
         .collect();
+    let room = MAX_RING_ACTIONS.saturating_sub(v.len());
     v.extend(
         custom
             .iter()
             .filter(|c| c.parent.is_none())
-            .take(MAX_CUSTOM_ACTIONS)
+            .take(room)
             .map(custom_action),
     );
     for a in &mut v {
@@ -318,6 +320,19 @@ mod tests {
             })
             .collect();
         assert_eq!(ring_actions(&c, &BuiltinOverrides::new()).len(), 12);
+        let hide_all: BuiltinOverrides = BUILTIN
+            .iter()
+            .map(|(id, _)| {
+                let o = BuiltinOverride {
+                    hidden: Some(true),
+                    ..Default::default()
+                };
+                ((*id).to_string(), o)
+            })
+            .collect();
+        let ring = ring_actions(&c, &hide_all);
+        assert_eq!(ring.len(), 9); // hidden built-ins free their slots for the user's own
+        assert!(ring.iter().all(|a| a.id.starts_with('a')));
     }
 
     #[test]
