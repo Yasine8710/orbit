@@ -5,27 +5,25 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'" />
 <style>
   :root {
-    --ink: #12151c;
-    --ink-2: rgba(18, 21, 28, 0.78);
+    --ink: #111318;
+    --ink-2: #6b7080;
     --accent: #2a62d0;
     --on-accent: #fff;
-    --selected: rgba(42, 98, 208, 0.35);
-    --glass-a: rgba(255, 255, 255, 0.92);
-    --glass-b: rgba(236, 241, 253, 0.9);
-    --edge: rgba(14, 24, 56, 0.16);
-    --well: rgba(20, 34, 80, 0.08);
+    --selected: rgba(42, 98, 208, 0.22);
+    --surface: #fff;
+    --edge: rgba(17, 19, 24, 0.1);
+    --well: #f1f2f4;
     --ease: cubic-bezier(0.16, 1, 0.3, 1);
     --font: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --ink: #f5f5f5; --ink-2: rgba(245, 245, 245, 0.7); --accent: #ffffff; --on-accent: #0a0a0a; --selected: rgba(255, 255, 255, 0.28);
-      --glass-a: rgba(48, 48, 48, 0.95); --glass-b: rgba(22, 22, 22, 0.93);
-      --edge: rgba(0, 0, 0, 0.55); --well: rgba(0, 0, 0, 0.28);
+      --ink: #f2f3f5; --ink-2: #8d929c; --accent: #5b8def; --on-accent: #fff; --selected: rgba(91, 141, 239, 0.32);
+      --surface: #1e1f23; --edge: rgba(255, 255, 255, 0.09); --well: #26272c;
     }
   }
   html, body { margin: 0; width: 100vw; height: 100vh; overflow: hidden; background: rgba(0, 0, 0, 0.5); font: 600 15px/1.35 var(--font); color: var(--ink); user-select: none; }
-  .glass { position: absolute; background: linear-gradient(158deg, var(--glass-a), var(--glass-b)); box-shadow: 0 0 0 0.5px var(--edge), 0 2px 5px rgba(0, 0, 0, 0.15), 0 20px 40px -12px rgba(0, 0, 0, 0.45); }
+  .glass { position: absolute; background: var(--surface); box-shadow: 0 0 0 1px var(--edge), 0 1px 2px rgba(0, 0, 0, 0.12), 0 20px 40px -12px rgba(0, 0, 0, 0.45); }
   .mock { opacity: 0; transition: opacity 300ms var(--ease); pointer-events: none; }
   .mock.on { opacity: 1; }
 
@@ -34,33 +32,40 @@
   #sample.sel span { background: var(--selected); }
 
   #dial { width: 248px; height: 248px; border-radius: 50%; }
-  #well { position: absolute; left: 72px; top: 72px; width: 104px; height: 104px; border-radius: 50%; background: var(--well); box-shadow: inset 0 3px 8px rgba(12, 22, 52, 0.16); }
+  #well { position: absolute; left: 72px; top: 72px; width: 104px; height: 104px; border-radius: 50%; background: var(--well); box-shadow: inset 0 0 0 1px var(--edge); }
   .item { position: absolute; width: 64px; margin: -14px 0 0 -32px; text-align: center; font-size: 12px; color: var(--ink-2); padding: 6px 0; border-radius: 10px; transition: all 220ms var(--ease); }
-  .item.on { color: var(--on-accent); background: var(--accent); transform: scale(1.14); }
+  .item.on { color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--accent); transform: scale(1.06); }
 
   #stack { width: 220px; padding: 8px; border-radius: 14px; }
   .srow { height: 34px; padding: 0 12px; display: flex; align-items: center; border-radius: 9px; font-size: 13px; color: var(--ink-2); transition: all 220ms var(--ease); }
-  .srow.on { color: var(--on-accent); background: var(--accent); }
+  .srow.on { color: var(--ink); background: var(--well); box-shadow: inset 2px 0 0 var(--accent); border-radius: 2px 9px 9px 2px; }
   #flash { width: 48px; height: 48px; background: none; box-shadow: none; }
-  #flash i { position: absolute; width: 14px; height: 14px; border: 0 solid #fff; filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.9)); }
+  #flash svg { position: absolute; left: 6px; top: 6px; width: 36px; height: 36px; color: var(--accent); overflow: visible; filter: drop-shadow(0 0 1.5px rgba(255, 255, 255, 0.95)) drop-shadow(0 1px 3px rgba(0, 0, 0, 0.45)); }
+  #flash .fring { fill: none; stroke: currentColor; stroke-width: 1.6; }
+  #flash .fbead { fill: currentColor; }
+  #flash .orb { transform-origin: 8px 8px; }
   #flash.on { animation: snap 1400ms var(--ease) infinite; }
-  @keyframes snap { 0% { transform: scale(2); opacity: 0; } 25%, 70% { transform: scale(1); opacity: 1; } 100% { transform: scale(0.9); opacity: 0; } }
-  #chip { width: 264px; height: 72px; border-radius: 18px; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 14px; }
+  #flash.on .orb { animation: lap 1400ms cubic-bezier(0.45, 0, 0.2, 1) infinite; }
+  @keyframes snap { 0% { transform: scale(0.5); opacity: 0; } 22%, 70% { transform: scale(1); opacity: 1; } 100% { transform: scale(1.15); opacity: 0; } }
+  @keyframes lap { 0%, 15% { transform: none; } 70%, 100% { transform: rotate(360deg); } }
+  #chip { width: 264px; height: 72px; border-radius: 999px; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 14px; }
   .wave { display: flex; align-items: center; gap: 3px; height: 18px; color: var(--accent); }
   .wave i { width: 3px; height: 100%; border-radius: 2px; background: currentColor; animation: beat 900ms ease-in-out infinite; }
   .wave i:nth-child(2) { animation-delay: -0.2s; } .wave i:nth-child(3) { animation-delay: -0.45s; } .wave i:nth-child(4) { animation-delay: -0.1s; } .wave i:nth-child(5) { animation-delay: -0.6s; }
   @keyframes beat { 0%, 100% { transform: scaleY(0.3); } 50% { transform: scaleY(1); } }
 
   #popup { width: 300px; padding: 14px 16px; border-radius: 14px; font-weight: 500; }
-  #popup b { display: block; margin-bottom: 6px; color: var(--accent); font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; }
+  #popup b { display: flex; align-items: center; gap: 7px; margin-bottom: 6px; color: var(--ink); font-size: 12.5px; }
+  #popup b::before { content: ""; width: 9px; height: 9px; border-radius: 50%; border: 1.6px solid var(--accent); }
 
   #chat { width: 380px; padding: 12px; border-radius: 16px; display: flex; flex-direction: column; gap: 10px; font-weight: 500; font-size: 13.5px; }
   #chat .chead { display: flex; justify-content: flex-end; }
-  #chat .cnew { font-size: 12px; padding: 5px 10px; border-radius: 8px; background: var(--well); color: var(--ink-2); }
+  #chat .cnew { font-size: 12px; padding: 5px 10px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--edge); color: var(--ink); }
   #chat .msg { max-width: 78%; padding: 9px 12px; border-radius: 12px; line-height: 1.4; }
-  #chat .me { align-self: flex-end; background: var(--accent); color: var(--on-accent); }
-  #chat .ai { align-self: flex-start; background: var(--well); transition: opacity 400ms var(--ease); }
-  #chat .cin { height: 34px; border-radius: 9px; background: var(--well); display: flex; align-items: center; padding: 0 12px; color: var(--ink-2); font-weight: 400; }
+  #chat .me { align-self: flex-end; background: var(--well); color: var(--ink); border-end-end-radius: 5px; }
+  #chat .ai { position: relative; align-self: flex-start; padding-inline-start: 30px; transition: opacity 400ms var(--ease); }
+  #chat .ai::before { content: ""; position: absolute; inset-inline-start: 6px; top: 11px; width: 11px; height: 11px; border-radius: 50%; border: 1.6px solid var(--accent); }
+  #chat .cin { height: 38px; border-radius: 999px; background: var(--surface); box-shadow: 0 0 0 1px var(--edge); display: flex; align-items: center; padding: 0 12px; color: var(--ink-2); font-weight: 400; }
 
   #settings { width: 360px; padding: 16px 18px; border-radius: 14px; }
   #settings label { display: block; font-size: 12px; color: var(--ink-2); margin: 10px 0 4px; }
@@ -74,23 +79,26 @@
   #card { z-index: 30; width: 340px; padding: 16px 18px 14px; border-radius: 16px; transition: left 500ms var(--ease), top 500ms var(--ease); }
   #card h2 { margin: 0 0 6px; font-size: 17px; letter-spacing: -0.01em; }
   #card p { margin: 0 0 14px; font-weight: 400; color: var(--ink-2); font-size: 14px; }
+  #prog { height: 3px; border-radius: 3px; background: var(--well); overflow: hidden; margin-bottom: 12px; }
+  #prog i { display: block; height: 100%; width: 0; border-radius: 3px; background: var(--accent); transition: width 400ms var(--ease); }
   #row { display: flex; align-items: center; justify-content: space-between; }
   #count { font-size: 12px; color: var(--ink-2); }
   button { font: 600 14px var(--font); border: 0; border-radius: 9px; cursor: pointer; }
-  #next { background: var(--accent); color: var(--on-accent); padding: 8px 18px; }
-  #next:hover { filter: brightness(1.1); }
-  #skip { position: absolute; z-index: 40; left: 50%; bottom: 40px; transform: translateX(-50%); padding: 9px 26px; background: rgba(14, 14, 14, 0.82); color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4); }
-  #skip:hover { background: rgba(255, 255, 255, 0.28); }
+  #next { background: var(--accent); color: var(--on-accent); padding: 8px 16px; border-radius: 999px; }
+  #next:hover { filter: brightness(0.94); }
+  #next kbd { background: rgba(255, 255, 255, 0.22); }
+  #skip { position: absolute; z-index: 40; left: 50%; bottom: 40px; transform: translateX(-50%); padding: 9px 22px; border-radius: 999px; background: rgba(255, 255, 255, 0.14); color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3); }
+  #skip:hover { background: rgba(255, 255, 255, 0.24); }
   button kbd { font: 600 11px/1 var(--font); margin-inline-start: 6px; padding: 3px 6px; border-radius: 5px; background: rgba(128, 128, 128, 0.3); direction: ltr; unicode-bidi: isolate; }
   button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-  @media (prefers-reduced-motion: reduce) { #ptr, #card { transition-duration: 1ms; } .wave i { animation: none; transform: scaleY(0.7); } }
+  @media (prefers-reduced-motion: reduce) { #ptr, #card { transition-duration: 1ms; } .wave i { animation: none; transform: scaleY(0.7); } #flash.on .orb { animation: none; } #prog i { transition: none; } }
 </style>
 </head>
 <body>
   <div id="sample" class="glass mock"><span>Orbit works on any text you select.</span></div>
   <div id="dial" class="glass mock"><div id="well"></div></div>
   <div id="stack" class="glass mock"></div>
-  <div id="flash" class="glass mock"><i style="left:0;top:0;border-width:3px 0 0 3px"></i><i style="right:0;top:0;border-width:3px 3px 0 0"></i><i style="left:0;bottom:0;border-width:0 0 3px 3px"></i><i style="right:0;bottom:0;border-width:0 3px 3px 0"></i></div>
+  <div id="flash" class="glass mock"><svg viewBox="0 0 16 16" aria-hidden="true"><circle class="fring" cx="8" cy="8" r="5.8" /><g class="orb"><circle class="fbead" cx="8" cy="2.2" r="2" /></g></svg></div>
   <div id="chip" class="glass mock"><span class="wave"><i></i><i></i><i></i><i></i><i></i></span>Reading aloud...</div>
   <div id="popup" class="glass mock"><b>Translate</b>The answer appears here, next to your pointer.</div>
   <div id="chat" class="glass mock"><div class="chead"><span class="cnew">New chat</span></div><div class="msg me">What is a haiku?</div><div class="msg ai">A short poem in three lines of five, seven and five syllables.</div><div class="cin">Message Orbit</div></div>
@@ -101,6 +109,7 @@
   <div id="card" class="glass">
     <h2 id="title"></h2>
     <p id="body"></p>
+    <div id="prog"><i></i></div>
     <div id="row"><span id="count"></span><button id="next">Next <kbd>Enter</kbd></button></div>
   </div>
   <button id="skip">Skip tutorial <kbd>Esc</kbd></button>
@@ -154,6 +163,7 @@
     $("title").textContent = s.title;
     $("body").textContent = s.body;
     $("count").textContent = (n + 1) + " / " + steps.length;
+    $("prog").firstChild.style.width = ((n + 1) / steps.length) * 100 + "%";
     $("next").firstChild.textContent = n === steps.length - 1 ? "Done " : "Next ";
     $("sample").classList.remove("sel");
 
