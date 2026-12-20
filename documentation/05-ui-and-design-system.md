@@ -44,8 +44,8 @@ Each window gets a reference capture from Orbit 0.0.18, stored in `data/referenc
 
 | Window | Must match |
 |---|---|
-| Ring | 10 entries on a dial, droplet position, labels, digits, follows pointer, Esc cancels |
-| Stack | Vertical list beside the pointer, same row pills and number keycaps |
+| Ring | 10 entries on a dial, a thin blue ring marks the chosen entry, labels, digits, follows pointer, Esc cancels |
+| Stack | Vertical list beside the pointer, faint row with a thin blue edge, number keycaps |
 | Result card | Fixed size, streamed text, Show full answer, Follow up and Copy with shortcuts on the buttons, error and notice states |
 | Paste box | Same field, same buttons |
 | Settings | Six tabs, same controls and order, same copy; every control in [02](02-feature-parity-spec.md) section 2.4 |
