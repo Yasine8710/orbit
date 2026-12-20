@@ -19,15 +19,16 @@ mod voice;
 use global_hotkey::hotkey::HotKey;
 #[cfg(windows)]
 use global_hotkey::{GlobalHotKeyEvent, GlobalHotKeyManager, HotKeyState};
-use orbit_core::actions::{ring_actions, Action, TOOLS};
+use orbit_core::actions::{ring_actions, step, Action, TOOLS};
 use orbit_core::kind::{badge_action, classify_selection, order_action_ids};
 use orbit_core::layout::{
-    menu_size, place_arc, place_dock, BADGE_H, BADGE_OFFSET, BADGE_W, LIST_OFFSET, RING,
+    menu_size, place_arc, place_dock, with_sub_room, BADGE_H, BADGE_OFFSET, BADGE_W, LIST_OFFSET,
+    RING,
 };
 use orbit_core::place::{place_popup, Pt, Rect};
 use orbit_core::settings::{
     MenuStyle, MouseTrigger, PopupTextAlign, PopupTextDir, Settings, MAX_POPUP_FONT_SIZE,
-    MIN_POPUP_FONT_SIZE,
+    MIN_POPUP_FONT_SIZE, MIN_POPUP_WIDTH,
 };
 #[cfg(target_os = "linux")]
 use orbit_linux as sys;
@@ -190,6 +191,7 @@ const H_CAP: f64 = 640.0;
 const H_MIN: f64 = 150.0;
 const FIXED_H: f64 = 340.0; // an answer box never grows past this until the user asks for the full answer
 const OFFSET: f64 = 12.0;
+const W_MIN: f64 = MIN_POPUP_WIDTH as f64 + 2.0 * M; // smallest card the corner grip allows, shadow margin included
 const CHORD_RELEASE: Duration = Duration::from_millis(150); // let the user release the hotkey keys before the capture sends Ctrl+C
 const AUTO_HIDE: Duration = Duration::from_secs(10);
 const MAX_NUMBER_KEYS: usize = 9;
@@ -209,6 +211,8 @@ struct RingState {
     /// Arc and Dock: the pointer inside the window (DIP) and whether the Arc opens downward.
     origin: (f64, f64),
     down: bool,
+    /// The highlighted sub-option of the highlighted action (#133), if any.
+    sub: Option<usize>,
     /// Menu size setting as a factor (1.0 = 100 %), set on every open before the window is placed.
     zoom: f64,
 }
@@ -230,6 +234,19 @@ struct CardState {
     fg: isize,
     cancel: Option<CancellationToken>,
     key_ids: Vec<u32>,
+    /// A drag on the header or corner grip in progress (#141, #142).
+    grab: Option<Grab>,
+    /// Where the user dropped the card, in physical pixels; it stays there until it closes.
+    moved: Option<(i32, i32)>,
+    /// The size the user dragged the card to, shadow margin included; None fits the text.
+    user_size: Option<(f64, f64)>,
+}
+
+#[derive(Clone, Copy)]
+struct Grab {
+    resize: bool,
+    cursor: (f64, f64),
+    bounds: (i32, i32, u32, u32),
 }
 
 impl Default for CardState {
@@ -250,6 +267,9 @@ impl Default for CardState {
             fg: 0,
             cancel: None,
             key_ids: vec![],
+            grab: None,
+            moved: None,
+            user_size: None,
         }
     }
 }
@@ -592,6 +612,7 @@ impl App {
                 id: (*id).into(),
                 label: (*label).into(),
                 icon: None,
+                subs: vec![],
             }));
         } else if let Some(t) = &known_text {
             let ids: Vec<String> = items.iter().map(|a| a.id.clone()).collect();
@@ -608,6 +629,7 @@ impl App {
         }
         self.rs.items = items;
         self.rs.index = 0;
+        self.rs.sub = None;
         self.rs.touched = false;
         self.rs.from_screen = from_screen;
         self.rs.open_id += 1;
@@ -682,9 +704,16 @@ impl App {
             .rs
             .items
             .iter()
-            .map(|a| json!({"id": a.id, "label": a.label, "icon": a.icon}))
+            .map(|a| {
+                let subs: Vec<Value> = a
+                    .subs
+                    .iter()
+                    .map(|b| json!({"id": b.id, "label": b.label, "icon": b.icon}))
+                    .collect();
+                json!({"id": a.id, "label": a.label, "icon": a.icon, "subs": subs})
+            })
             .collect();
-        let payload = json!({"actions": actions, "index": self.rs.index, "reveal": reveal,
+        let payload = json!({"actions": actions, "index": self.rs.index, "sub": self.rs.sub, "reveal": reveal,
             "origin": [self.rs.origin.0, self.rs.origin.1], "down": self.rs.down});
         if let Some(r) = self.ring.as_mut() {
             r.emit("menu-state", &payload);
@@ -713,6 +742,7 @@ impl App {
             self.rs.items.drain(..).map(|a| (a.id.clone(), a)).collect();
         self.rs.items = order.iter().filter_map(|i| by_id.remove(i)).collect();
         self.rs.index = 0;
+        self.rs.sub = None;
         self.ring_send(false);
     }
 
@@ -721,7 +751,8 @@ impl App {
         let (cx, cy) = screen::cursor();
         let m = screen::monitor_at(cx, cy);
         let s = m.scale * self.rs.zoom;
-        let (w, h) = menu_size(style, self.rs.items.len());
+        let subs = self.rs.items.iter().any(|a| !a.subs.is_empty());
+        let (w, h) = with_sub_room(style, menu_size(style, self.rs.items.len()), subs);
         let (pw, ph) = (w * s, h * s);
         let area = Rect {
             x: m.work.x,
@@ -736,9 +767,9 @@ impl App {
             }
             MenuStyle::Arc | MenuStyle::Dock => {
                 let p = if style == MenuStyle::Arc {
-                    place_arc(cx, cy, area, s)
+                    place_arc(cx, cy, area, s, w)
                 } else {
-                    place_dock(cx, cy, area, s, self.rs.items.len())
+                    place_dock(cx, cy, area, s, (w, h))
                 };
                 self.rs.origin = p.origin;
                 self.rs.down = p.down;
@@ -767,12 +798,14 @@ impl App {
         }
         let ch = v["ch"].as_str().unwrap_or("");
         let idx = v["a"][0].as_u64().map(|n| n as usize);
+        let sub = v["a"][1].as_u64().map(|n| n as usize);
         match ch {
             "ring-hover" => {
                 if let Some(i) = idx.filter(|&i| i < self.rs.items.len()) {
                     sys::wheel::disarm_click();
                     self.rs.touched = true;
                     self.rs.index = i;
+                    self.rs.sub = sub.filter(|&k| k < self.rs.items[i].subs.len());
                     self.rs.hide_at = Some(Instant::now() + AUTO_HIDE);
                 }
             }
@@ -780,7 +813,7 @@ impl App {
                 if let Some(i) = idx.filter(|&i| i < self.rs.items.len()) {
                     sys::wheel::disarm_click();
                     self.rs.touched = true;
-                    self.pick(i);
+                    self.pick(i, sub);
                 }
             }
             "ring-dismiss" => self.ring_hide(),
@@ -1008,22 +1041,18 @@ impl App {
         if !self.ring_open() || self.rs.items.is_empty() {
             return;
         }
-        let len = self.rs.items.len();
         match n {
-            Nav::Up => {
+            Nav::Up | Nav::Down => {
                 self.rs.touched = true;
-                self.rs.index = (self.rs.index + len - 1) % len;
+                let counts: Vec<usize> = self.rs.items.iter().map(|a| a.subs.len()).collect();
+                (self.rs.index, self.rs.sub) =
+                    step(&counts, (self.rs.index, self.rs.sub), n == Nav::Down);
                 self.ring_send(false);
             }
-            Nav::Down => {
-                self.rs.touched = true;
-                self.rs.index = (self.rs.index + 1) % len;
-                self.ring_send(false);
-            }
-            Nav::Enter => self.pick(self.rs.index),
+            Nav::Enter => self.pick(self.rs.index, self.rs.sub),
             Nav::Digit(i) => {
                 self.rs.touched = true;
-                self.pick(i);
+                self.pick(i, None);
             }
         }
     }
@@ -1044,10 +1073,12 @@ impl App {
         }
     }
 
-    fn pick(&mut self, i: usize) {
-        let Some(a) = self.rs.items.get(i).cloned() else {
+    /// Runs action `i`, or its sub-option `sub` when one is given (#133).
+    fn pick(&mut self, i: usize, sub: Option<usize>) {
+        let Some(top) = self.rs.items.get(i) else {
             return;
         };
+        let a = sub.and_then(|k| top.subs.get(k)).unwrap_or(top).clone();
         let cap = self.rs.cap.take();
         self.ring_hide();
         let shared = self.shared.clone();
@@ -1074,6 +1105,7 @@ impl App {
 
     /// Moves the card only when the target changed, so following never flickers.
     fn card_place(&mut self, height: f64) {
+        let (w, height) = self.cs.user_size.unwrap_or((W, height));
         self.cs.cur_height = height;
         let (cx, cy) = if self.cs.following {
             screen::cursor()
@@ -1091,18 +1123,14 @@ impl App {
         let p = place_popup(
             Pt { x: cx, y: cy },
             area,
-            (W - 2.0 * M) * s,
+            (w - 2.0 * M) * s,
             (height - 2.0 * M) * s,
             M * s,
             OFFSET * s,
         );
+        let (x, y) = self.cs.moved.unwrap_or((p.x as i32, p.y as i32));
         if let Some(c) = self.card.as_ref() {
-            c.set_bounds(
-                p.x as i32,
-                p.y as i32,
-                (W * s).round() as u32,
-                (height * s).round() as u32,
-            );
+            c.set_bounds(x, y, (w * s).round() as u32, (height * s).round() as u32);
         }
     }
 
@@ -1157,6 +1185,13 @@ impl App {
         payload["textAlign"] = json!(cfg.popup_text_align);
         payload["textDir"] = json!(cfg.popup_text_dir);
         payload["source"] = json!(self.cs.source);
+        self.cs.user_size = (cfg.popup_width > 0 && cfg.popup_height > 0).then(|| {
+            (
+                f64::from(cfg.popup_width) + 2.0 * M,
+                f64::from(cfg.popup_height) + 2.0 * M,
+            )
+        });
+        payload["userSized"] = json!(self.cs.user_size.is_some());
         let visible = self.card.as_ref().is_some_and(|c| c.visible);
         if let Some(c) = self.card.as_mut() {
             c.emit("popup-state", &payload);
@@ -1166,6 +1201,7 @@ impl App {
         }
         self.cs.following = cfg.popup_follow_pointer && !self.cs.pinned;
         if !visible {
+            self.cs.moved = None; // a dragged card goes back to opening at the pointer
             self.cs.anchor = screen::cursor();
             self.card_place(if kind == "result" { FIXED_H } else { H_MIN });
             if let Some(c) = self.card.as_mut() {
@@ -1272,6 +1308,7 @@ impl App {
         self.end_edit(false);
         self.clear_auto_close();
         self.unbind_popup_keys();
+        self.cs.grab = None;
         if let Some(c) = self.card.as_mut() {
             c.hide();
         }
@@ -1350,6 +1387,17 @@ impl App {
             return;
         };
         let needed = (content + 2.0 * M).round();
+        if let Some((_, h)) = self.cs.user_size {
+            // A card the user sized keeps that size and scrolls; it stops dodging the pointer once the text outgrows it.
+            if needed > h && !self.cs.pinned {
+                self.cs.pinned = true;
+                if self.cs.following {
+                    self.cs.anchor = screen::cursor();
+                    self.cs.following = false;
+                }
+            }
+            return;
+        }
         let fixed = self.cs.kind == "result" && !self.cs.expanded;
         let max = if fixed { FIXED_H } else { self.max_height() };
         let height = needed.max(H_MIN).min(max);
@@ -1385,6 +1433,78 @@ impl App {
                 }
             }
             None => {}
+        }
+    }
+
+    /// Header drag moves the card, the corner grip resizes it (#141, #142). The page only says start and end; the tick follows
+    /// the real pointer, so the card never needs focus and the source app keeps the keyboard.
+    fn popup_grab(&mut self, a: &Value) {
+        let Some(c) = self.card.as_ref() else {
+            return;
+        };
+        match a.as_str() {
+            Some(kind @ ("move" | "resize")) => {
+                self.cs.grab = Some(Grab {
+                    resize: kind == "resize",
+                    cursor: screen::cursor(),
+                    bounds: c.bounds(),
+                });
+                self.cs.pinned = true;
+                self.cs.following = false;
+            }
+            Some("end") => {
+                let Some(g) = self.cs.grab.take() else {
+                    return;
+                };
+                if g.resize {
+                    if let Some((w, h)) = self.cs.user_size {
+                        let mut cfg = self.shared.store.load_settings();
+                        cfg.popup_width = (w - 2.0 * M).round() as u16;
+                        cfg.popup_height = (h - 2.0 * M).round() as u16;
+                        let _ = self.shared.store.save_settings(&cfg);
+                    }
+                }
+            }
+            Some("reset") => {
+                self.cs.user_size = None;
+                let mut cfg = self.shared.store.load_settings();
+                (cfg.popup_width, cfg.popup_height) = (0, 0);
+                let _ = self.shared.store.save_settings(&cfg);
+                let h = if self.cs.kind == "result" {
+                    FIXED_H
+                } else {
+                    H_MIN
+                };
+                self.card_place(h); // the page measures its text again and sends popup-size
+            }
+            _ => {}
+        }
+    }
+
+    fn card_drag(&mut self, g: Grab) {
+        let (cx, cy) = screen::cursor();
+        let (dx, dy) = (
+            (cx - g.cursor.0).round() as i32,
+            (cy - g.cursor.1).round() as i32,
+        );
+        let (x, y, w, h) = g.bounds;
+        let Some(c) = self.card.as_ref() else {
+            return;
+        };
+        if g.resize {
+            let m = screen::monitor_at(f64::from(x), f64::from(y));
+            let s = m.scale;
+            let max_w = (m.work.x + m.work.w - f64::from(x)).max(W_MIN * s);
+            let max_h = (m.work.y + m.work.h - f64::from(y)).max(H_MIN * s);
+            let nw = (f64::from(w) + f64::from(dx)).clamp(W_MIN * s, max_w);
+            let nh = (f64::from(h) + f64::from(dy)).clamp(H_MIN * s, max_h);
+            c.set_bounds(x, y, nw.round() as u32, nh.round() as u32);
+            self.cs.user_size = Some((nw / s, nh / s));
+            self.cs.cur_height = nh / s;
+            self.cs.moved = Some((x, y));
+        } else {
+            c.set_bounds(x + dx, y + dy, w, h);
+            self.cs.moved = Some((x + dx, y + dy));
         }
     }
 
@@ -1431,6 +1551,7 @@ impl App {
             }
             // The page measures its own content so short states do not leave a void above the buttons.
             "popup-size" => self.apply_popup_size(a),
+            "popup-grab" => self.popup_grab(a),
             _ => {}
         }
     }
@@ -1730,7 +1851,9 @@ impl App {
             self.badge_hide();
         }
         if self.card.as_ref().is_some_and(|c| c.visible) {
-            if self.cs.close_at.is_some_and(|t| now >= t) {
+            if let Some(g) = self.cs.grab {
+                self.card_drag(g);
+            } else if self.cs.close_at.is_some_and(|t| now >= t) {
                 self.close_popup();
             } else if self.cs.following {
                 self.card_place(self.cs.cur_height);

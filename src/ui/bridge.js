@@ -13,6 +13,13 @@
       pending.set(id, resolve);
       window.ipc.postMessage(JSON.stringify({ ch, a, id }));
     });
+  // The browser's own right-click menu offers Back and Refresh; a reload wipes the page's state and leaves an empty card (#156).
+  // Text fields and selected text keep their Cut, Copy and Paste menu.
+  document.addEventListener("contextmenu", (e) => {
+    const t = e.target;
+    const editable = t instanceof Element && t.closest("input, textarea, [contenteditable]");
+    if (!editable && !String(window.getSelection())) e.preventDefault();
+  });
   window.__emit = (ch, payload) => (listeners[ch] || []).forEach((f) => f(payload));
   window.__resolve = (id, value) => {
     const r = pending.get(id);
@@ -37,6 +44,7 @@
     popupHover: (inside) => send("popup-hover", inside),
     popupExpand: (open) => send("popup-expand", open),
     popupSize: (h) => send("popup-size", h),
+    popupGrab: (kind) => send("popup-grab", kind),
     popupStyle: (s) => send("popup-style", s),
     getSettings: () => call("settings-get"),
     saveSettings: (s) => call("settings-save", s),
@@ -87,9 +95,39 @@
     onManual: on("manual-state"),
     submitManual: (t) => send("manual-submit", t),
     cancelManual: () => send("manual-cancel"),
-    ringHover: (index) => send("ring-hover", index),
-    ringPick: (index) => send("ring-pick", index),
+    ringHover: (index, sub) => send("ring-hover", index, sub ?? null),
+    ringPick: (index, sub) => send("ring-pick", index, sub ?? null),
     ringDismiss: () => send("ring-dismiss"),
+    // Sub-options of the highlighted action (#133), shared by the Stack, Arc and Dock. The page draws one (make, which also
+    // places it) and says what a highlight shows (label); this keeps which one is highlighted or under the pointer.
+    subMenu: ({ make, label }) => {
+      const m = { on: -1, under: -1, key: "", parent: -1, els: [] };
+      m.select = (k) => {
+        m.on = k;
+        m.els.forEach((el, j) => el.classList.toggle("on", j === k));
+        if (label) label(k);
+      };
+      m.reset = () => (m.key = "");
+      m.show = (actions, i) => {
+        const a = actions[i], key = a ? a.id + ":" + i : "";
+        if (key === m.key) return false; // same group: keys move inside it, nothing is redrawn
+        m.els.forEach((el) => el.remove());
+        Object.assign(m, { key, parent: i, on: -1, under: -1 });
+        const subs = (a && a.subs) || [];
+        m.els = subs.map((b, k) => {
+          const el = make(b, k, subs.length, i);
+          el.setAttribute("role", "menuitem");
+          el.setAttribute("aria-label", b.label);
+          el.addEventListener("pointermove", () => { if (k !== m.on) { m.select(k); send("ring-hover", m.parent, k); } });
+          el.addEventListener("pointerenter", () => (m.under = k));
+          el.addEventListener("pointerleave", () => { if (m.under === k) m.under = -1; });
+          el.addEventListener("click", (e) => { e.stopPropagation(); if (e.button === 0) send("ring-pick", m.parent, k); });
+          return el;
+        });
+        return true;
+      };
+      return m;
+    },
     onRelease: on("ring-release"),
   };
 

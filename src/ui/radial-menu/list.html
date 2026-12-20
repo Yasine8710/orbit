@@ -31,7 +31,7 @@
       --sh: 0, 0, 0;
     }
   }
-  html, body { margin: 0; width: 248px; background: transparent; overflow: hidden; user-select: none; font: 600 14px/1.2 var(--font); color: var(--ink); }
+  html, body { margin: 0; width: 100vw; height: 100vh; background: transparent; overflow: hidden; user-select: none; font: 600 14px/1.2 var(--font); color: var(--ink); }
   .card {
     background: linear-gradient(158deg, var(--glass-a), var(--glass-b));
     border-radius: 14px;
@@ -39,12 +39,20 @@
   }
   #stage { position: absolute; left: 0; top: 0; width: 248px; }
   #list { position: relative; padding: 8px; }
-  #pill { position: absolute; left: 8px; top: 8px; right: 8px; height: 38px; border-radius: 10px; background: var(--pill); transition: transform 300ms var(--spring); }
+  #pill { position: absolute; left: 8px; top: 8px; right: 8px; height: 38px; border-radius: 10px; background: var(--pill); transition: transform 150ms var(--ease-out); }
   .row { position: relative; height: 38px; display: flex; align-items: center; gap: 11px; padding: 0 10px; border-radius: 10px; color: var(--ink-2); transition: color 160ms var(--ease-out); cursor: pointer; }
   .row.on { color: var(--accent); }
   .row svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
   .row span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink); }
   kbd { font: 600 11px/1 var(--font); padding: 4px 8px; border-radius: 6px; color: var(--ink-2); background: rgba(var(--sh), 0.07); box-shadow: inset 0 0 0 1px var(--edge); direction: ltr; unicode-bidi: isolate; }
+  /* #133: sub-options of the highlighted row open in a card beside it (the window is wider only when some row has them). */
+  #side { position: absolute; left: 252px; width: 164px; padding: 6px; }
+  #side[hidden] { display: none; }
+  .srow { height: 34px; display: flex; align-items: center; gap: 9px; padding: 0 9px; border-radius: 9px; color: var(--ink-2); cursor: pointer; transition: background 120ms var(--ease-out), color 120ms var(--ease-out); }
+  .srow.on { background: var(--pill); color: var(--accent); }
+  .srow svg { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .srow span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink); }
+  #side:not([hidden]) { animation: in 160ms var(--ease-out); }
   #hint { display: flex; align-items: center; justify-content: center; gap: 4px; height: 38px; margin: 0 8px; border-top: 1px solid var(--edge); font: 500 12px/1 var(--font); color: var(--ink-2); white-space: nowrap; }
   #hint kbd { padding: 4px 5px; }
   #hint .wheel { flex: none; } /* the mouse wheel also chooses */
@@ -56,7 +64,7 @@
   @keyframes in { from { opacity: 0; translate: -6px 0; } }
   @keyframes slide-rtl { from { opacity: 0; transform: translateX(10px) scale(0.97); } }
   @keyframes in-rtl { from { opacity: 0; translate: 6px 0; } }
-  @media (prefers-reduced-motion: reduce) { .open .card, .open .row { animation: none; } #pill { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .open .card, .open .row, #side:not([hidden]) { animation: none; } #pill, .srow { transition: none; } }
 </style>
 </head>
 <body>
@@ -65,6 +73,7 @@
     <div id="list"><div id="pill"></div></div>
     <div id="hint" aria-hidden="true"><kbd>&uarr;</kbd><kbd>&darr;</kbd><svg class="wheel" viewBox="0 0 10 14" width="9" height="12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><rect x="0.7" y="0.7" width="8.6" height="12.6" rx="4.3"/><path d="M5 3.4v2.6"/></svg> choose <kbd>Enter</kbd> run <kbd>Esc</kbd> close</div>
   </div>
+  <div id="side" class="card" role="menu" aria-label="More actions" hidden></div>
 </div>
 <script>
   const stage = document.getElementById("stage");
@@ -72,6 +81,8 @@
   const pill = document.getElementById("pill");
   const ROW = 38;
   let rows = [], built = "", current = -1, lastPtr = null, under = -1; // under: the row the pointer is on
+  const side = document.getElementById("side");
+  let acts = [];
 
   const ICONS = {
     translate: '<path d="M4 5h9M8.5 3v2M6 5c.5 3 2.4 5.4 5.4 7M11 5c-.6 3-3 5.6-6.5 7.4"/><path d="M12.5 20.5l4-9 4 9M14 17.5h5"/>',
@@ -108,8 +119,9 @@
         }
         if (Math.hypot(e.clientX - lastPtr.x, e.clientY - lastPtr.y) < 4) return;
         lastPtr = { x: e.clientX, y: e.clientY };
-        if (i !== current) {
+        if (i !== current || subs.on >= 0) {
           select(i);
+          subs.select(-1);
           window.orbit.ringHover(i);
         }
       };
@@ -124,7 +136,26 @@
     });
   }
 
+  // Sub-options (#133): a card beside the highlighted row.
+  const subs = window.orbit.subMenu({
+    make: (b) => {
+      const el = document.createElement("div");
+      el.className = "srow";
+      el.innerHTML = icon(b) + "<span></span>";
+      el.querySelector("span").textContent = b.label;
+      side.appendChild(el);
+      return el;
+    },
+  });
+  function showSubs(i) {
+    if (!subs.show(acts, i)) return;
+    const n = subs.els.length;
+    side.hidden = !n;
+    if (n) side.style.top = Math.max(0, Math.min(8 + i * ROW - 6, innerHeight - (n * 34 + 12) - 2)) + "px";
+  }
+
   function select(index) {
+    showSubs(index);
     current = index;
     pill.style.transform = "translateY(" + index * ROW + "px)";
     rows.forEach((el, i) => {
@@ -138,12 +169,15 @@
 
   // Hold right button with "Release to choose" (#124): letting go on a row runs it; anywhere else closes.
   window.orbit.onRelease(() => {
-    if (under >= 0) window.orbit.ringPick(under);
+    if (subs.under >= 0) window.orbit.ringPick(current, subs.under);
+    else if (under >= 0) window.orbit.ringPick(under);
     else window.orbit.ringDismiss();
   });
 
-  window.orbit.onState(({ actions, index, reveal }) => {
+  window.orbit.onState(({ actions, index, sub, reveal }) => {
     lastPtr = null;
+    acts = actions;
+    if (reveal) subs.reset();
     const sig = JSON.stringify(actions.map((x) => x.id + ":" + x.label).sort());
     if (sig !== built) { // a custom action was added, renamed or removed: rebuild
       rows.forEach((el) => el.remove());
@@ -159,6 +193,7 @@
       void stage.offsetWidth;
       stage.classList.add("open");
     } else select(index);
+    subs.select(Number.isInteger(sub) ? sub : -1);
   });
 </script>
 </body>

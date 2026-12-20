@@ -366,4 +366,11 @@ impl Overlay {
     pub fn height(&self) -> u32 {
         self.window.inner_size().height
     }
+
+    /// Top-left corner and size in physical pixels.
+    pub fn bounds(&self) -> (i32, i32, u32, u32) {
+        let p = self.window.outer_position().unwrap_or_default();
+        let s = self.window.inner_size();
+        (p.x, p.y, s.width, s.height)
+    }
 }

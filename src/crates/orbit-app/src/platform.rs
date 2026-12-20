@@ -24,7 +24,9 @@ impl BuildIn for WebViewBuilder<'_> {
     #[cfg(windows)]
     fn build_in(self, window: &Window) -> wry::Result<WebView> {
         use wry::WebViewBuilderExtWindows;
+        // No browser keys (F5, Ctrl+R, Alt+Left...): a reload or Back empties the page (#156). Copy and paste keys still work.
         self.with_additional_browser_args(crate::overlay::BROWSER_ARGS)
+            .with_browser_accelerator_keys(false)
             .build(window)
     }
 
