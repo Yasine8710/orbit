@@ -52,8 +52,8 @@ Each window gets a reference capture from Orbit 0.0.18, stored in `data/referenc
 | Chat | Centered on the active screen, composer, Stop, New chat, Copy under answers, attachments |
 | Speech chip and mic chip | Level meter, follows pointer, sits above the pointer so it does not cover the card |
 | Tutorial | 27 steps, light and dark, pointer-guided |
-| Pointer brackets | Four corner brackets, flash timing |
-| Region picker | One overlay per display, drag rectangle, Esc or right click cancels |
+| Pointer flash | Orbit mark at the pointer, bead makes one lap, 640 ms |
+| Region picker | One overlay per display, blue rounded drag frame with the size on its top edge, Esc or right click cancels |
 | Agent chip | Plan approval, confirm, working animation |
 
 ## 5.4 Right to left and mixed text
