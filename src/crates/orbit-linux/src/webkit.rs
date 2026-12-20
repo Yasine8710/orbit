@@ -3,10 +3,16 @@
 use gio::glib::{self, prelude::*};
 use std::ffi::{c_char, c_int, c_void, CStr};
 
-/// Turns off WebKitGTK's DMA-BUF renderer unless the user set the variable. It is the known cause of blank web views on
-/// NVIDIA drivers and in VMs, and without a GPU it rendered through llvmpipe: Orbit used 568 MB after a few actions
-/// instead of 149 MB (Windows: 145 MB). Call first thing in `main`, before any thread exists.
+/// Turns off WebKitGTK's DMA-BUF renderer unless the user set the variable, on WebKitGTK before 2.54 only
+/// (`orbit_core::webkit::dmabuf_off`). There it is the known cause of blank web views on NVIDIA drivers and in VMs, and
+/// without a GPU it rendered through llvmpipe: Orbit used 568 MB after a few actions instead of 149 MB (Windows: 145 MB).
+/// Call first thing in `main`, before any thread exists.
 pub fn prepare() {
+    // SAFETY: plain getters of the linked library's version; they need no GTK and no other state.
+    let (major, minor) = unsafe { (webkit_get_major_version(), webkit_get_minor_version()) };
+    if !orbit_core::webkit::dmabuf_off(major, minor) {
+        return;
+    }
     if std::env::var_os("WEBKIT_DISABLE_DMABUF_RENDERER").is_none() {
         // Edition 2021: set_var is safe; no other thread exists yet.
         std::env::set_var("WEBKIT_DISABLE_DMABUF_RENDERER", "1");
@@ -16,6 +22,8 @@ pub fn prepare() {
 // WebKitGTK 2.42 or newer.
 #[link(name = "webkit2gtk-4.1")]
 extern "C" {
+    fn webkit_get_major_version() -> u32;
+    fn webkit_get_minor_version() -> u32;
     fn webkit_settings_get_all_features() -> *mut c_void;
     fn webkit_feature_list_get_length(list: *mut c_void) -> usize;
     fn webkit_feature_list_get(list: *mut c_void, index: usize) -> *mut c_void;

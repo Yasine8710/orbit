@@ -42,9 +42,9 @@ fn clamp(v: f64, lo: f64, hi: f64) -> f64 {
     v.max(lo).min(hi.max(lo))
 }
 
-/// Arc: centred on the pointer and kept on screen, like the ring.
-pub fn place_arc(cx: f64, cy: f64, work: Rect, scale: f64) -> MenuPlace {
-    let side = ARC * scale;
+/// Arc: centred on the pointer and kept on screen, like the ring. `side` is the window's side in DIP.
+pub fn place_arc(cx: f64, cy: f64, work: Rect, scale: f64, side: f64) -> MenuPlace {
+    let side = side * scale;
     let x = clamp(cx - side / 2.0, work.x, work.x + work.width - side).round();
     let y = clamp(cy - side / 2.0, work.y, work.y + work.height - side).round();
     MenuPlace {
@@ -56,8 +56,8 @@ pub fn place_arc(cx: f64, cy: f64, work: Rect, scale: f64) -> MenuPlace {
 }
 
 /// Dock: centred above the pointer (owner's choice), or under it when there is no room above.
-pub fn place_dock(cx: f64, cy: f64, work: Rect, scale: f64, count: usize) -> MenuPlace {
-    let (w, h) = menu_size(MenuStyle::Dock, count);
+pub fn place_dock(cx: f64, cy: f64, work: Rect, scale: f64, size: (f64, f64)) -> MenuPlace {
+    let (w, h) = size;
     let (pw, ph) = (w * scale, h * scale);
     let gap = DOCK_OFFSET * scale;
     let below = cy - gap - ph < work.y;
@@ -86,6 +86,25 @@ pub fn menu_size(style: MenuStyle, count: usize) -> (f64, f64) {
     }
 }
 
+/// Room for sub-options (#133), only when some action has them: a side card for the Stack, a wider square for the Arc,
+/// a second row above the Dock. The Ring's sub-options fit in its own window.
+pub fn with_sub_room(style: MenuStyle, size: (f64, f64), subs: bool) -> (f64, f64) {
+    let (w, h) = size;
+    if !subs {
+        return size;
+    }
+    match style {
+        MenuStyle::Ring => size,
+        MenuStyle::List => (w + LIST_SUB_W, h.max(LIST_PAD * 2.0 + 6.0 * LIST_SUB_ROW)),
+        MenuStyle::Arc => (w + ARC_SUB_ROOM, h + ARC_SUB_ROOM),
+        MenuStyle::Dock => (w, h + DOCK_SUB_ROW),
+    }
+}
+const LIST_SUB_W: f64 = 184.0;
+const LIST_SUB_ROW: f64 = 34.0;
+const ARC_SUB_ROOM: f64 = 112.0;
+const DOCK_SUB_ROW: f64 = 46.0;
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -99,6 +118,23 @@ mod tests {
         assert!(menu_size(MenuStyle::Dock, 14).0 > menu_size(MenuStyle::Dock, 8).0);
     }
 
+    #[test]
+    fn sub_room_only_when_some_action_has_sub_options() {
+        for style in [
+            MenuStyle::Ring,
+            MenuStyle::List,
+            MenuStyle::Arc,
+            MenuStyle::Dock,
+        ] {
+            let base = menu_size(style, 2);
+            assert_eq!(with_sub_room(style, base, false), base);
+            let (w, h) = with_sub_room(style, base, true);
+            assert!(w >= base.0 && h >= base.1);
+        }
+        let (w, h) = with_sub_room(MenuStyle::List, menu_size(MenuStyle::List, 2), true);
+        assert!(w > LIST_W && h >= LIST_PAD * 2.0 + 6.0 * LIST_SUB_ROW);
+    }
+
     const WORK: Rect = Rect {
         x: 0.0,
         y: 0.0,
@@ -108,30 +144,30 @@ mod tests {
 
     #[test]
     fn arc_centres_on_the_pointer_and_flips_near_the_top() {
-        let p = place_arc(960.0, 600.0, WORK, 1.0);
+        let p = place_arc(960.0, 600.0, WORK, 1.0, ARC);
         assert_eq!(
             (p.x, p.y, p.origin, p.down),
             (760.0, 400.0, (200.0, 200.0), false)
         );
-        let top = place_arc(960.0, 80.0, WORK, 1.0);
+        let top = place_arc(960.0, 80.0, WORK, 1.0, ARC);
         assert!(top.down);
         assert_eq!(top.y, 0.0);
         assert_eq!(top.origin, (200.0, 80.0));
         // At 150 % the window is 600 px, the origin stays in DIP.
-        let hi = place_arc(960.0, 600.0, WORK, 1.5);
+        let hi = place_arc(960.0, 600.0, WORK, 1.5, ARC);
         assert_eq!(hi.origin, (200.0, 200.0));
     }
 
     #[test]
     fn dock_sits_above_the_pointer_or_under_it_at_the_top() {
-        let p = place_dock(960.0, 300.0, WORK, 1.0, 8);
+        let p = place_dock(960.0, 300.0, WORK, 1.0, menu_size(MenuStyle::Dock, 8));
         assert!(!p.down);
         assert_eq!(p.y, 300.0 - 6.0 - DOCK_H);
         assert_eq!(p.origin.0, menu_size(MenuStyle::Dock, 8).0 / 2.0);
-        let top = place_dock(960.0, 100.0, WORK, 1.0, 8);
+        let top = place_dock(960.0, 100.0, WORK, 1.0, menu_size(MenuStyle::Dock, 8));
         assert!(top.down);
         assert_eq!(top.y, 106.0);
-        let left = place_dock(10.0, 300.0, WORK, 1.0, 8);
+        let left = place_dock(10.0, 300.0, WORK, 1.0, menu_size(MenuStyle::Dock, 8));
         assert_eq!(left.x, 0.0);
     }
 }
