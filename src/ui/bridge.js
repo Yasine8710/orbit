@@ -13,6 +13,13 @@
       pending.set(id, resolve);
       window.ipc.postMessage(JSON.stringify({ ch, a, id }));
     });
+  // The browser's own right-click menu offers Back and Refresh; a reload wipes the page's state and leaves an empty card (#156).
+  // Text fields and selected text keep their Cut, Copy and Paste menu.
+  document.addEventListener("contextmenu", (e) => {
+    const t = e.target;
+    const editable = t instanceof Element && t.closest("input, textarea, [contenteditable]");
+    if (!editable && !String(window.getSelection())) e.preventDefault();
+  });
   window.__emit = (ch, payload) => (listeners[ch] || []).forEach((f) => f(payload));
   window.__resolve = (id, value) => {
     const r = pending.get(id);
