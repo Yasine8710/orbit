@@ -49,7 +49,7 @@ Each window gets a reference capture from Orbit 0.0.18, stored in `data/referenc
 | Result card | Fixed size, streamed text, Show full answer, Follow up and Copy with shortcuts on the buttons, error and notice states |
 | Paste box | Same field, same buttons |
 | Settings | Six tabs, same controls and order, same copy; every control in [02](02-feature-parity-spec.md) section 2.4 |
-| Chat | Centered on the active screen, composer, Stop, New chat, Copy under answers, attachments |
+| Chat | Centered on the active screen, one rounded composer field with attach, mic and round Send/Stop, New chat, answers beside the Orbit mark with Copy under them, attachments |
 | Speech chip and mic chip | Level meter, follows pointer, sits above the pointer so it does not cover the card |
 | Tutorial | 27 steps, light and dark, pointer-guided |
 | Pointer brackets | Four corner brackets, flash timing |
