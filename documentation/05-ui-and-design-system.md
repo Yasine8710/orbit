@@ -51,6 +51,7 @@ Each window gets a reference capture from Orbit 0.0.18, stored in `data/referenc
 | Settings | Six tabs, same controls and order, same copy; every control in [02](02-feature-parity-spec.md) section 2.4 |
 | Chat | Centered on the active screen, composer, Stop, New chat, Copy under answers, attachments |
 | Speech chip and mic chip | Level meter, follows pointer, sits above the pointer so it does not cover the card |
+| Computer control card | Top centre, click-through: header, task, steps on a timeline, Enter go / Esc stop; red sign on a risky step; small mark circle while working, tick when done |
 | Tutorial | 27 steps, light and dark, pointer-guided |
 | Pointer brackets | Four corner brackets, flash timing |
 | Region picker | One overlay per display, drag rectangle, Esc or right click cancels |
