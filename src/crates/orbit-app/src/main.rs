@@ -669,18 +669,19 @@ impl App {
         }
         if self.ring.is_none() {
             let (w, h) = menu_size(style, count);
-            let html = match style {
+            let page = match style {
                 MenuStyle::List => include_str!("../../../ui/radial-menu/list.html"),
                 MenuStyle::Arc => include_str!("../../../ui/radial-menu/arc.html"),
                 MenuStyle::Dock => include_str!("../../../ui/radial-menu/dock.html"),
                 MenuStyle::Ring => include_str!("../../../ui/radial-menu/menu.html"),
             };
+            let html = menu_page(page);
             let r = Overlay::new(
                 target,
                 self.proxy.clone(),
                 &mut self.web,
                 Win::Ring,
-                html,
+                &html,
                 (w, h),
             );
             // Linux keeps the keyboard-and-wheel ring: clicks go to the app underneath, as before.
@@ -2536,4 +2537,26 @@ fn main() {
             Ev::ClosePopup => app.close_popup(),
         }
     });
+}
+
+/// The four menu pages take their colours from line.css, kept once for all of them.
+fn menu_page(page: &str) -> String {
+    page.replace("/*LINE_THEME*/", include_str!("../../../ui/radial-menu/line.css"))
+}
+
+#[cfg(test)]
+mod menu_page_tests {
+    #[test]
+    fn every_menu_page_gets_the_line_colours() {
+        for page in [
+            include_str!("../../../ui/radial-menu/list.html"),
+            include_str!("../../../ui/radial-menu/arc.html"),
+            include_str!("../../../ui/radial-menu/dock.html"),
+            include_str!("../../../ui/radial-menu/menu.html"),
+        ] {
+            assert_eq!(page.matches("/*LINE_THEME*/").count(), 1);
+            let html = super::menu_page(page);
+            assert!(html.contains("--surface: #fff;") && html.contains("--surface: #1e1f23;"));
+        }
+    }
 }
