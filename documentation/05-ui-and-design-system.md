@@ -50,6 +50,8 @@ Each window gets a reference capture from Orbit 0.0.18, stored in `data/referenc
 | Paste box | One field that grows to five lines, the action's name as its button, Enter uses the text |
 | Settings | Six tabs, same controls and order, same copy; every control in [02](02-feature-parity-spec.md) section 2.4 |
 | Chat | Centered on the active screen, composer, Stop, New chat, Copy under answers, attachments |
+| Speech chip and mic chip | Level meter, follows pointer, sits above the pointer so it does not cover the card |
+| Computer control card | Top centre, click-through: header, task, steps on a timeline, Enter go / Esc stop; red sign on a risky step; small mark circle while working, tick when done |
 | Speech chip and mic chip | Word bubble: dots that follow the mic level, the spoken word, Done; follows pointer, sits above the pointer so it does not cover the card |
 | Tutorial | 27 steps, light and dark, pointer-guided |
 | Pointer flash | Orbit mark at the pointer, bead makes one lap, 640 ms |
