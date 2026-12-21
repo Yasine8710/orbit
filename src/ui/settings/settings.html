@@ -1261,6 +1261,7 @@
       say("Not saved: " + r.error, false);
     }
     for (const k of Object.keys(sc)) if (!sc[k].rec) renderKeys(k);
+    return r.ok;
   }
   let timer;
   const later = () => { clearTimeout(timer); timer = setTimeout(save, 600); };
@@ -1283,8 +1284,7 @@
     sel.value = $("model").value;
     sel.hidden = false;
     $("model").hidden = true;
-    await save();
-    say("Models loaded", true);
+    if (await save()) say("Models loaded", true); // a failed save keeps its "Not saved" message (#169)
   };
   $("autostart").onchange = save;
   $("history").onchange = save;

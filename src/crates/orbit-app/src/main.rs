@@ -2541,7 +2541,10 @@ fn main() {
 
 /// The four menu pages take their colours from line.css, kept once for all of them.
 fn menu_page(page: &str) -> String {
-    page.replace("/*LINE_THEME*/", include_str!("../../../ui/radial-menu/line.css"))
+    page.replace(
+        "/*LINE_THEME*/",
+        include_str!("../../../ui/radial-menu/line.css"),
+    )
 }
 
 #[cfg(test)]

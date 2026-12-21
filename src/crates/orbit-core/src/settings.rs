@@ -301,6 +301,12 @@ pub fn normalize_accelerator(s: &str) -> String {
     mods.join("+")
 }
 
+/// True when a shortcut another app holds must stop a save: the user is setting it now. One they did not touch is
+/// only retried, so it never blocks saving unrelated settings such as the server address (#169).
+pub fn clash_blocks_save(saved: &str, next: &str, was_on: bool) -> bool {
+    !was_on || normalize_accelerator(saved) != normalize_accelerator(next)
+}
+
 fn popup_chords() -> [String; 5] {
     [
         "Control+Alt+C",
@@ -1457,6 +1463,16 @@ mod tests {
             assert!(normalize_custom_url(bad).is_err(), "{bad}");
         }
         assert!(normalize_custom_url(&format!("http://x/{}", "a".repeat(300))).is_err());
+    }
+
+    #[test]
+    fn only_a_shortcut_being_set_blocks_a_save() {
+        // #169: Alt+Q held by another app since start must not stop the Custom server address from saving.
+        assert!(!clash_blocks_save("Alt+Q", "Alt+Q", true));
+        assert!(!clash_blocks_save("Ctrl+Alt+t", "Control+Alt+T", true));
+        assert!(clash_blocks_save("Alt+Q", "Alt+W", true));
+        // Turning a feature on sets its shortcut now.
+        assert!(clash_blocks_save("Control+Alt+M", "Control+Alt+M", false));
     }
 
     #[test]
