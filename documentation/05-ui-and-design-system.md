@@ -52,6 +52,7 @@ Each window gets a reference capture from Orbit 0.0.18, stored in `data/referenc
 | Chat | Centered on the active screen, composer, Stop, New chat, Copy under answers, attachments |
 | Speech chip and mic chip | Word bubble: dots that follow the mic level, the spoken word, Done; follows pointer, sits above the pointer so it does not cover the card |
 | Tutorial | 27 steps, light and dark, pointer-guided |
+| Selection button | Matte split pill: the mark lands, the action slides out of it; mark opens the menu, action half runs the picked action |
 | Pointer brackets | Four corner brackets, flash timing |
 | Region picker | One overlay per display, drag rectangle, Esc or right click cancels |
 | Agent chip | Plan approval, confirm, working animation |
