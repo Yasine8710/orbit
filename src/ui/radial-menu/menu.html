@@ -308,9 +308,7 @@
       arm.getBoundingClientRect(); // applies the jump before the transition comes back
       arm.style.transition = hl.style.transition = "";
       shown = -1;
-      stage.classList.remove("open");
-      void stage.offsetWidth;
-      stage.classList.add("open");
+      window.orbit.reveal(stage); // plays the open animation once the window is on screen (#148)
     }
     select(actions, index);
     selectSub(Number.isInteger(sub) ? sub : -1);

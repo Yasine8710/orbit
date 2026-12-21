@@ -188,9 +188,7 @@
     if (reveal) {
       lastPtr = null;
       under = -1;
-      stage.classList.remove("open");
-      void stage.offsetWidth;
-      stage.classList.add("open");
+      window.orbit.reveal(stage); // plays the open animation once the window is on screen (#148)
     }
     select(index);
     subs.select(Number.isInteger(sub) ? sub : -1);

@@ -202,9 +202,7 @@
       px = null;
       row.classList.remove("glide");
       for (const el of items) el.style.transform = "";
-      stage.classList.remove("open");
-      void stage.offsetWidth;
-      stage.classList.add("open");
+      window.orbit.reveal(stage); // plays the open animation once the window is on screen (#148)
       subs.reset();
     }
     select(index);

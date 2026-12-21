@@ -17,9 +17,11 @@ use std::time::{Duration, Instant};
 use tao::event_loop::EventLoopWindowTarget;
 use tokio::sync::watch;
 
-const W: f64 = 264.0;
-const H: f64 = 72.0;
+const W: f64 = 300.0;
+const H: f64 = 76.0;
 const ERROR_MS: u64 = 2500;
+/// The bubble says Done this long before it goes away.
+const DONE_MS: u64 = 700;
 
 /// One clip being made.
 type Clip = tokio::task::JoinHandle<Result<Vec<u8>, orbit_providers::ProviderError>>;
@@ -33,6 +35,8 @@ pub struct SpeechState {
     pub job_id: u64,
     /// A result card is open at the pointer, so the chip waits above it instead of covering it.
     pub above: bool,
+    /// The window was hidden until now: the next message tells the page to grow the bubble out of the pointer again.
+    pub fresh: bool,
 }
 
 impl App {
@@ -73,6 +77,7 @@ impl App {
     fn chip_reveal(&mut self) {
         self.chip_place();
         if let Some(c) = self.speech.win.as_mut() {
+            self.speech.fresh |= !c.visible;
             c.show();
         }
         self.update_ticking();
@@ -105,7 +110,10 @@ impl App {
         (self.speech.job_id, ctl)
     }
 
-    fn chip_emit(&mut self, payload: Value) {
+    fn chip_emit(&mut self, mut payload: Value) {
+        if std::mem::take(&mut self.speech.fresh) {
+            payload["fresh"] = json!(true);
+        }
         if let Some(c) = self.speech.win.as_mut() {
             c.emit("speech-play", &payload);
         }
@@ -267,7 +275,7 @@ impl App {
         self.release_escape(EscOwner::Speech);
         // On failure the chip shows the reason for a moment before it goes away.
         if msg["a"][0]["ok"] == Value::Bool(true) {
-            self.chip_hide_now();
+            self.speech.hide_at = Some(Instant::now() + Duration::from_millis(DONE_MS));
         } else {
             self.speech.hide_at = Some(Instant::now() + Duration::from_millis(ERROR_MS));
         }
@@ -336,6 +344,7 @@ async fn play_gemini(
         if !started {
             println!("speech text_ms={}", t.elapsed().as_millis());
         }
+        let mut tagged = false; // the piece's words go with its first audio, so the bubble can show them in time
         let r = stream_gemini(
             shared_client(),
             GEMINI_BASE,
@@ -349,10 +358,11 @@ async fn play_gemini(
                     println!("speech first_audio_ms={}", t.elapsed().as_millis());
                     send("speech-play", json!({"mode": "pcm", "rate": rate}));
                 }
-                send(
-                    "speech-audio",
-                    json!({"data": B64.encode(pcm), "hz": hz, "last": false}),
-                );
+                let mut p = json!({"data": B64.encode(pcm), "hz": hz, "last": false});
+                if !std::mem::replace(&mut tagged, true) {
+                    p["text"] = json!(piece);
+                }
+                send("speech-audio", p);
             },
         )
         .await;
@@ -429,7 +439,7 @@ async fn play_openai(
         }
         send(
             "speech-audio",
-            json!({"data": B64.encode(&data), "last": i == chunks.len() - 1}),
+            json!({"data": B64.encode(&data), "last": i == chunks.len() - 1, "text": chunks[i]}),
         );
     }
 }
