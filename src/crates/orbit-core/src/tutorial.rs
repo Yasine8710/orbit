@@ -92,11 +92,6 @@ pub fn build_steps(k: &TourKeys, lang: UiLang) -> Vec<TutorialStep> {
             t("Ask a follow-up"),
             t("Press Ctrl+Alt+F under an answer to type a question about it, such as \"shorter\" or \"explain it simpler\", then press Enter. The new answer replaces the old one. Esc closes just the input."),
         ),
-        step(
-            Scene::Popup,
-            t("The box follows your pointer"),
-            t("While Popup follows pointer is on, the answer box moves with your pointer, so use its shortcuts instead of clicking: Ctrl+Alt+C copies and closes, Ctrl+Alt+F asks a follow-up. Turn the option off in Settings to keep the box where it appeared. A long answer stops following by itself so you can scroll it."),
-        ),
         step(Scene::Popup, t("Long answers"), t("The answer box has a fixed size. If the text is longer, press Show full answer to open all of it, and Show less to fold it back.")),
         step(
             Scene::Chat,
@@ -151,7 +146,7 @@ mod tests {
 
     #[test]
     fn the_tour_has_27_steps() {
-        assert_eq!(build_steps(&keys(), UiLang::En).len(), 27);
+        assert_eq!(build_steps(&keys(), UiLang::En).len(), 26);
     }
 
     #[test]

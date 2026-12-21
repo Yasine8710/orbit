@@ -222,8 +222,6 @@ struct CardState {
     /// What the current action works on, for the quote under the card's title.
     source: String,
     last_text: String,
-    following: bool,
-    pinned: bool,
     anchor: (f64, f64),
     cur_height: f64,
     expanded: bool,
@@ -255,8 +253,6 @@ impl Default for CardState {
             kind: "loading",
             source: String::new(),
             last_text: String::new(),
-            following: false,
-            pinned: false,
             anchor: (0.0, 0.0),
             cur_height: H_MAX,
             expanded: false,
@@ -1106,15 +1102,11 @@ impl App {
         }
     }
 
-    /// Moves the card only when the target changed, so following never flickers.
+    /// The card stays where it first appeared, so its buttons can be clicked (#171).
     fn card_place(&mut self, height: f64) {
         let (w, height) = self.cs.user_size.unwrap_or((W, height));
         self.cs.cur_height = height;
-        let (cx, cy) = if self.cs.following {
-            screen::cursor()
-        } else {
-            self.cs.anchor
-        };
+        let (cx, cy) = self.cs.anchor;
         let m = screen::monitor_at(cx, cy);
         let s = m.scale;
         let area = Rect {
@@ -1139,11 +1131,7 @@ impl App {
 
     /// The card may use up to 70% of the work area's height (at least H_MAX, at most H_CAP) so most answers fit without scrolling.
     fn max_height(&self) -> f64 {
-        let (cx, cy) = if self.cs.following {
-            screen::cursor()
-        } else {
-            self.cs.anchor
-        };
+        let (cx, cy) = self.cs.anchor;
         let m = screen::monitor_at(cx, cy);
         (m.work.h / m.scale * 0.7).floor().clamp(H_MAX, H_CAP)
     }
@@ -1199,10 +1187,6 @@ impl App {
         if let Some(c) = self.card.as_mut() {
             c.emit("popup-state", &payload);
         }
-        if kind == "loading" || !visible {
-            self.cs.pinned = false; // a new request starts following again; its result keeps what streaming decided
-        }
-        self.cs.following = cfg.popup_follow_pointer && !self.cs.pinned;
         if !visible {
             self.cs.moved = None; // a dragged card goes back to opening at the pointer
             self.cs.anchor = screen::cursor();
@@ -1319,17 +1303,13 @@ impl App {
     }
 
     // The only time the card takes the keyboard: it turns focusable just for the follow-up input. Copy, Replace and Esc stay global
-    // shortcuts, so they work while typing. The countdown and the pointer-follow stop, or the box would vanish or dodge mid-sentence.
+    // shortcuts, so they work while typing. The countdown stops, or the box would vanish mid-sentence.
     fn start_edit(&mut self) {
         if self.cs.editing || self.cs.kind != "result" || self.card.is_none() {
             return;
         }
         self.cs.editing = true;
         self.clear_auto_close();
-        if self.cs.following {
-            self.cs.anchor = screen::cursor();
-            self.cs.following = false;
-        }
         // Note the app that has focus first: when the card lets go, Windows would hand focus to the taskbar, not to that app.
         self.cs.fg = keys::grab_foreground();
         if let Some(c) = self.card.as_mut() {
@@ -1377,11 +1357,6 @@ impl App {
         {
             cfg.popup_text_dir = dir;
         }
-        self.cs.pinned = true;
-        if self.cs.following {
-            self.cs.anchor = screen::cursor();
-            self.cs.following = false;
-        }
         let _ = self.shared.store.save_settings(&cfg);
     }
 
@@ -1390,29 +1365,12 @@ impl App {
             return;
         };
         let needed = (content + 2.0 * M).round();
-        if let Some((_, h)) = self.cs.user_size {
-            // A card the user sized keeps that size and scrolls; it stops dodging the pointer once the text outgrows it.
-            if needed > h && !self.cs.pinned {
-                self.cs.pinned = true;
-                if self.cs.following {
-                    self.cs.anchor = screen::cursor();
-                    self.cs.following = false;
-                }
-            }
-            return;
+        if self.cs.user_size.is_some() {
+            return; // a card the user sized keeps that size and scrolls
         }
         let fixed = self.cs.kind == "result" && !self.cs.expanded;
         let max = if fixed { FIXED_H } else { self.max_height() };
         let height = needed.max(H_MIN).min(max);
-        // Text taller than the box has to be scrolled, while streaming as well as in the finished answer. A card that
-        // keeps dodging the pointer can never be reached, so it stays put.
-        if needed > max.min(FIXED_H) && !self.cs.pinned {
-            self.cs.pinned = true;
-            if self.cs.following {
-                self.cs.anchor = screen::cursor();
-                self.cs.following = false;
-            }
-        }
         let s = screen::monitor_at(screen::cursor().0, screen::cursor().1).scale;
         if self
             .card
@@ -1452,8 +1410,6 @@ impl App {
                     cursor: screen::cursor(),
                     bounds: c.bounds(),
                 });
-                self.cs.pinned = true;
-                self.cs.following = false;
             }
             Some("end") => {
                 let Some(g) = self.cs.grab.take() else {
@@ -1858,8 +1814,6 @@ impl App {
                 self.card_drag(g);
             } else if self.cs.close_at.is_some_and(|t| now >= t) {
                 self.close_popup();
-            } else if self.cs.following {
-                self.card_place(self.cs.cur_height);
             }
         }
     }
