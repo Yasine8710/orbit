@@ -129,11 +129,11 @@ Baseline: Orbit 0.0.18. Status values: `todo`, `wip`, `done`, `verified` (done a
 
 Clash rules: popup chords `Ctrl+Alt+C/D/F/S/V` are reserved. Settings migration swaps in fallbacks (`Control+Alt+Shift+R/T/M/A`, `Alt+Shift+Q`) rather than resetting the file. The accelerator grammar (key set, one strong modifier required, no duplicates) is ported exactly.
 
-Other defaults: target language English, UI language system, provider gemini, model empty (provider default), TTS gemini, speed 1, history off, theme system, popup follows pointer on, auto-close 10 s, menu ring, highlight on, save screenshots off, rewrite tone default, check updates on, voice commands off, read voice answers off, computer control off, start with Windows off.
+Other defaults: target language English, UI language system, provider gemini, model empty (provider default), TTS gemini, speed 1, history off, theme system, auto-close 10 s, menu ring, highlight on, save screenshots off, rewrite tone default, check updates on, voice commands off, read voice answers off, computer control off, start with Windows off.
 
 ## 2.4 Settings fields
 
-The Rust `Settings` struct serializes to the same JSON field names as Orbit: `language`, `uiLanguage`, `shortcut`, `provider`, `model`, `autoStart`, `speakShortcut`, `translateShortcut`, `ttsProvider`, `voice`, `rate`, `history`, `customActions`, `builtinOverrides`, `theme`, `popupFollowPointer`, `popupAutoCloseSeconds`, `menuStyle`, `checkUpdates`, `rewriteTone`, `highlightPointer`, `saveScreenshots`, `voiceCommands`, `voiceShortcut`, `chatShortcut`, `voiceReadAnswer`, `agentShortcut`, `agentControl`. Unknown fields are preserved on write. A BOM at the start of the file is tolerated on read.
+The Rust `Settings` struct serializes to the same JSON field names as Orbit: `language`, `uiLanguage`, `shortcut`, `provider`, `model`, `autoStart`, `speakShortcut`, `translateShortcut`, `ttsProvider`, `voice`, `rate`, `history`, `customActions`, `builtinOverrides`, `theme`, `popupAutoCloseSeconds`, `menuStyle`, `checkUpdates`, `rewriteTone`, `highlightPointer`, `saveScreenshots`, `voiceCommands`, `voiceShortcut`, `chatShortcut`, `voiceReadAnswer`, `agentShortcut`, `agentControl`. Unknown fields are preserved on write. A BOM at the start of the file is tolerated on read.
 
 ## 2.5 Prompts
 

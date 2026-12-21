@@ -318,10 +318,6 @@
           <div class="ctl"><button id="histclear" class="link" type="button">Clear</button><input id="history" class="switch" type="checkbox" role="switch" /></div>
         </div>
         <div class="row">
-          <label class="name" for="popupfollow">Popup follows pointer<small>Off keeps it where it first appeared. A long answer stays put so you can scroll it</small></label>
-          <div class="ctl"><input id="popupfollow" class="switch" type="checkbox" role="switch" /></div>
-        </div>
-        <div class="row">
           <label class="name" for="popupclose">Auto-close popup<small>0 = never</small></label>
           <div class="ctl"><input id="popupclose" type="number" min="0" max="120" step="1" inputmode="numeric" style="width:72px" /><span class="val">seconds</span></div>
         </div>
@@ -804,7 +800,6 @@
     $("autostart").disabled = d.portable;
     $("history").checked = d.settings.history;
     $("theme").value = d.settings.theme;
-    $("popupfollow").checked = d.settings.popupFollowPointer;
     $("menustyle").value = d.settings.menuStyle;
     $("menuscale").value = d.settings.menuScale;
     showScale();
@@ -1231,7 +1226,6 @@
       autoStart: $("autostart").checked,
       history: $("history").checked,
       theme: $("theme").value,
-      popupFollowPointer: $("popupfollow").checked,
       menuStyle: $("menustyle").value,
       menuScale: parseInt($("menuscale").value, 10),
       selectionButton: $("selbtn").checked,
@@ -1289,7 +1283,6 @@
   $("autostart").onchange = save;
   $("history").onchange = save;
   $("theme").onchange = save;
-  $("popupfollow").onchange = save;
   $("menustyle").onchange = save;
   $("menuscale").oninput = () => { showScale(); later(); };
   $("keepalive").onchange = save;
