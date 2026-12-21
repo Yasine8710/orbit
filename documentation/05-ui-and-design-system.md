@@ -53,7 +53,7 @@ Each window gets a reference capture from Orbit 0.0.18, stored in `data/referenc
 | Result card | Fixed size, quote of the action's text, streamed text with a caret, your follow-up as a message, Show full answer, Follow up and Copy as corner icons with their keys on hover, error and notice states |
 | Paste box | One field that grows to five lines, the action's name as its button, Enter uses the text |
 | Settings | Six tabs, same controls and order, same copy; every control in [02](02-feature-parity-spec.md) section 2.4 |
-| Chat | Centered on the active screen, composer, Stop, New chat, Copy under answers, attachments |
+| Chat | Centered on the active screen, one rounded composer field with attach, mic and round Send/Stop, New chat, answers beside the Orbit mark with Copy under them, attachments |
 | Speech chip and mic chip | Level meter, follows pointer, sits above the pointer so it does not cover the card |
 | Computer control card | Top centre, click-through: header, task, steps on a timeline, Enter go / Esc stop; red sign on a risky step; small mark circle while working, tick when done |
 | Speech chip and mic chip | Word bubble: dots that follow the mic level, the spoken word, Done; follows pointer, sits above the pointer so it does not cover the card |
