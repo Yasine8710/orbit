@@ -4,44 +4,16 @@
 <meta charset="utf-8" />
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'" />
 <style>
-  :root {
-    --ink: #12151c;
-    --ink-2: rgba(18, 21, 28, 0.68);
-    --accent: #2a62d0;
-    --pill: rgba(47, 107, 220, 0.16);
-    --glass-a: rgba(255, 255, 255, 0.86);
-    --glass-b: rgba(236, 241, 253, 0.82);
-    --hi: rgba(255, 255, 255, 0.95);
-    --edge: rgba(14, 24, 56, 0.16);
-    --sh: 12, 22, 52;
-    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-    --spring: cubic-bezier(0.34, 1.42, 0.5, 1);
-    --font: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --ink: #f5f5f5;
-      --ink-2: rgba(245, 245, 245, 0.68);
-      --accent: #ffffff;
-      --pill: rgba(255, 255, 255, 0.14);
-      --glass-a: rgba(48, 48, 48, 0.92);
-      --glass-b: rgba(22, 22, 22, 0.9);
-      --hi: rgba(255, 255, 255, 0.22);
-      --edge: rgba(0, 0, 0, 0.55);
-      --sh: 0, 0, 0;
-    }
-  }
+  /*LINE_THEME*/
   html, body { margin: 0; width: 100vw; height: 100vh; background: transparent; overflow: hidden; user-select: none; font: 600 14px/1.2 var(--font); color: var(--ink); }
-  .card {
-    background: linear-gradient(158deg, var(--glass-a), var(--glass-b));
-    border-radius: 14px;
-    box-shadow: inset 0 1px 0 var(--hi), 0 0 0 0.5px var(--edge), 0 2px 5px rgba(var(--sh), 0.12), 0 14px 30px -10px rgba(var(--sh), 0.4);
-  }
+  .card { border-radius: 14px; background: var(--surface); box-shadow: 0 0 0 1px var(--edge), 0 1px 2px rgba(var(--sh), 0.07), 0 14px 34px -12px rgba(var(--sh), var(--sha)); }
   #stage { position: absolute; left: 0; top: 0; width: 248px; }
   #list { position: relative; padding: 8px; }
-  #pill { position: absolute; left: 8px; top: 8px; right: 8px; height: 38px; border-radius: 10px; background: var(--pill); transition: transform 150ms var(--ease-out); }
+  #pill { position: absolute; left: 8px; top: 8px; right: 8px; height: 38px; border-radius: 2px 10px 10px 2px; background: var(--pill); box-shadow: inset 2px 0 0 var(--accent); transition: transform 150ms var(--ease-out); }
   .row { position: relative; height: 38px; display: flex; align-items: center; gap: 11px; padding: 0 10px; border-radius: 10px; color: var(--ink-2); transition: color 160ms var(--ease-out); cursor: pointer; }
-  .row.on { color: var(--accent); }
+  /* The line look: a faint row with a thin blue edge, no colour fill. */
+  .row.on { color: var(--ink); }
+  [dir="rtl"] #pill, [dir="rtl"] .srow.on { border-radius: 10px 2px 2px 10px; box-shadow: inset -2px 0 0 var(--accent); }
   .row svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
   .row span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink); }
   kbd { font: 600 11px/1 var(--font); padding: 4px 8px; border-radius: 6px; color: var(--ink-2); background: rgba(var(--sh), 0.07); box-shadow: inset 0 0 0 1px var(--edge); direction: ltr; unicode-bidi: isolate; }
@@ -49,7 +21,7 @@
   #side { position: absolute; left: 252px; width: 164px; padding: 6px; }
   #side[hidden] { display: none; }
   .srow { height: 34px; display: flex; align-items: center; gap: 9px; padding: 0 9px; border-radius: 9px; color: var(--ink-2); cursor: pointer; transition: background 120ms var(--ease-out), color 120ms var(--ease-out); }
-  .srow.on { background: var(--pill); color: var(--accent); }
+  .srow.on { background: var(--pill); color: var(--ink); border-radius: 2px 9px 9px 2px; box-shadow: inset 2px 0 0 var(--accent); }
   .srow svg { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
   .srow span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink); }
   #side:not([hidden]) { animation: in 160ms var(--ease-out); }
@@ -189,9 +161,7 @@
       select(index);
       void pill.offsetWidth;
       pill.style.transition = "";
-      stage.classList.remove("open");
-      void stage.offsetWidth;
-      stage.classList.add("open");
+      window.orbit.reveal(stage); // plays the open animation once the window is on screen (#148)
     } else select(index);
     subs.select(Number.isInteger(sub) ? sub : -1);
   });

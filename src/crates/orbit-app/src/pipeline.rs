@@ -3,7 +3,7 @@ use crate::store::Store;
 use crate::sys::capture::Capture;
 use crate::Ev;
 use orbit_core::actions::with_rewrite_tone;
-use orbit_core::actions::{is_tool, ActionKind, BUILTIN};
+use orbit_core::actions::{is_tool, ring_actions, ActionKind, BUILTIN};
 use orbit_core::destination::{destination, Destination};
 use orbit_core::history::HistoryEntry;
 use orbit_core::prompts::{build_follow_up, build_request, strip_result_tags, CompletionRequest};
@@ -380,6 +380,16 @@ async fn captured(cap: Option<watch::Receiver<Option<String>>>) -> String {
     }
 }
 
+/// The name the menu shows for an action, for the paste box.
+fn action_label(shared: &Shared, id: &str) -> String {
+    let cfg = shared.store.load_settings();
+    ring_actions(&cfg.custom_actions, &cfg.builtin_overrides)
+        .into_iter()
+        .find(|a| a.id == id)
+        .map(|a| a.label)
+        .unwrap_or_default()
+}
+
 pub async fn run_pick(
     shared: std::sync::Arc<Shared>,
     id: String,
@@ -434,7 +444,7 @@ pub async fn run_pick(
     if text.is_empty() {
         // Nothing was selected: a small paste box takes the text instead.
         let (tx, rx) = tokio::sync::oneshot::channel();
-        shared.send(Ev::AskText(tx));
+        shared.send(Ev::AskText(tx, action_label(&shared, &id)));
         text = rx.await.unwrap_or_default();
         if text.is_empty() {
             return;
@@ -442,6 +452,7 @@ pub async fn run_pick(
         source = "manual";
     }
     println!("action={id} source={source} chars={}", text.chars().count()); // never log content
+    shared.send(Ev::CardSource(orbit_core::kind::quote(&text)));
 
     let cfg = shared.store.load_settings();
     let (pid, model) = action_route(&cfg, &id); // the action's own provider/model, else the global one
@@ -722,7 +733,12 @@ pub async fn run_speak_capture(shared: std::sync::Arc<Shared>, translate: bool) 
     println!("speech selection_ms={}", t.elapsed().as_millis());
     if text.is_empty() {
         let (tx, rx) = tokio::sync::oneshot::channel();
-        shared.send(Ev::AskText(tx));
+        let label = if translate {
+            "Translate and read aloud"
+        } else {
+            "Read aloud"
+        };
+        shared.send(Ev::AskText(tx, label.into()));
         text = rx.await.unwrap_or_default();
     }
     if !text.is_empty() {
@@ -810,6 +826,7 @@ pub async fn run_voice(shared: std::sync::Arc<Shared>, instruction: String) {
         instruction.chars().count(),
         selection.chars().count()
     ); // never the text
+    shared.send(Ev::CardSource(orbit_core::kind::quote(&instruction)));
     let cfg = shared.store.load_settings();
     let label = label_of(cfg.provider);
     let provider = match build_provider(&shared.store, cfg.provider, &cfg.model) {
