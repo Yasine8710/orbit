@@ -2,7 +2,7 @@
 use crate::{App, Ev, Target};
 use orbit_core::actions::{default_prompt, ActionKind, BUILTIN};
 use orbit_core::settings::{
-    normalize_custom_url, valid_model, validate_key, validate_settings,
+    clash_blocks_save, normalize_custom_url, valid_model, validate_key, validate_settings,
     validate_settings_with_current, ProviderId, Settings, PROVIDERS,
 };
 use serde_json::{json, Value};
@@ -55,10 +55,11 @@ impl App {
     }
 
     /// Applies the shortcuts. Returns an error message, or "" on success; the ring shortcut is rolled back if a later one fails.
-    pub(crate) fn apply_settings(&mut self, next: &Settings) -> String {
+    /// Only a shortcut the user is setting now can fail the save: one they left as it was is retried and let go (#169).
+    pub(crate) fn apply_settings(&mut self, next: &Settings, cur: &Settings) -> String {
         let previous_ring = self.bound.get("ring").map(|(a, _)| a.clone());
         let err = self.bind_key("ring", &next.shortcut, Target::Ring);
-        if !err.is_empty() {
+        if !err.is_empty() && clash_blocks_save(&cur.shortcut, &next.shortcut, true) {
             return err;
         }
         let rollback = |app: &mut App| {
@@ -69,6 +70,7 @@ impl App {
         if !self
             .bind_key("speak", &next.speak_shortcut, Target::Speak)
             .is_empty()
+            && clash_blocks_save(&cur.speak_shortcut, &next.speak_shortcut, true)
         {
             rollback(self);
             return "The read-aloud shortcut is unavailable (another app may use it).".into();
@@ -76,6 +78,7 @@ impl App {
         if !self
             .bind_key("translate", &next.translate_shortcut, Target::Translate)
             .is_empty()
+            && clash_blocks_save(&cur.translate_shortcut, &next.translate_shortcut, true)
         {
             return "The translate-and-read shortcut is unavailable (another app may use it)."
                 .into();
@@ -84,6 +87,11 @@ impl App {
             if !self
                 .bind_key("voice", &next.voice_shortcut, Target::Voice)
                 .is_empty()
+                && clash_blocks_save(
+                    &cur.voice_shortcut,
+                    &next.voice_shortcut,
+                    cur.voice_commands,
+                )
             {
                 return "The voice shortcut is unavailable (another app may use it).".into();
             }
@@ -95,6 +103,11 @@ impl App {
             if !self
                 .bind_key("agent", &next.agent_shortcut, Target::Agent)
                 .is_empty()
+                && clash_blocks_save(
+                    &cur.agent_shortcut,
+                    &next.agent_shortcut,
+                    cur.voice_commands && cur.agent_control,
+                )
             {
                 return "The computer control shortcut is unavailable (another app may use it)."
                     .into();
@@ -105,6 +118,7 @@ impl App {
         if !self
             .bind_key("chat", &next.chat_shortcut, Target::Chat)
             .is_empty()
+            && clash_blocks_save(&cur.chat_shortcut, &next.chat_shortcut, true)
         {
             return "The chat shortcut is unavailable (another app may use it).".into();
         }
@@ -169,7 +183,7 @@ impl App {
                 match validate_settings_with_current(&a[0], &current) {
                     Err(error) => json!({"ok": false, "error": error}),
                     Ok(next) => {
-                        let err = self.apply_settings(&next);
+                        let err = self.apply_settings(&next, &current);
                         if !err.is_empty() {
                             json!({"ok": false, "error": err})
                         } else {
