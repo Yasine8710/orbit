@@ -92,6 +92,7 @@
     speechDone: (res) => send("speech-done", res),
     regionDone: (drag) => send("region-done", drag),
     regionCancel: () => send("region-cancel"),
+    onManual: on("manual-state"),
     submitManual: (t) => send("manual-submit", t),
     cancelManual: () => send("manual-cancel"),
     ringHover: (index, sub) => send("ring-hover", index, sub ?? null),
