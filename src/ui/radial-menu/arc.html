@@ -4,66 +4,22 @@
 <meta charset="utf-8" />
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'" />
 <style>
-  :root {
-    --ink: #12151c;
-    --ink-2: rgba(18, 21, 28, 0.68);
-    --accent: #2a62d0;
-    --bead-tint: rgba(47, 107, 220, 0.2);
-    --glass-a: rgba(255, 255, 255, 0.82);
-    --glass-b: rgba(236, 241, 253, 0.78);
-    --hi: rgba(255, 255, 255, 0.95);
-    --hi-soft: rgba(255, 255, 255, 0.7);
-    --line: rgba(255, 255, 255, 0.4);
-    --edge: rgba(14, 24, 56, 0.16);
-    --well: rgba(20, 34, 80, 0.07);
-    --sh: 12, 22, 52;
-    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-    --spring: cubic-bezier(0.34, 1.42, 0.5, 1);
-    --font: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --ink: #f5f5f5;
-      --ink-2: rgba(245, 245, 245, 0.68);
-      --accent: #ffffff;
-      --glass-a: rgba(48, 48, 48, 0.88);
-      --glass-b: rgba(22, 22, 22, 0.86);
-      --hi: rgba(255, 255, 255, 0.3);
-      --hi-soft: rgba(255, 255, 255, 0.12);
-      --line: rgba(255, 255, 255, 0.1);
-      --edge: rgba(0, 0, 0, 0.55);
-      --well: rgba(0, 0, 0, 0.28);
-      --sh: 0, 0, 0;
-      --bead-tint: rgba(255, 255, 255, 0.14);
-    }
-  }
+  /*LINE_THEME*/
   html, body { margin: 0; width: 100vw; height: 100vh; background: transparent; overflow: hidden; user-select: none; font: 600 14px/1.2 var(--font); color: var(--ink); }
-  .glass {
-    position: absolute;
-    background: linear-gradient(158deg, var(--glass-a), var(--glass-b));
-    box-shadow:
-      inset 0 1.5px 0 var(--hi),
-      inset 0 0 0 1px var(--line),
-      inset 0 16px 24px -16px var(--hi-soft),
-      inset 0 -12px 20px -14px rgba(var(--sh), 0.12),
-      0 0 0 0.5px var(--edge),
-      0 2px 5px rgba(var(--sh), 0.12),
-      0 20px 40px -12px rgba(var(--sh), 0.4);
-  }
-  .glass::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: radial-gradient(90% 55% at 30% 0%, var(--hi-soft), transparent 62%); }
+  .glass { position: absolute; background: var(--surface); box-shadow: 0 0 0 1px var(--edge), 0 1px 2px rgba(var(--sh), 0.07), 0 14px 34px -12px rgba(var(--sh), var(--sha)); }
 
   #stage { position: absolute; inset: 0; }
   .bub { width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; display: grid; place-items: center; color: var(--ink-2); cursor: pointer; transition: color 120ms var(--ease-out), transform 150ms var(--ease-out); }
   .bub svg { position: relative; z-index: 1; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-  .bub.on { color: var(--accent); transform: scale(1.18); }
+  /* The line look: no fill, a thin blue ring round the chosen bubble. */
+  .bub.on { color: var(--ink); transform: scale(1.12); box-shadow: 0 0 0 1.5px var(--accent), 0 1px 2px rgba(var(--sh), 0.07), 0 14px 34px -12px rgba(var(--sh), var(--sha)); }
   /* #133: sub-options fan out beyond the highlighted bubble, in its direction. */
   .st { width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; display: grid; place-items: center; color: var(--ink-2); cursor: pointer; transition: transform 120ms var(--ease-out), color 120ms var(--ease-out); animation: pop 180ms var(--ease-out) backwards; animation-delay: calc(var(--k) * 24ms); }
   .st svg { position: relative; z-index: 1; width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-  .st.on { color: var(--accent); transform: scale(1.18); }
-  @media (prefers-color-scheme: dark) { .st.on { color: #fff; } }
+  .st.on { color: var(--ink); transform: scale(1.12); box-shadow: 0 0 0 1.5px var(--accent), 0 1px 2px rgba(var(--sh), 0.07), 0 14px 34px -12px rgba(var(--sh), var(--sha)); }
   #cap { transform: translate(-50%, -50%); display: flex; align-items: center; gap: 7px; padding: 7px 13px; border-radius: 999px; white-space: nowrap; pointer-events: none; }
   #cap > * { position: relative; z-index: 1; }
-  #clabel { max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
+  #clabel { max-width: 150px; overflow: hidden; text-overflow: ellipsis; text-decoration: underline 1.5px var(--accent); text-underline-offset: 4px; padding-bottom: 5px; margin-bottom: -5px; }
   kbd { font: 600 11px/1 var(--font); padding: 3px 7px; border-radius: 6px; color: var(--ink-2); background: rgba(var(--sh), 0.07); box-shadow: inset 0 0 0 1px var(--edge); }
   #hint { transform: translateX(-50%); display: flex; align-items: center; gap: 5px; padding: 6px 13px; border-radius: 999px; font: 500 12px/1 var(--font); color: var(--ink-2); white-space: nowrap; pointer-events: none; }
   #hint > * { position: relative; z-index: 1; }
@@ -74,7 +30,6 @@
   @keyframes pop { from { opacity: 0; transform: scale(0.4); } }
   @keyframes rise { from { opacity: 0; translate: 0 6px; } }
   @media (prefers-reduced-motion: reduce) { .open .bub, .open #cap, .open #hint, .st { animation: none; } .bub, .st { transition: none; } }
-  @media (prefers-color-scheme: dark) { .bub.on { color: #fff; } }
 </style>
 </head>
 <body>
@@ -207,9 +162,7 @@
     if (reveal) {
       lastPtr = null;
       under = -1;
-      stage.classList.remove("open");
-      void stage.offsetWidth;
-      stage.classList.add("open");
+      window.orbit.reveal(stage); // plays the open animation once the window is on screen (#148)
     }
     select(index);
     subs.select(Number.isInteger(sub) ? sub : -1);

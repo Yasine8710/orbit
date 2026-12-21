@@ -68,7 +68,10 @@ pub enum Ev {
     ShowPopup(Popup, Option<CancellationToken>),
     Partial(String),
     ClosePopup,
-    AskText(tokio::sync::oneshot::Sender<String>),
+    /// Opens the paste box for the named action; the answer is the text, or "" if cancelled.
+    AskText(tokio::sync::oneshot::Sender<String>, String),
+    /// The text an action works on, quoted at the top of the card. Shown on screen only, never logged.
+    CardSource(String),
     Warm,
     RefreshUi,
     OpenSettings,
@@ -216,6 +219,8 @@ struct RingState {
 
 struct CardState {
     kind: &'static str,
+    /// What the current action works on, for the quote under the card's title.
+    source: String,
     last_text: String,
     following: bool,
     pinned: bool,
@@ -248,6 +253,7 @@ impl Default for CardState {
     fn default() -> Self {
         CardState {
             kind: "loading",
+            source: String::new(),
             last_text: String::new(),
             following: false,
             pinned: false,
@@ -556,10 +562,11 @@ impl App {
         &mut self,
         target: &EventLoopWindowTarget<Ev>,
         tx: tokio::sync::oneshot::Sender<String>,
+        action: &str,
     ) {
         self.settle_manual(String::new()); // a box that is already open is abandoned
-        const W: f64 = 468.0; // card 420 plus a 24px transparent margin for its shadow
-        const H: f64 = 316.0;
+        const W: f64 = 488.0; // field 440 plus a 24px transparent margin for its shadow
+        const H: f64 = 236.0; // room for the field to grow to five lines and the hint under it
         let html = include_str!("../../../ui/manual-input/manual.html");
         let mut w = Overlay::new(
             target,
@@ -578,6 +585,7 @@ impl App {
             pw as u32,
             ph as u32,
         );
+        w.emit("manual-state", &json!({ "action": action }));
         w.show_focused();
         self.manual = Some(w);
         self.manual_tx = Some(tx);
@@ -630,6 +638,7 @@ impl App {
         self.ring_send(true);
         if let Some(r) = self.ring.as_mut() {
             r.show();
+            r.emit("menu-shown", &Value::Null); // the page starts its open animation now that it can paint (#148)
         }
         self.bind_nav_keys();
         self.rs.wheel = Default::default();
@@ -660,18 +669,19 @@ impl App {
         }
         if self.ring.is_none() {
             let (w, h) = menu_size(style, count);
-            let html = match style {
+            let page = match style {
                 MenuStyle::List => include_str!("../../../ui/radial-menu/list.html"),
                 MenuStyle::Arc => include_str!("../../../ui/radial-menu/arc.html"),
                 MenuStyle::Dock => include_str!("../../../ui/radial-menu/dock.html"),
                 MenuStyle::Ring => include_str!("../../../ui/radial-menu/menu.html"),
             };
+            let html = menu_page(page);
             let r = Overlay::new(
                 target,
                 self.proxy.clone(),
                 &mut self.web,
                 Win::Ring,
-                html,
+                &html,
                 (w, h),
             );
             // Linux keeps the keyboard-and-wheel ring: clicks go to the app underneath, as before.
@@ -719,6 +729,7 @@ impl App {
         sys::wheel::set_ring_active(false, None);
         self.release_escape(EscOwner::Menu);
         if let Some(r) = self.ring.as_mut() {
+            r.emit("menu-hide", &Value::Null);
             r.hide();
         }
         self.update_ticking();
@@ -1176,6 +1187,7 @@ impl App {
         payload["fontSize"] = json!(cfg.popup_font_size);
         payload["textAlign"] = json!(cfg.popup_text_align);
         payload["textDir"] = json!(cfg.popup_text_dir);
+        payload["source"] = json!(self.cs.source);
         self.cs.user_size = (cfg.popup_width > 0 && cfg.popup_height > 0).then(|| {
             (
                 f64::from(cfg.popup_width) + 2.0 * M,
@@ -2314,7 +2326,8 @@ fn main() {
             }
             Ev::Warm => app.warm_up(target),
             Ev::RefreshUi => app.refresh_ui(target),
-            Ev::AskText(tx) => app.ask_text(target, tx),
+            Ev::AskText(tx, action) => app.ask_text(target, tx, &action),
+            Ev::CardSource(text) => app.cs.source = text,
             Ev::SpeakKey(t) => app.speak_key(target, t),
             Ev::StopSpeaking => app.stop_speaking(),
             Ev::SpeakText(text, translate) => {
@@ -2524,4 +2537,26 @@ fn main() {
             Ev::ClosePopup => app.close_popup(),
         }
     });
+}
+
+/// The four menu pages take their colours from line.css, kept once for all of them.
+fn menu_page(page: &str) -> String {
+    page.replace("/*LINE_THEME*/", include_str!("../../../ui/radial-menu/line.css"))
+}
+
+#[cfg(test)]
+mod menu_page_tests {
+    #[test]
+    fn every_menu_page_gets_the_line_colours() {
+        for page in [
+            include_str!("../../../ui/radial-menu/list.html"),
+            include_str!("../../../ui/radial-menu/arc.html"),
+            include_str!("../../../ui/radial-menu/dock.html"),
+            include_str!("../../../ui/radial-menu/menu.html"),
+        ] {
+            assert_eq!(page.matches("/*LINE_THEME*/").count(), 1);
+            let html = super::menu_page(page);
+            assert!(html.contains("--surface: #fff;") && html.contains("--surface: #1e1f23;"));
+        }
+    }
 }
