@@ -114,8 +114,28 @@ pub fn order_action_ids(ids: &[String], kind: SelectionKind) -> Vec<String> {
     first.iter().cloned().chain(rest).collect()
 }
 
+/// The start of an action's text, for the quote line on the card: one line, at most 300 characters.
+pub fn quote(text: &str) -> String {
+    text.split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ")
+        .chars()
+        .take(300)
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn quote_is_one_short_line() {
+        assert_eq!(
+            quote("  Bonjour\n\ttout   le monde "),
+            "Bonjour tout le monde"
+        );
+        assert_eq!(quote(&"é".repeat(400)).chars().count(), 300);
+        assert_eq!(quote(""), "");
+    }
+
     use super::*;
     use SelectionKind::*;
 
