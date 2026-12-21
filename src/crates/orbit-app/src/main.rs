@@ -638,6 +638,7 @@ impl App {
         self.ring_send(true);
         if let Some(r) = self.ring.as_mut() {
             r.show();
+            r.emit("menu-shown", &Value::Null); // the page starts its open animation now that it can paint (#148)
         }
         self.bind_nav_keys();
         self.rs.wheel = Default::default();
@@ -727,6 +728,7 @@ impl App {
         sys::wheel::set_ring_active(false, None);
         self.release_escape(EscOwner::Menu);
         if let Some(r) = self.ring.as_mut() {
+            r.emit("menu-hide", &Value::Null);
             r.hide();
         }
         self.update_ticking();

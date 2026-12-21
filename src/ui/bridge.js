@@ -86,7 +86,7 @@
       const bin = atob(p.data);
       const bytes = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      cb({ data: bytes, last: p.last, hz: p.hz });
+      cb({ data: bytes, last: p.last, hz: p.hz, text: p.text });
     }),
     onSpeechStop: on("speech-stop"),
     speechDone: (res) => send("speech-done", res),
@@ -129,7 +129,30 @@
       return m;
     },
     onRelease: on("ring-release"),
+    // #148: a hidden window paints nothing, so the open animation waits for "menu-shown" and then for real frames.
+    reveal: (el) => {
+      shownEl = el;
+      el.classList.remove("open");
+      el.style.opacity = "0";
+    },
   };
+  let shownEl = null;
+  on("menu-shown")(() => {
+    const el = shownEl;
+    if (!el) return;
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      el.style.opacity = "";
+      void el.offsetWidth;
+      el.classList.add("open");
+    }));
+  });
+  // Leave an empty last frame, so the next show does not flash the old menu.
+  on("menu-hide")(() => {
+    if (shownEl) {
+      shownEl.classList.remove("open");
+      shownEl.style.opacity = "0";
+    }
+  });
 
   // Bundled Vazirmatn font: injected only for the Persian (`fa`) interface.
   const injectFont = () => {
