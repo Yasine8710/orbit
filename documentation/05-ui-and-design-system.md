@@ -46,11 +46,11 @@ Each window gets a reference capture from Orbit 0.0.18, stored in `data/referenc
 |---|---|
 | Ring | 10 entries on a dial, droplet position, labels, digits, follows pointer, Esc cancels |
 | Stack | Vertical list beside the pointer, same row pills and number keycaps |
-| Result card | Fixed size, streamed text, Show full answer, Follow up and Copy with shortcuts on the buttons, error and notice states |
-| Paste box | Same field, same buttons |
+| Result card | Fixed size, quote of the action's text, streamed text with a caret, your follow-up as a message, Show full answer, Follow up and Copy as corner icons with their keys on hover, error and notice states |
+| Paste box | One field that grows to five lines, the action's name as its button, Enter uses the text |
 | Settings | Six tabs, same controls and order, same copy; every control in [02](02-feature-parity-spec.md) section 2.4 |
 | Chat | Centered on the active screen, composer, Stop, New chat, Copy under answers, attachments |
-| Speech chip and mic chip | Level meter, follows pointer, sits above the pointer so it does not cover the card |
+| Speech chip and mic chip | Word bubble: dots that follow the mic level, the spoken word, Done; follows pointer, sits above the pointer so it does not cover the card |
 | Tutorial | 27 steps, light and dark, pointer-guided |
 | Selection button | Matte split pill: the mark lands, the action slides out of it; mark opens the menu, action half runs the picked action |
 | Pointer brackets | Four corner brackets, flash timing |

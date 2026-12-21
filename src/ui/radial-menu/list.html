@@ -189,9 +189,7 @@
       select(index);
       void pill.offsetWidth;
       pill.style.transition = "";
-      stage.classList.remove("open");
-      void stage.offsetWidth;
-      stage.classList.add("open");
+      window.orbit.reveal(stage); // plays the open animation once the window is on screen (#148)
     } else select(index);
     subs.select(Number.isInteger(sub) ? sub : -1);
   });
