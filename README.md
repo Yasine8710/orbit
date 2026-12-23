@@ -1,71 +1,126 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="media/readme/banner-still.png">
-    <img src="media/readme/banner.webp" width="100%" alt="Orbit: AI at your cursor. The headline is selected, Orbit's ring opens at the pointer, and the text is translated, then a typo is fixed.">
-  </picture>
+  <a href="https://orbit-sandy-two-36.vercel.app"><img src="media/readme/orbit.gif" width="100%" alt="Orbit. AI, right at your cursor. A cartoon mouse cursor stands inside Orbit's ring menu while the actions light up one by one: Translate, Rewrite, Simplify, Explain, Fix, Examples, Synonyms, Summarize."></a>
 </p>
 
 <p align="center">
-  <a href="../../releases/latest/download/Orbit-RS-Setup.exe"><picture><source media="(prefers-color-scheme: dark)" srcset="media/readme/download-dark.png"><img src="media/readme/download-light.png" height="68" alt="Download Orbit for Windows"></picture></a>
-  &nbsp;
-  <a href="https://orbit-sandy-two-36.vercel.app"><picture><source media="(prefers-color-scheme: dark)" srcset="media/readme/website-dark.png"><img src="media/readme/website-light.png" height="68" alt="Visit the Orbit website"></picture></a>
+  <a href="../../releases/latest/download/Orbit-RS-Setup.exe"><img src="media/readme/button-windows.png" height="74" alt="Download for Windows. Free, for Windows 10 and 11."></a>
+  <a href="../../releases/tag/rs-v1.0.7"><img src="media/readme/button-linux.png" height="74" alt="Get it for Linux: .deb, .rpm and AppImage"></a>
+  <a href="https://orbit-sandy-two-36.vercel.app"><img src="media/readme/button-website.png" height="74" alt="See the website"></a>
 </p>
 
 <p align="center">
-  <a href="../../releases/latest"><picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fgithub.com%2FYasine8710%2Forbit%2Freleases%2Flatest&search=Release%20Orbit%20(%5B0-9.%5D%2B)&replace=%241&label=Version&labelColor=262b33&color=ffffff&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMyAxMlY0YTEgMSAwIDAgMSAxLTFoOGw5IDktOSA5eiIvPjxwYXRoIGQ9Ik04IDhoLjAxIi8%2BPC9zdmc%2B&style=flat-square"><img height="34" src="https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fgithub.com%2FYasine8710%2Forbit%2Freleases%2Flatest&search=Release%20Orbit%20(%5B0-9.%5D%2B)&replace=%241&label=Version&labelColor=e8eaee&color=0a0a0a&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMzMzIiBzdHJva2Utd2lkdGg9IjIuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMyAxMlY0YTEgMSAwIDAgMSAxLTFoOGw5IDktOSA5eiIvPjxwYXRoIGQ9Ik04IDhoLjAxIi8%2BPC9zdmc%2B&style=flat-square" alt="Version"></picture></a>
-  &nbsp;
-  <a href="../../releases"><picture><source media="(prefers-color-scheme: dark)" srcset="https://orbit-sandy-two-36.vercel.app/api/downloads?label=Downloads&labelColor=262b33&color=ffffff&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMTIgNHYxMW0tNS01IDUgNSA1LTVNNSAyMGgxNCIvPjwvc3ZnPg%3D%3D&style=flat-square"><img height="34" src="https://orbit-sandy-two-36.vercel.app/api/downloads?label=Downloads&labelColor=e8eaee&color=0a0a0a&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMzMzIiBzdHJva2Utd2lkdGg9IjIuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMTIgNHYxMW0tNS01IDUgNSA1LTVNNSAyMGgxNCIvPjwvc3ZnPg%3D%3D&style=flat-square" alt="Downloads"></picture></a>
-  &nbsp;
-  <a href="../../stargazers"><picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/github/stars/Yasine8710/orbit?label=Stars&labelColor=262b33&color=ffffff&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJtMTIgMyAyLjggNS43IDYuMi45LTQuNSA0LjQgMS4xIDYuMkwxMiAxNy4zMDBsLTUuNjAwIDIuOTAwIDEuMTAwLTYuMjAwTDMgOS42MDBsNi4yMDAtLjl6Ii8%2BPC9zdmc%2B&style=flat-square"><img height="34" src="https://img.shields.io/github/stars/Yasine8710/orbit?label=Stars&labelColor=e8eaee&color=0a0a0a&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMzMzIiBzdHJva2Utd2lkdGg9IjIuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJtMTIgMyAyLjggNS43IDYuMi45LTQuNSA0LjQgMS4xIDYuMkwxMiAxNy4zMDBsLTUuNjAwIDIuOTAwIDEuMTAwLTYuMjAwTDMgOS42MDBsNi4yMDAtLjl6Ii8%2BPC9zdmc%2B&style=flat-square" alt="Stars"></picture></a>
+  <a href="../../releases/latest"><img height="26" src="https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fgithub.com%2FYasine8710%2Forbit%2Freleases%2Flatest&search=Release%20Orbit%20(%5B0-9.%5D%2B)&replace=%241&label=version&labelColor=1d171a&color=ffc72b&style=flat-square" alt="Version"></a>
+  <a href="../../releases"><img height="26" src="https://orbit-sandy-two-36.vercel.app/api/downloads?label=downloads&labelColor=1d171a&color=ffa3c4&style=flat-square" alt="Downloads"></a>
+  <a href="https://github.com/Yasine8710/orbit"><img height="26" src="https://img.shields.io/github/stars/Yasine8710/orbit?label=stars&labelColor=1d171a&color=8fd6ff&style=flat-square" alt="Stars"></a>
 </p>
 
-<p align="center"><a href="README.md">English</a> · <a href="README.tr.md">Türkçe</a></p>
+<p align="center"><b>English</b> · <a href="README.tr.md">Türkçe</a></p>
 
-### Stop copying text into a chatbot.
+## Your cursor works too hard
 
-Select it where it is, press <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>Space</kbd> and pick what you want. The answer opens next to your pointer. Orbit works in your browser, your email, your documents, almost anywhere you can select text.
+Copy the sentence. Open the chatbot. Paste. Type "fix this". Copy the answer. Go back. Paste. Your cursor makes that trip all day.
 
-<a href="https://orbit-sandy-two-36.vercel.app/#tour"><img src="media/orbit-demo.gif" width="100%" alt="Orbit in use: text is selected, the ring opens and the answer appears beside it"></a>
+With Orbit it stays where it is. Select text in almost any app, press <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>Space</kbd> and pick what you want. The answer opens next to your pointer.
 
-<p align="center"><a href="https://orbit-sandy-two-36.vercel.app/#tour"><b>Watch the 2-minute video with sound</b></a></p>
+https://github.com/user-attachments/assets/f22d7fda-e344-4e17-9f85-9d32e933f15b
 
-## One sentence, five results
+<p align="center"><sub>The whole story in 46 seconds. GitHub plays it muted at first, so turn the sound on.</sub></p>
 
-Say you select this, typos included:
+## The same thing, without the cartoon
+
+<img src="media/readme/real-app.gif" width="100%" alt="A real recording of Orbit: a sentence is selected in an article, the ring opens at the pointer, Translate is picked and the French translation appears in a card beside it.">
+
+A real recording of Orbit on Windows 11. The answer comes from Ollama running on the same PC, so the text never left it.
+
+Happy with the answer? <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>V</kbd> puts it in place of your text. Orbit changes nothing until you do that.
+
+## What the ring does
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><img src="media/readme/fix.gif" width="100%" alt="A cover letter starts with Dear Hiring Manger, and a cow stands in a manger. Fix turns Manger into Manager, and the cow is now a manager at a desk who says: you're hired."><br><b>Fix</b> corrects spelling and grammar. A manger is where the hay goes.</td>
+    <td width="50%" valign="top"><img src="media/readme/translate.gif" width="100%" alt="A 63-letter German word pushes the cursor along like a train. Translate turns it into: beef labelling supervision duties delegation law."><br><b>Translate</b> knows 111 languages. Yes, that was a real German law. It was repealed in 2013.</td>
+  </tr>
+  <tr>
+    <td valign="top"><img src="media/readme/simplify.gif" width="100%" alt="The cursor scratches its head at beef labelling supervision duties delegation law. Simplify turns it into: cow paperwork. A cow in glasses stamps papers."><br><b>Simplify</b> says it in plain words.</td>
+    <td valign="top"><img src="media/readme/summarize.gif" width="100%" alt="An endless email drops from the sky. Summarize presses it down to a note that says: TL;DR: no."><br><b>Summarize</b> gives you the short version.</td>
+  </tr>
+</table>
+
+There are also **Rewrite**, **Explain**, **Synonyms** and **Examples**, and room for four actions of your own. Yours can send a prompt, open a website, start a program or press a shortcut.
+
+## Try it on this README
+
+Say you selected this sentence, typos included:
 
 > The first models will be avialable in stores befor the end of the year.
 
-| | Pick | And you get something like |
-|:-:|---|---|
-| <img src="media/readme/icon-fix.svg" width="22" alt=""> | **Fix** | The first models will be available in stores before the end of the year. |
-| <img src="media/readme/icon-translate.svg" width="22" alt=""> | **Translate** | Les premiers modèles seront disponibles en magasin avant la fin de l'année. |
-| <img src="media/readme/icon-rewrite.svg" width="22" alt=""> | **Rewrite** | The first models will reach stores before year-end. |
-| <img src="media/readme/icon-simplify.svg" width="22" alt=""> | **Simplify** | You can buy the first models this year. |
-| <img src="media/readme/icon-explain.svg" width="22" alt=""> | **Explain** | It gives a launch date: shops will start selling the first ones before January. |
+Now pick an action. The answer opens right here, which is the whole idea.
 
-Like the result? <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>V</kbd> puts it in place of your text. Orbit never changes anything until you do that.
+<details>
+<summary><kbd>1</kbd> <img src="media/readme/icon-translate.svg" width="18" alt=""> <b>Translate</b></summary>
 
-There are also <img src="media/readme/icon-summarize.svg" width="18" alt=""> **Summarize**, <img src="media/readme/icon-synonyms.svg" width="18" alt=""> **Synonyms** and <img src="media/readme/icon-examples.svg" width="18" alt=""> **Examples**, and you can add four actions of your own.
+> Les premiers modèles seront disponibles en magasin avant la fin de l'année.
 
-## When there is nothing to select
+</details>
 
-**Text inside a picture or a video.** Choose <img src="media/readme/icon-ocr.svg" width="18" alt=""> **Screen text** in the ring and drag a box around the words. Orbit reads them for you. <img src="media/readme/icon-screenshot.svg" width="18" alt=""> **Screenshot** copies the area as a picture instead.
+<details>
+<summary><kbd>2</kbd> <img src="media/readme/icon-rewrite.svg" width="18" alt=""> <b>Rewrite</b></summary>
 
-<img src="media/screenshots/ocr-drag.webp" width="100%" alt="Dragging a box around a headline on the screen">
+> The first models will reach stores before year-end.
 
-**Just a question.** Press <kbd>Alt</kbd> <kbd>Q</kbd> to open a chat.
+</details>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="media/readme/chat-dark.png"><img src="media/readme/chat-light.png" width="100%" alt="Orbit's chat window answering a question"></picture>
+<details>
+<summary><kbd>3</kbd> <img src="media/readme/icon-simplify.svg" width="18" alt=""> <b>Simplify</b></summary>
+
+> You can buy the first models this year.
+
+</details>
+
+<details>
+<summary><kbd>4</kbd> <img src="media/readme/icon-explain.svg" width="18" alt=""> <b>Explain</b></summary>
+
+> It gives a launch date: shops will start selling the first ones before January.
+
+</details>
+
+<details open>
+<summary><kbd>5</kbd> <img src="media/readme/icon-fix.svg" width="18" alt=""> <b>Fix</b></summary>
+
+> The first models will be available in stores before the end of the year.
+
+</details>
+
+The numbers are the keys: with the ring open, <kbd>1</kbd> to <kbd>9</kbd> run an action without the mouse. The ring also sorts itself. Select a single word and Explain comes first, select a long paragraph and Summarize does.
+
+## Four more tricks
+
+<img src="media/readme/four-tricks.gif" width="100%" alt="Four comic panels. Reads it out loud: a planet sings. Grabs text from pictures: a cow hides behind a sign that says beware of cow. Speaks 111 languages: the cursor says hello in eight of them. Chat from anywhere: the cursor jumps between the Alt and Q keys.">
+
+- **Reads it out loud.** Select text and press <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>R</kbd>. With <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>T</kbd> it translates first.
+- **Grabs text from pictures.** Pick <img src="media/readme/icon-ocr.svg" width="18" alt=""> **Screen text** in the ring and drag a box around the words, in a picture or a video. <img src="media/readme/icon-screenshot.svg" width="18" alt=""> **Screenshot** copies the area as a picture instead.
+- **Speaks 111 languages.** Set yours in Settings. Text that is already in your language is translated into English.
+- **Chats from anywhere.** Press <kbd>Alt</kbd> <kbd>Q</kbd> when you just have a question.
+
+<table>
+  <tr>
+    <td width="50%"><img src="media/readme/screen-text.webp" width="100%" alt="Orbit's box drawn around the words beware of cow on a sign, with the size of the area in its corner"></td>
+    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="media/readme/chat-dark.png"><img src="media/readme/chat-light.png" width="100%" alt="Orbit's chat window answering a question"></picture></td>
+  </tr>
+</table>
 
 ## Install
 
-1. **[Download Orbit](../../releases/latest/download/Orbit-RS-Setup.exe)** and open the file. It is under 5 MB.
+1. **[Download Orbit](../../releases/latest/download/Orbit-RS-Setup.exe)** and open the file. It is about 5.5 MB.
 2. If Windows says it "protected your PC", click **More info**, then **Run anyway**. The installer is not signed yet.
-3. Double-click the Orbit icon next to the clock, open **AI provider**, and connect an AI:
+3. Double-click the Orbit icon next to the clock, open **AI provider** and connect an AI.
+
+<p align="center"><img src="media/readme/your-own-ai.gif" width="640" alt="Bring your own AI. The cursor pulls the lever of a slot machine and gets Claude, Gemini, OpenAI and Ollama, which works offline."></p>
 
 | | What you need | Cost |
 |---|---|---|
-| **Gemini**, **OpenAI** or **Anthropic** | An API key from their website | They may charge for use |
+| **Gemini**, **OpenAI** or **Anthropic** (Claude) | An API key from their website | They may charge for use |
 | **Ollama** | Ollama installed on your PC, no key | Free, works offline |
 | **Custom** | The address of any OpenAI-compatible server, such as LM Studio or OpenRouter | Depends on the server |
 
@@ -73,7 +128,7 @@ Orbit itself is free, with no account.
 
 ### Linux
 
-Orbit also runs on Linux: Ubuntu 22.04 or newer, Debian 12, Linux Mint 21 and Fedora 40, and other distros through the AppImage. Download the `.deb`, `.rpm` or AppImage from the [latest release](../../releases/latest). Its notes show how to install it and what differs from Windows. Computer control works on X11 and GNOME Wayland.
+Orbit also runs on Linux: Ubuntu 22.04 or newer, Debian 12, Linux Mint 21 and Fedora 40, and other distros through the AppImage. Linux is on version 1.0.7 for now, so take the `.deb`, `.rpm` or AppImage from the [1.0.7 release](../../releases/tag/rs-v1.0.7). Its notes show how to install it and what differs from Windows. Computer control works on X11 and GNOME Wayland.
 
 ## Shortcuts
 
@@ -113,6 +168,8 @@ You can change them in Settings.
 </details>
 
 ## Questions
+
+<img src="media/readme/not-responding.gif" width="100%" alt="The cursor lies flat on the floor under a letter that begins Dear Hiring Manger. A window titled cursor.exe, not responding, says: your cursor stopped working. Honestly, fair. The buttons are Wait and Let it nap.">
 
 <details>
 <summary><b>Nothing happens when I press the shortcut.</b></summary>
@@ -163,4 +220,10 @@ The installer lands in `src/target/release/Orbit-RS-Setup.exe`. For the portable
 
 </details>
 
-Something broken, or an idea? [Open an issue](../../issues). Want to help? Read [CONTRIBUTING](CONTRIBUTING.md). Orbit is open source under the [MIT license](LICENSE).
+Anything else, or an idea? [Open an issue](../../issues).
+
+## Give your cursor a break
+
+<a href="../../releases/latest"><img src="media/readme/pool.gif" width="100%" alt="Give your cursor a break. The cursor floats in a pool on Orbit's ring, in sunglasses, sipping a drink."></a>
+
+If Orbit saves yours some walking, a star at the [top of this page](https://github.com/Yasine8710/orbit) helps other people find it. Want to help? Read [CONTRIBUTING](CONTRIBUTING.md). Orbit is open source under the [MIT license](LICENSE).
