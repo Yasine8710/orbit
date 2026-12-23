@@ -1,67 +1,122 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="media/readme/banner-still.png">
-    <img src="media/readme/banner.webp" width="100%" alt="Orbit ile yapay zekâ imlecinizin ucunda. Başlık seçiliyor, halka açılıyor, metin çevriliyor ve yazım hatası düzeltiliyor.">
-  </picture>
+  <a href="https://orbit-sandy-two-36.vercel.app"><img src="media/readme/orbit.gif" width="100%" alt="Orbit. Yapay zekâ, imlecinizin tam yanında. Çizgi film karakteri bir imleç Orbit’in halka menüsünün içinde duruyor ve işlemler sırayla yanıyor: Çevir, Yeniden yaz, Sadeleştir, Açıkla, Düzelt, Örnekler, Eş anlamlılar, Özetle."></a>
 </p>
 
 <p align="center">
-  <a href="../../releases/latest/download/Orbit-RS-Setup.exe"><picture><source media="(prefers-color-scheme: dark)" srcset="media/readme/download-dark.png"><img src="media/readme/download-light.png" height="68" alt="Windows için Orbit’i indir"></picture></a>
-  &nbsp;
-  <a href="https://orbit-sandy-two-36.vercel.app"><picture><source media="(prefers-color-scheme: dark)" srcset="media/readme/website-dark.png"><img src="media/readme/website-light.png" height="68" alt="Orbit’in web sitesine git"></picture></a>
+  <a href="../../releases/latest/download/Orbit-RS-Setup.exe"><img src="media/readme/button-windows.png" height="74" alt="Windows için indirin. Ücretsiz, Windows 10 ve 11 için."></a>
+  <a href="../../releases/tag/rs-v1.0.7"><img src="media/readme/button-linux.png" height="74" alt="Linux için indirin: .deb, .rpm ve AppImage"></a>
+  <a href="https://orbit-sandy-two-36.vercel.app"><img src="media/readme/button-website.png" height="74" alt="Orbit’in web sitesine gidin"></a>
 </p>
 
 <p align="center">
-  <a href="../../releases/latest"><picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fgithub.com%2FYasine8710%2Forbit%2Freleases%2Flatest&search=Release%20Orbit%20(%5B0-9.%5D%2B)&replace=%241&label=S%C3%BCr%C3%BCm&labelColor=262b33&color=ffffff&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMyAxMlY0YTEgMSAwIDAgMSAxLTFoOGw5IDktOSA5eiIvPjxwYXRoIGQ9Ik04IDhoLjAxIi8%2BPC9zdmc%2B&style=flat-square"><img height="34" src="https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fgithub.com%2FYasine8710%2Forbit%2Freleases%2Flatest&search=Release%20Orbit%20(%5B0-9.%5D%2B)&replace=%241&label=S%C3%BCr%C3%BCm&labelColor=e8eaee&color=0a0a0a&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMzMzIiBzdHJva2Utd2lkdGg9IjIuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMyAxMlY0YTEgMSAwIDAgMSAxLTFoOGw5IDktOSA5eiIvPjxwYXRoIGQ9Ik04IDhoLjAxIi8%2BPC9zdmc%2B&style=flat-square" alt="Sürüm"></picture></a>
-  &nbsp;
-  <a href="../../releases"><picture><source media="(prefers-color-scheme: dark)" srcset="https://orbit-sandy-two-36.vercel.app/api/downloads?label=%C4%B0ndirme&labelColor=262b33&color=ffffff&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMTIgNHYxMW0tNS01IDUgNSA1LTVNNSAyMGgxNCIvPjwvc3ZnPg%3D%3D&style=flat-square"><img height="34" src="https://orbit-sandy-two-36.vercel.app/api/downloads?label=%C4%B0ndirme&labelColor=e8eaee&color=0a0a0a&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMzMzIiBzdHJva2Utd2lkdGg9IjIuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMTIgNHYxMW0tNS01IDUgNSA1LTVNNSAyMGgxNCIvPjwvc3ZnPg%3D%3D&style=flat-square" alt="İndirme"></picture></a>
-  &nbsp;
-  <a href="../../stargazers"><picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/github/stars/Yasine8710/orbit?label=Y%C4%B1ld%C4%B1z&labelColor=262b33&color=ffffff&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJtMTIgMyAyLjggNS43IDYuMi45LTQuNSA0LjQgMS4xIDYuMkwxMiAxNy4zMDBsLTUuNjAwIDIuOTAwIDEuMTAwLTYuMjAwTDMgOS42MDBsNi4yMDAtLjl6Ii8%2BPC9zdmc%2B&style=flat-square"><img height="34" src="https://img.shields.io/github/stars/Yasine8710/orbit?label=Y%C4%B1ld%C4%B1z&labelColor=e8eaee&color=0a0a0a&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMzMzIiBzdHJva2Utd2lkdGg9IjIuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJtMTIgMyAyLjggNS43IDYuMi45LTQuNSA0LjQgMS4xIDYuMkwxMiAxNy4zMDBsLTUuNjAwIDIuOTAwIDEuMTAwLTYuMjAwTDMgOS42MDBsNi4yMDAtLjl6Ii8%2BPC9zdmc%2B&style=flat-square" alt="Yıldız"></picture></a>
+  <a href="../../releases/latest"><img height="26" src="https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fgithub.com%2FYasine8710%2Forbit%2Freleases%2Flatest&search=Release%20Orbit%20(%5B0-9.%5D%2B)&replace=%241&label=s%C3%BCr%C3%BCm&labelColor=1d171a&color=ffc72b&style=flat-square" alt="Sürüm"></a>
+  <a href="../../releases"><img height="26" src="https://orbit-sandy-two-36.vercel.app/api/downloads?label=indirme&labelColor=1d171a&color=ffa3c4&style=flat-square" alt="İndirme sayısı"></a>
+  <a href="https://github.com/Yasine8710/orbit"><img height="26" src="https://img.shields.io/github/stars/Yasine8710/orbit?label=y%C4%B1ld%C4%B1z&labelColor=1d171a&color=8fd6ff&style=flat-square" alt="Yıldız sayısı"></a>
 </p>
 
-<p align="center"><a href="README.md">English</a> · <a href="README.tr.md">Türkçe</a></p>
+<p align="center"><a href="README.md">English</a> · <b>Türkçe</b></p>
 
-### Metni bir sohbet robotuna kopyalamaya gerek yok.
+## İmleciniz fazla çalışıyor
 
-Metni olduğu yerde seçin, <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>Space</kbd> tuşlarına basın ve istediğiniz işlemi seçin. Yanıt imlecinizin yanında açılır. Orbit tarayıcınızda, e-postalarınızda, belgelerinizde ve metin seçebildiğiniz hemen her yerde çalışır.
+Cümleyi kopyala. Sohbet botunu aç. Yapıştır. “Bunu düzelt” yaz. Yanıtı kopyala. Geri dön. Yapıştır. İmleciniz bütün gün bu yolu gidip geliyor.
 
-<a href="https://orbit-sandy-two-36.vercel.app/#tour"><img src="media/orbit-demo.gif" width="100%" alt="Orbit’te metin seçiliyor, halka açılıyor ve yanıt yanında beliriyor"></a>
+Orbit ile olduğu yerde kalır. Hemen her uygulamada metni seçin, <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>Space</kbd> tuşlarına basın ve istediğiniz işlemi seçin. Yanıt imlecinizin yanında açılır.
 
-<p align="center"><a href="https://orbit-sandy-two-36.vercel.app/#tour"><b>İki dakikalık sesli tanıtımı izleyin</b></a></p>
+https://github.com/user-attachments/assets/f22d7fda-e344-4e17-9f85-9d32e933f15b
 
-## Bir cümle, beş sonuç
+<p align="center"><sub>Hikâyenin tamamı 46 saniye, yazıları İngilizce. GitHub videoyu önce sessiz oynatır, sesi açın.</sub></p>
+
+## Aynı şey, bu kez çizgi film değil
+
+<img src="media/readme/real-app.gif" width="100%" alt="Orbit’in gerçek ekran kaydı. Bir makalede cümle seçiliyor, halka imlecin yanında açılıyor, Çevir seçiliyor ve Fransızca çeviri yandaki kartta beliriyor.">
+
+Bu, Orbit’in Windows 11’deki gerçek ekran kaydıdır. Yanıt aynı bilgisayarda çalışan Ollama’dan gelir, yani metin bilgisayardan hiç çıkmaz.
+
+Sonucu beğendiniz mi? <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>V</kbd> ile seçili metnin yerine yapıştırın. Siz bunu yapana kadar Orbit metninizi değiştirmez.
+
+## Halka neler yapar?
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><img src="media/readme/fix.gif" width="100%" alt="Bir başvuru mektubu “Dear Hiring Manger” diye başlıyor ve yemlikte bir inek duruyor. Düzelt, Manger sözcüğünü Manager yapıyor. İnek artık masasında oturan bir yönetici ve “işe alındınız” diyor."><br><b>Düzelt</b> yazım ve dil bilgisi hatalarını giderir. İngilizcede “manager” yönetici, “manger” ise yemlik demektir.</td>
+    <td width="50%" valign="top"><img src="media/readme/translate.gif" width="100%" alt="63 harfli Almanca bir sözcük imleci tren gibi önüne katıyor. Çevir, sözcüğü İngilizceye çeviriyor."><br><b>Çevir</b> 111 dile çeviri yapar. Evet, bu gerçek bir Alman yasasıydı. 2013’te yürürlükten kaldırıldı.</td>
+  </tr>
+  <tr>
+    <td valign="top"><img src="media/readme/simplify.gif" width="100%" alt="İmleç uzun yasa adına bakıp başını kaşıyor. Sadeleştir, adı “inek evrakı” yapıyor. Gözlüklü bir inek kâğıtları damgalıyor."><br><b>Sadeleştir</b> aynı şeyi basit sözcüklerle söyler. Buradaki sonuç “inek evrakı”.</td>
+    <td valign="top"><img src="media/readme/summarize.gif" width="100%" alt="Gökten bitmek bilmeyen bir e-posta düşüyor. Özetle, onu tek kelimelik bir nota sıkıştırıyor: hayır."><br><b>Özetle</b> kısa hâlini verir. Bu e-postanın kısası “hayır”.</td>
+  </tr>
+</table>
+
+Ayrıca **Yeniden yaz**, **Açıkla**, **Eş anlamlılar** ve **Örnekler** işlemlerini kullanabilir, dört özel işlem ekleyebilirsiniz. Özel işlemleriniz yapay zekâya istek gönderebilir, bir web sitesi veya program açabilir ya da bir kısayola basabilir.
+
+## Bu sayfada deneyin
 
 Diyelim ki şu cümleyi yazım hatalarıyla birlikte seçtiniz.
 
 > İlk modeler yıl bitmedem mağazalarda satışa çıkacak.
 
-| | İşlem | Örnek sonuç |
-|:-:|---|---|
-| <img src="media/readme/icon-fix.svg" width="22" alt=""> | **Düzelt** | İlk modeller yıl bitmeden mağazalarda satışa çıkacak. |
-| <img src="media/readme/icon-translate.svg" width="22" alt=""> | **Çevir** | The first models will be available in stores before the end of the year. |
-| <img src="media/readme/icon-rewrite.svg" width="22" alt=""> | **Yeniden yaz** | İlk modeller yıl sonuna kadar mağazalardaki yerini alacak. |
-| <img src="media/readme/icon-simplify.svg" width="22" alt=""> | **Sadeleştir** | İlk modelleri bu yıl satın alabileceksiniz. |
-| <img src="media/readme/icon-explain.svg" width="22" alt=""> | **Açıkla** | Cümle, mağazaların ilk modelleri ocak ayından önce satmaya başlayacağını söylüyor. |
+Şimdi bir işlem seçin. Yanıt tam burada açılır. Orbit’in bütün fikri de budur.
 
-Sonucu beğendiniz mi? <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>V</kbd> ile seçili metnin yerine yapıştırın. Siz bunu yapana kadar Orbit metninizi değiştirmez.
+<details>
+<summary><kbd>1</kbd> <picture><img src="media/readme/icon-translate.svg" width="18" align="absmiddle" alt=""></picture> <b>Çevir</b></summary>
 
-Ayrıca <img src="media/readme/icon-summarize.svg" width="18" alt=""> **Özetle**, <img src="media/readme/icon-synonyms.svg" width="18" alt=""> **Eş anlamlılar** ve <img src="media/readme/icon-examples.svg" width="18" alt=""> **Örnekler** işlemlerini kullanabilir, dört özel işlem ekleyebilirsiniz.
+> The first models will be available in stores before the end of the year.
 
-## Metin seçemediğinizde
+</details>
 
-**Görsel veya videodaki yazılar.** Halkadan <img src="media/readme/icon-ocr.svg" width="18" alt=""> **Ekran metni** işlemini seçin ve fareyi sürükleyerek yazının çevresine bir kutu çizin. Orbit metni okur. Alanı resim olarak kopyalamak için <img src="media/readme/icon-screenshot.svg" width="18" alt=""> **Ekran görüntüsü** işlemini seçin.
+<details>
+<summary><kbd>2</kbd> <picture><img src="media/readme/icon-rewrite.svg" width="18" align="absmiddle" alt=""></picture> <b>Yeniden yaz</b></summary>
 
-<img src="media/screenshots/ocr-drag.webp" width="100%" alt="Ekrandaki başlığın çevresine fareyle bir kutu çiziliyor">
+> İlk modeller yıl sonuna kadar mağazalardaki yerini alacak.
 
-**Sadece bir soru sormak istiyorsanız** <kbd>Alt</kbd> <kbd>Q</kbd> ile sohbeti açın.
+</details>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="media/readme/chat-dark.png"><img src="media/readme/chat-light.png" width="100%" alt="Orbit sohbet penceresinde bir soruyu yanıtlıyor"></picture>
+<details>
+<summary><kbd>3</kbd> <picture><img src="media/readme/icon-simplify.svg" width="18" align="absmiddle" alt=""></picture> <b>Sadeleştir</b></summary>
+
+> İlk modelleri bu yıl satın alabileceksiniz.
+
+</details>
+
+<details>
+<summary><kbd>4</kbd> <picture><img src="media/readme/icon-explain.svg" width="18" align="absmiddle" alt=""></picture> <b>Açıkla</b></summary>
+
+> Cümle, mağazaların ilk modelleri ocak ayından önce satmaya başlayacağını söylüyor.
+
+</details>
+
+<details open>
+<summary><kbd>5</kbd> <picture><img src="media/readme/icon-fix.svg" width="18" align="absmiddle" alt=""></picture> <b>Düzelt</b></summary>
+
+> İlk modeller yıl bitmeden mağazalarda satışa çıkacak.
+
+</details>
+
+Numaralar klavyedeki tuşlardır. Halka açıkken <kbd>1</kbd> ile <kbd>9</kbd> arasındaki tuşlar işlemleri fare olmadan çalıştırır. Halka sıralamayı da kendisi yapar: tek bir sözcük seçerseniz Açıkla, uzun bir paragraf seçerseniz Özetle başa gelir.
+
+## Dört beceri daha
+
+<img src="media/readme/four-tricks.gif" width="100%" alt="Dört çizgi roman karesi. Sesli okur: bir gezegen şarkı söylüyor. Görsellerden metin alır: bir inek “ineğe dikkat” tabelasının arkasına saklanıyor. 111 dil bilir: imleç sekiz dilde merhaba diyor. Her yerden sohbet: imleç Alt ve Q tuşları arasında zıplıyor.">
+
+- **Sesli okur.** Metni seçip <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>R</kbd> tuşlarına basın. <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>T</kbd> önce çevirir, sonra okur.
+- **Görsel veya videodaki yazılar.** Halkadan <picture><img src="media/readme/icon-ocr.svg" width="18" align="absmiddle" alt=""></picture> **Ekran metni** işlemini seçin ve fareyi sürükleyerek yazının çevresine bir kutu çizin. Orbit metni okur. Alanı resim olarak kopyalamak için <picture><img src="media/readme/icon-screenshot.svg" width="18" align="absmiddle" alt=""></picture> **Ekran görüntüsü** işlemini seçin.
+- **111 dil bilir.** Dilinizi Ayarlar’dan seçin. Metin zaten sizin dilinizdeyse İngilizceye çevrilir.
+- **Sadece bir soru sormak istiyorsanız** <kbd>Alt</kbd> <kbd>Q</kbd> ile sohbeti açın.
+
+<table>
+  <tr>
+    <td width="50%"><img src="media/readme/screen-text.webp" width="100%" alt="Orbit’in kutusu bir tabeladaki yazının çevresine çizilmiş, köşesinde alanın boyutu görünüyor"></td>
+    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="media/readme/chat-dark.png"><img src="media/readme/chat-light.png" width="100%" alt="Orbit sohbet penceresinde bir soruyu yanıtlıyor"></picture></td>
+  </tr>
+</table>
 
 ## Kurulum
 
-1. **[Orbit’i indirin](../../releases/latest/download/Orbit-RS-Setup.exe)** ve dosyayı açın. Dosya boyutu 5 MB’tan küçüktür.
+1. **[Orbit’i indirin](../../releases/latest/download/Orbit-RS-Setup.exe)** ve dosyayı açın. Dosya yaklaşık 5,5 MB’tır.
 2. Yükleyici henüz dijital olarak imzalanmadığı için Windows “Windows bilgisayarınızı korudu” uyarısı gösterebilir. Dosyanın kaynağına güveniyorsanız **Ek bilgi** seçeneğine, ardından **Yine de çalıştır** düğmesine tıklayın.
 3. Saatin yanındaki Orbit simgesine çift tıklayın. **Yapay zekâ sağlayıcısı** (AI provider) bölümünü açıp bir sağlayıcı seçin.
+
+<p align="center"><img src="media/readme/your-own-ai.gif" width="640" alt="Kendi yapay zekânızı getirin. İmleç bir kumar makinesinin kolunu çekiyor ve sırayla Claude, Gemini, OpenAI ve çevrimdışı çalışan Ollama çıkıyor."></p>
 
 | Sağlayıcı | Gerekenler | Ücret |
 |---|---|---|
@@ -70,6 +125,10 @@ Ayrıca <img src="media/readme/icon-summarize.svg" width="18" alt=""> **Özetle*
 | **Özel** | LM Studio veya OpenRouter gibi OpenAI uyumlu bir sunucunun adresi | Sunucuya göre değişir |
 
 Orbit ücretsizdir ve hesap gerektirmez.
+
+### Linux
+
+Orbit Linux’ta da çalışır: Ubuntu 22.04 ve üzeri, Debian 12, Linux Mint 21 ve Fedora 40. Diğer dağıtımlarda AppImage dosyasını kullanabilirsiniz. Linux sürümü şimdilik 1.0.7’dir. `.deb`, `.rpm` veya AppImage dosyasını [1.0.7 sürümünden](../../releases/tag/rs-v1.0.7) indirin. Kurulum adımları ve Windows’tan farkları sürüm notlarında yazar. Bilgisayar denetimi X11 ve GNOME Wayland’de çalışır.
 
 ## Kısayollar
 
@@ -110,6 +169,8 @@ Kısayolları Ayarlar’dan değiştirebilirsiniz.
 
 ## Sık sorulan sorular
 
+<img src="media/readme/not-responding.gif" width="100%" alt="İmleç, üzerinde bir mektupla yerde yatıyor. “cursor.exe (Not Responding)” başlıklı pencerede şu yazıyor: İmleciniz çalışmayı durdurdu. Doğrusu, haklı. Düğmeler: Bekle ve Bırak uyusun.">
+
 <details>
 <summary><b>Kısayola bastığımda hiçbir şey olmuyor.</b></summary>
 <br>
@@ -122,7 +183,7 @@ Kısayolları Ayarlar’dan değiştirebilirsiniz.
 <summary><b>Hangi dilleri destekliyor?</b></summary>
 <br>
 
-Orbit 111 dile çeviri yapar. Arayüz için İngilizce, Fransızca, İspanyolca, Almanca, Arapça, Farsça ve Türkçe seçenekleri bulunur. Türkçeyi seçmek için **Ayarlar → Genel → Arayüz dili** (Settings → General → Interface language) bölümünü açın.
+Orbit 111 dile çeviri yapar. Arayüz için İngilizce, Fransızca, İspanyolca, Almanca, Arapça, Farsça, Türkçe ve Basitleştirilmiş Çince seçenekleri bulunur. Türkçeyi seçmek için **Ayarlar → Genel → Arayüz dili** (Settings → General → Interface language) bölümünü açın.
 
 </details>
 
@@ -159,4 +220,10 @@ Yükleyici `src/target/release/Orbit-RS-Setup.exe` konumunda oluşturulur. Taş�
 
 </details>
 
-Bir sorunla mı karşılaştınız veya bir fikriniz mi var? [GitHub’da bildirin](../../issues). Katkıda bulunmak için [CONTRIBUTING](CONTRIBUTING.md) sayfasına bakın (İngilizce). Orbit, [MIT lisansı](LICENSE) altında yayımlanan açık kaynaklı bir projedir.
+Başka bir sorunuz veya bir fikriniz mi var? [GitHub’da bildirin](../../issues).
+
+## İmlecinize bir mola verin
+
+<a href="../../releases/latest"><img src="media/readme/pool.gif" width="100%" alt="İmlecinize bir mola verin. İmleç güneş gözlüğüyle havuzda Orbit’in halkası üzerinde yüzüyor ve içeceğini yudumluyor."></a>
+
+Orbit imlecinizi biraz olsun dinlendiriyorsa [sayfanın üstünden](https://github.com/Yasine8710/orbit) bir yıldız verin. Böylece başkaları da onu bulabilir. Katkıda bulunmak için [CONTRIBUTING](CONTRIBUTING.md) sayfasına bakın (İngilizce). Orbit, [MIT lisansı](LICENSE) altında yayımlanan açık kaynaklı bir projedir.
