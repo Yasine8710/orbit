@@ -58,35 +58,35 @@ Diyelim ki şu cümleyi yazım hatalarıyla birlikte seçtiniz.
 Şimdi bir işlem seçin. Yanıt tam burada açılır. Orbit’in bütün fikri de budur.
 
 <details>
-<summary><kbd>1</kbd> <img src="media/readme/icon-translate.svg" width="18" alt=""> <b>Çevir</b></summary>
+<summary><kbd>1</kbd> <picture><img src="media/readme/icon-translate.svg" width="18" align="absmiddle" alt=""></picture> <b>Çevir</b></summary>
 
 > The first models will be available in stores before the end of the year.
 
 </details>
 
 <details>
-<summary><kbd>2</kbd> <img src="media/readme/icon-rewrite.svg" width="18" alt=""> <b>Yeniden yaz</b></summary>
+<summary><kbd>2</kbd> <picture><img src="media/readme/icon-rewrite.svg" width="18" align="absmiddle" alt=""></picture> <b>Yeniden yaz</b></summary>
 
 > İlk modeller yıl sonuna kadar mağazalardaki yerini alacak.
 
 </details>
 
 <details>
-<summary><kbd>3</kbd> <img src="media/readme/icon-simplify.svg" width="18" alt=""> <b>Sadeleştir</b></summary>
+<summary><kbd>3</kbd> <picture><img src="media/readme/icon-simplify.svg" width="18" align="absmiddle" alt=""></picture> <b>Sadeleştir</b></summary>
 
 > İlk modelleri bu yıl satın alabileceksiniz.
 
 </details>
 
 <details>
-<summary><kbd>4</kbd> <img src="media/readme/icon-explain.svg" width="18" alt=""> <b>Açıkla</b></summary>
+<summary><kbd>4</kbd> <picture><img src="media/readme/icon-explain.svg" width="18" align="absmiddle" alt=""></picture> <b>Açıkla</b></summary>
 
 > Cümle, mağazaların ilk modelleri ocak ayından önce satmaya başlayacağını söylüyor.
 
 </details>
 
 <details open>
-<summary><kbd>5</kbd> <img src="media/readme/icon-fix.svg" width="18" alt=""> <b>Düzelt</b></summary>
+<summary><kbd>5</kbd> <picture><img src="media/readme/icon-fix.svg" width="18" align="absmiddle" alt=""></picture> <b>Düzelt</b></summary>
 
 > İlk modeller yıl bitmeden mağazalarda satışa çıkacak.
 
@@ -99,7 +99,7 @@ Numaralar klavyedeki tuşlardır. Halka açıkken <kbd>1</kbd> ile <kbd>9</kbd> 
 <img src="media/readme/four-tricks.gif" width="100%" alt="Dört çizgi roman karesi. Sesli okur: bir gezegen şarkı söylüyor. Görsellerden metin alır: bir inek “ineğe dikkat” tabelasının arkasına saklanıyor. 111 dil bilir: imleç sekiz dilde merhaba diyor. Her yerden sohbet: imleç Alt ve Q tuşları arasında zıplıyor.">
 
 - **Sesli okur.** Metni seçip <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>R</kbd> tuşlarına basın. <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>T</kbd> önce çevirir, sonra okur.
-- **Görsel veya videodaki yazılar.** Halkadan <img src="media/readme/icon-ocr.svg" width="18" alt=""> **Ekran metni** işlemini seçin ve fareyi sürükleyerek yazının çevresine bir kutu çizin. Orbit metni okur. Alanı resim olarak kopyalamak için <img src="media/readme/icon-screenshot.svg" width="18" alt=""> **Ekran görüntüsü** işlemini seçin.
+- **Görsel veya videodaki yazılar.** Halkadan <picture><img src="media/readme/icon-ocr.svg" width="18" align="absmiddle" alt=""></picture> **Ekran metni** işlemini seçin ve fareyi sürükleyerek yazının çevresine bir kutu çizin. Orbit metni okur. Alanı resim olarak kopyalamak için <picture><img src="media/readme/icon-screenshot.svg" width="18" align="absmiddle" alt=""></picture> **Ekran görüntüsü** işlemini seçin.
 - **111 dil bilir.** Dilinizi Ayarlar’dan seçin. Metin zaten sizin dilinizdeyse İngilizceye çevrilir.
 - **Sadece bir soru sormak istiyorsanız** <kbd>Alt</kbd> <kbd>Q</kbd> ile sohbeti açın.
 
