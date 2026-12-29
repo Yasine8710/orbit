@@ -2,6 +2,7 @@
 //! Ported from `tutorial-steps.ts`; the English wording is the translation key.
 use crate::actions::BUILTIN;
 use crate::i18n::{tr, UiLang};
+use crate::system::System;
 use serde::Serialize;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -55,7 +56,7 @@ pub struct TourKeys<'a> {
 
 pub fn build_steps(k: &TourKeys, lang: UiLang) -> Vec<TutorialStep> {
     let t = |s: &str| tr(lang, s, &[]);
-    let tv = |s: &str, key: &str| tr(lang, s, &[("key", key)]);
+    let tv = |s: &str, key: &str| tr(lang, s, &[("key", &System::HERE.keys(key))]);
     let step = |scene: Scene, title: String, body: String| TutorialStep {
         scene,
         title,
@@ -144,6 +145,11 @@ mod tests {
         }
     }
 
+    /// The shortcut as this system names its keys.
+    fn shown(keys: &str) -> String {
+        System::HERE.keys(keys)
+    }
+
     #[test]
     fn the_tour_has_27_steps() {
         assert_eq!(build_steps(&keys(), UiLang::En).len(), 26);
@@ -154,16 +160,20 @@ mod tests {
         let s = build_steps(&keys(), UiLang::En);
         assert_eq!(
             s[1].body,
-            "Press Control+Alt+Space. The ring appears right under your pointer and follows it."
+            format!(
+                "Press {}. The ring appears right under your pointer and follows it.",
+                shown("Control+Alt+Space")
+            )
         );
         assert!(s
             .iter()
-            .any(|x| x.scene == Scene::Chat && x.body.contains("Press Alt+Q ")));
+            .any(|x| x.scene == Scene::Chat
+                && x.body.contains(&format!("Press {} ", shown("Alt+Q")))));
         let mut k = keys();
         k.ring = "Control+Alt+Shift+Space";
         assert!(build_steps(&k, UiLang::En)[1]
             .body
-            .contains("Control+Alt+Shift+Space"));
+            .contains(&shown("Control+Alt+Shift+Space")));
     }
 
     #[test]
@@ -190,9 +200,9 @@ mod tests {
     fn other_languages_translate_the_tour_and_keep_the_keys() {
         let fr = build_steps(&keys(), UiLang::Fr);
         assert_ne!(fr[0].title, "Select text anywhere");
-        assert!(fr[1].body.contains("Control+Alt+Space"));
+        assert!(fr[1].body.contains(&shown("Control+Alt+Space")));
         let fa = build_steps(&keys(), UiLang::Fa);
         assert_ne!(fa[0].title, "Select text anywhere");
-        assert!(fa[1].body.contains("Control+Alt+Space"));
+        assert!(fa[1].body.contains(&shown("Control+Alt+Space")));
     }
 }

@@ -54,6 +54,23 @@ No trait sits between them. `tao`, `wry`, `tray-icon` and `global-hotkey` alread
 | Registry Run key | `~/.config/autostart/orbit.desktop` |
 | `WS_EX_NOACTIVATE` overlays | GTK `accept_focus(false)`, `focus_on_map(false)`, utility hint, keep above |
 
+## 3.2.2 macOS
+
+`orbit-mac` is the third twin, picked the same way (`#[cfg(target_os = "macos")] use orbit_mac as sys;`). Built, not yet run on a Mac.
+
+| orbit-win | orbit-mac |
+|---|---|
+| UI Automation capture, `SendInput` Ctrl+C | Accessibility API (`AXSelectedText`), then Command+C with `CGEvent` |
+| Low-level mouse hook | `CGEventTap` |
+| DPAPI | Keychain |
+| `Windows.Media.Ocr` | Vision framework |
+| Named mutex and event (single instance) | File lock and Unix socket |
+| Registry Run key | `SMAppService` |
+| `WS_EX_NOACTIVATE` overlays | Non-activating `NSPanel` |
+
+`orbit_core::system::System` names the system as a value, so the wording (`data/i18n/linux.json`, `mac.json`), key names and
+computer control rules of each system are tested on any machine. Pages learn it from `window.__OS`, set in the prelude.
+
 ## 3.3 Threads
 
 | Thread | Owns | Notes |

@@ -31,7 +31,11 @@ mod tests {
         assert_eq!(title, "Welcome to Orbit");
         assert_eq!(message, "How Orbit handles your text");
         assert!(detail.starts_with("Orbit only acts when you press the shortcut and choose an action.\n\n- The selected text"));
-        assert!(detail.ends_with("Open Settings from the tray icon to add your API key."));
+        assert!(detail.ends_with(if cfg!(target_os = "macos") {
+            "Open Settings from the menu bar icon to add your API key."
+        } else {
+            "Open Settings from the tray icon to add your API key."
+        }));
         assert_eq!(detail.matches("\n- ").count(), 5);
     }
 
