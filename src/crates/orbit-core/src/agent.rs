@@ -618,7 +618,9 @@ mod tests {
         ] {
             assert_eq!(user_combo(bad), None, "{bad}");
         }
-        assert_eq!(normalize_combo("win+shift+s"), None);
+        for system in [System::Windows, System::Linux] {
+            assert_eq!(normalize_combo_on("win+shift+s", system), None);
+        }
         assert_eq!(normalize_combo("alt+f4"), None);
     }
 
@@ -786,7 +788,7 @@ mod tests {
 
     #[test]
     fn answers_hold_one_step_several_or_a_request_to_look() {
-        let one = parse_answer(r#"{"action":"key","combo":"win","say":"Open Start"}"#).unwrap();
+        let one = parse_answer(r#"{"action":"key","combo":"enter","say":"Open it"}"#).unwrap();
         assert_eq!((one.steps.len(), one.look), (1, false));
         assert_eq!(
             parse_answer(r#"{"look": true}"#).unwrap(),

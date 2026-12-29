@@ -57,12 +57,24 @@ def wait(what, seconds, probe):
         if got:
             return got
         check(alive(), "Orbit stopped while waiting for: " + what)
+        if time.monotonic() > end:
+            stacks()
         check(time.monotonic() < end, "not within %s s: %s" % (seconds, what))
         time.sleep(0.1)
 
 
+def stacks():
+    """What Orbit's threads are doing, taken while a wait fails: a frozen main thread shows here and nowhere else."""
+    subprocess.run(["sample", str(PID), "1", "-file", os.path.join(OUT, "sample-%d.txt" % time.time())],
+                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=30)
+
+
 def run(*cmd, **kw):
     return subprocess.run(cmd, stdout=subprocess.PIPE, timeout=20, check=True, **kw).stdout.decode()
+
+
+def run_ok(*cmd):
+    return subprocess.run(cmd, timeout=20).returncode == 0
 
 
 def alive():
@@ -519,7 +531,9 @@ def revoked():
         wait("Orbit's mouse tap", 5, orbit_taps)
         # Orbit and this script share one responsible process, so there is no permission of Orbit's own to take away.
         subprocess.run(["sudo", "-n", "tccutil", "reset", "Accessibility"], timeout=20, check=True)
-        wait("macOS taking the permission away", 10, lambda: not AX.AXIsProcessTrusted())
+        # Asked in a new process: in a running one the answer stays "yes" after the permission is gone.
+        ask = "import sys, ApplicationServices as AX; sys.exit(1 if AX.AXIsProcessTrusted() else 0)"
+        wait("macOS taking the permission away", 10, lambda: run_ok(sys.executable, "-c", ask))
         wait("Orbit's mouse tap gone", 5, lambda: not orbit_taps())
         if not Q.CGPreflightPostEventAccess():
             raise Skipped("the tap is gone; this script lost the right to click too, so a click was not tried")
