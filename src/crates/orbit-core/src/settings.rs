@@ -10,6 +10,13 @@ use serde_json::{json, Map, Value};
 use std::collections::HashSet;
 use std::sync::OnceLock;
 
+/// The keys a shortcut needs one of, as this system's keyboard names them.
+const MODIFIER_NAMES: &str = if cfg!(target_os = "macos") {
+    "Control, Option or Command"
+} else {
+    "Ctrl, Alt or Win"
+};
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum ProviderId {
@@ -653,7 +660,9 @@ pub fn validate_settings(input: &Value) -> Result<Settings, String> {
         return Err("Language must be 2-40 letters (for example French).".into());
     }
     if !is_accelerator(&shortcut) {
-        return Err("Shortcut needs a modifier (Ctrl, Alt or Win) plus a key.".into());
+        return Err(format!(
+            "Shortcut needs a modifier ({MODIFIER_NAMES}) plus a key."
+        ));
     }
     if !provider_known(provider_s) {
         return Err("Unknown provider.".into());
@@ -675,7 +684,9 @@ pub fn validate_settings(input: &Value) -> Result<Settings, String> {
 
     let speak = str_trim(o.get("speakShortcut"));
     if !is_accelerator(&speak) {
-        return Err("Read-aloud shortcut needs a modifier (Ctrl, Alt or Win) plus a key.".into());
+        return Err(format!(
+            "Read-aloud shortcut needs a modifier ({MODIFIER_NAMES}) plus a key."
+        ));
     }
     let speak_n = normalize_accelerator(&speak);
     if speak_n == shortcut_norm {
@@ -687,9 +698,9 @@ pub fn validate_settings(input: &Value) -> Result<Settings, String> {
 
     let translate = shortcut_field(o, "translateShortcut", &d.translate_shortcut);
     if !is_accelerator(&translate) {
-        return Err(
-            "Translate-and-read shortcut needs a modifier (Ctrl, Alt or Win) plus a key.".into(),
-        );
+        return Err(format!(
+            "Translate-and-read shortcut needs a modifier ({MODIFIER_NAMES}) plus a key."
+        ));
     }
     let translate_n = normalize_accelerator(&translate);
     if translate_n == shortcut_norm || translate_n == speak_n {
@@ -701,7 +712,9 @@ pub fn validate_settings(input: &Value) -> Result<Settings, String> {
 
     let voice_sc = shortcut_field(o, "voiceShortcut", &d.voice_shortcut);
     if !is_accelerator(&voice_sc) {
-        return Err("Voice shortcut needs a modifier (Ctrl, Alt or Win) plus a key.".into());
+        return Err(format!(
+            "Voice shortcut needs a modifier ({MODIFIER_NAMES}) plus a key."
+        ));
     }
     let voice_n = normalize_accelerator(&voice_sc);
     if [&shortcut_norm, &speak_n, &translate_n].contains(&&voice_n) {
@@ -713,9 +726,9 @@ pub fn validate_settings(input: &Value) -> Result<Settings, String> {
 
     let agent_sc = shortcut_field(o, "agentShortcut", &d.agent_shortcut);
     if !is_accelerator(&agent_sc) {
-        return Err(
-            "Computer control shortcut needs a modifier (Ctrl, Alt or Win) plus a key.".into(),
-        );
+        return Err(format!(
+            "Computer control shortcut needs a modifier ({MODIFIER_NAMES}) plus a key."
+        ));
     }
     let agent_n = normalize_accelerator(&agent_sc);
     if [&shortcut_norm, &speak_n, &translate_n, &voice_n].contains(&&agent_n) {
@@ -727,7 +740,7 @@ pub fn validate_settings(input: &Value) -> Result<Settings, String> {
 
     let chat_sc = shortcut_field(o, "chatShortcut", &d.chat_shortcut);
     if !is_chat_accelerator(&chat_sc) {
-        return Err("Chat shortcut needs a function key (F1 to F24), or a modifier (Ctrl, Alt or Win) plus a key.".into());
+        return Err(format!("Chat shortcut needs a function key (F1 to F24), or a modifier ({MODIFIER_NAMES}) plus a key."));
     }
     let chat_n = normalize_accelerator(&chat_sc);
     if [&shortcut_norm, &speak_n, &translate_n, &voice_n, &agent_n].contains(&&chat_n) {

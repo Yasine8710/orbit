@@ -524,7 +524,7 @@ const MAC_APPS: [&str; 6] = [
     "/System/Library/CoreServices",
 ];
 
-/// The app called `want` among bundle paths: its exact name first, then one that contains it ("Chrome": Google Chrome).
+/// The app called `want` among bundle paths: its exact name first, then one with it as a word ("Chrome": Google Chrome).
 fn find_app(apps: &[PathBuf], want: &str) -> Option<PathBuf> {
     let want = want.trim().to_lowercase();
     let want = want.trim_end_matches(".app");
@@ -540,7 +540,9 @@ fn find_app(apps: &[PathBuf], want: &str) -> Option<PathBuf> {
             })
             .cloned()
     };
-    named(&|s| s == want).or_else(|| named(&|s| s.contains(want)))
+    // Whole words only: "code" is Visual Studio Code, never Xcode.
+    let word = format!(" {want} ");
+    named(&|s| s == want).or_else(|| named(&|s| format!(" {s} ").contains(&word)))
 }
 
 /// Opens an app by its name in the Applications folders: no Start menu to type into, and Spotlight's shortcut can be changed.
@@ -607,15 +609,18 @@ mod tests {
         let apps: Vec<PathBuf> = [
             "/Applications/Notes Helper.app",
             "/Applications/Google Chrome.app",
+            "/Applications/Xcode.app",
+            "/Applications/Visual Studio Code.app",
             "/Applications/readme.txt",
             "/System/Applications/Notes.app",
         ]
         .iter()
         .map(PathBuf::from)
         .collect();
-        assert_eq!(find_app(&apps, "notes"), Some(apps[3].clone()));
-        assert_eq!(find_app(&apps, " Notes.app "), Some(apps[3].clone()));
+        assert_eq!(find_app(&apps, "notes"), Some(apps[5].clone()));
+        assert_eq!(find_app(&apps, " Notes.app "), Some(apps[5].clone()));
         assert_eq!(find_app(&apps, "Chrome"), Some(apps[1].clone()));
+        assert_eq!(find_app(&apps, "Code"), Some(apps[3].clone()));
         assert_eq!(find_app(&apps, "readme"), None);
         assert_eq!(find_app(&apps, " "), None);
     }

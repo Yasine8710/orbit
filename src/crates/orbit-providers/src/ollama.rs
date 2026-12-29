@@ -47,6 +47,17 @@ fn programs() -> Vec<std::path::PathBuf> {
     if let Some(local) = std::env::var_os("LOCALAPPDATA").filter(|_| cfg!(windows)) {
         out.push(std::path::Path::new(&local).join(r"Programs\Ollama\ollama.exe"));
     }
+    if cfg!(target_os = "macos") {
+        // An app started from Finder does not get the shell's PATH: Homebrew's folders and Ollama's own app are not on it.
+        out.extend(
+            [
+                "/opt/homebrew/bin/ollama",
+                "/usr/local/bin/ollama",
+                "/Applications/Ollama.app/Contents/Resources/ollama",
+            ]
+            .map(Into::into),
+        );
+    }
     out
 }
 
