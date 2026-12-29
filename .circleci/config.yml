@@ -2,13 +2,12 @@
 # minutes). Only branches with "macos" in their name run, so other work never uses them up. Same scripts as .github/workflows/macos.yml.
 version: 2.1
 jobs:
-  mac:
+  mac-build:
     macos:
       xcode: 16.4.0 # macOS 15
     resource_class: m4pro.medium
     environment:
       MACOSX_DEPLOYMENT_TARGET: "13.0"
-      HOMEBREW_NO_AUTO_UPDATE: "1"
     steps:
       - checkout
       - restore_cache:
@@ -23,8 +22,9 @@ jobs:
       - run:
           name: Build and package
           command: |
-            (cd src && cargo build --release --locked -p orbit-app)
+            (cd src && cargo build --release --locked -p orbit-app && cargo build --release --locked -p orbit-mac --example live)
             /bin/bash scripts/mac-package.sh src/target/release/orbit out
+            cp src/target/release/examples/live live
       - save_cache:
           key: mac-v1-{{ checksum "src/Cargo.lock" }}
           paths:
@@ -32,6 +32,27 @@ jobs:
             - src/target/release
       - store_artifacts:
           path: out
+      - persist_to_workspace:
+          root: .
+          paths: [out, live]
+      - run:
+          name: fmt, clippy, tests
+          command: bash scripts/mac-check.sh
+          no_output_timeout: 10m
+  # The same .dmg on every macOS CircleCI has.
+  mac-e2e:
+    parameters:
+      xcode:
+        type: string
+    macos:
+      xcode: << parameters.xcode >>
+    resource_class: m4pro.medium
+    environment:
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+    steps:
+      - checkout
+      - attach_workspace:
+          at: .
       - run:
           name: Permissions
           command: /bin/bash scripts/mac-e2e/grant.sh
@@ -42,11 +63,11 @@ jobs:
             system_profiler SPAudioDataType | grep "Input Channels" || {
               brew install --cask blackhole-2ch && sudo killall coreaudiod; sleep 5
             } || true
+      # A failure is kept for the last step, so everything runs and the screenshots are stored either way.
       - run:
           name: Computer control
-          command: (cd src && cargo run --release --locked -p orbit-mac --example live) || touch e2e-failed
+          command: ./live || touch e2e-failed
           no_output_timeout: 3m
-      # The result is kept for the last step, so the screenshots are stored and the unit tests run either way.
       - run:
           name: End to end
           command: /bin/bash scripts/mac-e2e/run.sh out/Orbit-*.dmg e2e-results || touch e2e-failed
@@ -54,11 +75,7 @@ jobs:
       - store_artifacts:
           path: e2e-results
       - run:
-          name: fmt, clippy, tests
-          command: bash scripts/mac-check.sh
-          no_output_timeout: 10m
-      - run:
-          name: End to end result
+          name: Result
           command: |
             tail -40 e2e-results/e2e.log
             [ ! -e e2e-failed ]
@@ -84,9 +101,16 @@ jobs:
 workflows:
   mac-port:
     jobs:
-      - mac:
+      - mac-build:
           filters: &mac-branches
             branches:
               only: /.*macos.*/
+      - mac-e2e:
+          name: mac-e2e-<< matrix.xcode >>
+          matrix:
+            parameters:
+              xcode: ["15.4.0", "16.4.0", "27.3"] # macOS 14, 15, 26
+          requires: [mac-build]
+          filters: *mac-branches
       - linux:
           filters: *mac-branches

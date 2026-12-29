@@ -4,6 +4,7 @@ Checks: ring over TextEdit, Safari and a full-screen app, a click on an action, 
 front the whole time, the clipboard kept, hover, modifiers released late, Chat's keyboard, the microphone, a second start
 opening Settings, and the mouse after the Accessibility permission is taken away. Every wait has a deadline.
 Exits 1 if a check fails; screenshots land in the results dir."""
+import json
 import math
 import os
 import shutil
@@ -594,12 +595,45 @@ def screen_text():
     time.sleep(1)
     drag(left - 3, middle - 12, right + 40, middle + 14)
     wait("the text being read", 20, lambda: "action=ocr ok=true" in log_since(start))
-    check("action=ocr ok=true chars=%d\n" % len(SOURCE) in log_since(start), "macOS read other text: " + log_since(start))
-    wait("the ring for that text", 10, ring)
-    time.sleep(1)
+    x, y = wait("the ring for that text", 10, ring)[:2]
+    time.sleep(1.5)
     shot("screentext-1-ring")
+    click(x + RING_CENTRE, y + RING_CENTRE - RING_RADIUS)
+    wait("the answer", 30, lambda: "request done ok=true" in log_since(start))
+    wait("the card", 10, card)
+    time.sleep(0.5)
+    shot("screentext-2-card")
+    said = orbit_says()  # the card quotes the text; the blinking caret next to it may be read as one more character
+    check(any(SOURCE in t for t in said), "macOS read other text: %s" % said)
     press("escape")
-    wait("Esc closing the ring", 5, lambda: not ring())
+    wait("Esc closing the card", 5, lambda: not card())
+
+
+def styles():
+    """The Stack, the Arc and the Dock instead of the ring: each opens, and Enter runs its first action."""
+    text_window("orbit-styles.txt")
+    path = os.path.join(WORK, "data", "settings.json")
+    with open(path) as f:
+        before = f.read()
+    try:
+        for style in ("list", "arc", "dock"):
+            with open(path, "w") as f:
+                json.dump(dict(json.loads(before), menuStyle=style), f)
+            press("command", "a")
+            start = os.path.getsize(LOG)
+            press("control", "option", "space")
+            menu = wait("the menu as " + style, 10, lambda: next((w for w in orbit_windows() if w[2] >= 240 and w[4] > 0), None))
+            check(menu[2:4] != RING, "still the ring, not " + style)
+            time.sleep(1.5)
+            shot("style-" + style)
+            press("return")
+            wait("the answer from " + style, 15, lambda: "request done ok=true" in log_since(start))
+            wait("the card", 10, card)
+            press("escape")
+            wait("Esc closing the card", 5, lambda: not card())
+    finally:
+        with open(path, "w") as f:
+            f.write(before)
 
 
 def button():
@@ -766,7 +800,7 @@ def main():
             time.sleep(0.5)
     failed, skipped = [], []
     for test in (starts, textedit, hover, safari, full_screen, held_keys, chat, microphone, screenshot, screen_text,
-                 button, read_aloud, second_start, first_launch, revoked):
+                 styles, button, read_aloud, second_start, first_launch, revoked):
         t, name = time.monotonic(), test.__name__
         if test is revoked:
             deadline = threading.Timer(120, give_up)
