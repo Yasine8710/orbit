@@ -1,0 +1,26 @@
+[package]
+name = "orbit-mac"
+version = "0.0.0"
+edition.workspace = true
+license.workspace = true
+
+# macOS twin of orbit-win: the same modules, functions and types, so orbit-app only changes its import.
+[dependencies]
+orbit-core = { path = "../orbit-core" }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+libc = "0.2"
+image = { version = "0.25", default-features = false, features = ["png"] }
+# The Apple bindings tao and wry already use.
+block2 = "0.6"
+objc2 = "0.6"
+objc2-app-kit = "0.3"
+objc2-application-services = "0.3"
+objc2-av-foundation = "0.3"
+objc2-core-foundation = "0.3"
+objc2-core-graphics = "0.3"
+objc2-foundation = "0.3"
+objc2-service-management = "0.3"
+objc2-vision = "0.3"
+# Keychain. Never the `security` command: it would show the key in the process list.
+security-framework = "3"
