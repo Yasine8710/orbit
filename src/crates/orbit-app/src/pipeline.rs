@@ -423,7 +423,7 @@ pub async fn run_pick(
         let message = if matches!(c.kind, ActionKind::Keys)
             && !crate::sys::permissions::accessibility_granted()
         {
-            crate::permissions::NEEDS_ACCESSIBILITY
+            orbit_core::permission_text::ACCESSIBILITY_TITLE
         } else {
             message
         };

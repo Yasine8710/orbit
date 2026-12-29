@@ -1,18 +1,20 @@
-//! macOS permissions: says what is missing, why, and opens its page in System Settings. The texts are in `data/i18n/mac.json`.
+//! macOS permissions: says what is missing, why, and opens its page in System Settings.
 use crate::pipeline::Popup;
 use crate::sys::permissions as sys;
 use crate::{App, Ev};
 use orbit_core::i18n::{tr, UiLang};
+use orbit_core::permission_text::{
+    ACCESSIBILITY, ACCESSIBILITY_AGAIN, ACCESSIBILITY_TITLE, OPEN_SETTINGS, SCREEN_RECORDING,
+};
 use std::sync::atomic::{AtomicBool, Ordering};
 use tao::event_loop::EventLoopWindowTarget;
 
-pub const NEEDS_ACCESSIBILITY: &str = "Orbit needs the Accessibility permission";
-const WHY: &str = "With it Orbit reads the text you select, only when you ask, and pastes the answer when you press the replace shortcut. Turn on Orbit in System Settings, Privacy & Security, Accessibility.";
-const STALE: &str = "If Orbit is already on in the list, remove it with the minus button and add it again. macOS can ask for this after an update.";
-const NEEDS_SCREEN: &str = "Orbit needs the Screen Recording permission. Turn on Orbit in System Settings, Privacy & Security, Screen Recording, then open Orbit again.";
-
 fn why(lang: UiLang) -> String {
-    format!("{}\n\n{}", tr(lang, WHY, &[]), tr(lang, STALE, &[]))
+    format!(
+        "{}\n\n{}",
+        tr(lang, ACCESSIBILITY, &[]),
+        tr(lang, ACCESSIBILITY_AGAIN, &[])
+    )
 }
 
 /// Asks macOS (which adds Orbit to the list) and opens the list. Off the main thread: both talk to other processes.
@@ -28,12 +30,8 @@ pub fn introduce(lang: UiLang) {
     if sys::accessibility_granted() {
         return;
     }
-    let detail = format!(
-        "{}\n\n{}?",
-        why(lang),
-        tr(lang, "Open System Settings", &[])
-    );
-    let title = tr(lang, NEEDS_ACCESSIBILITY, &[]);
+    let detail = format!("{}\n\n{}?", why(lang), tr(lang, OPEN_SETTINGS, &[]));
+    let title = tr(lang, ACCESSIBILITY_TITLE, &[]);
     if crate::sys::dialog::ask_yes_no("Orbit", &title, &detail) {
         open_accessibility();
     }
@@ -46,7 +44,7 @@ impl App {
             return false;
         }
         open_accessibility();
-        let (action, message) = (NEEDS_ACCESSIBILITY.into(), why(self.ui_lang));
+        let (action, message) = (ACCESSIBILITY_TITLE.into(), why(self.ui_lang));
         self.show_popup(target, Popup::Notice { action, message }, None);
         true
     }
@@ -73,7 +71,7 @@ impl App {
             sys::ask_screen();
             sys::open_settings(sys::Pane::ScreenRecording);
         });
-        let (action, message) = (action.into(), NEEDS_SCREEN.into());
+        let (action, message) = (action.into(), tr(self.ui_lang, SCREEN_RECORDING, &[]));
         self.show_popup(target, Popup::Notice { action, message }, None);
         true
     }

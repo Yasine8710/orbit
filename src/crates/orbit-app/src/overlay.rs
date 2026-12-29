@@ -71,12 +71,10 @@ pub fn set_ui_lang(lang: orbit_core::i18n::UiLang) {
         lang.is_rtl(),
         table
     );
+    js.push_str(&format!("\nwindow.__OS = \"{}\";", std::env::consts::OS)); // the Mac's pages show its key names
     if lang == orbit_core::i18n::UiLang::Fa {
         js.push('\n');
         js.push_str(font_prelude());
-    }
-    if cfg!(target_os = "macos") {
-        js.insert_str(0, "window.__OS = \"macos\";\n"); // the pages show the Mac's key names
     }
     *UI_PRELUDE.write().unwrap() = js;
 }
