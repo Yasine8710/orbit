@@ -1,6 +1,7 @@
 //! Interface translations. English text is the key, so pages and code keep reading as plain English and
 //! anything missing simply stays English. `{x}` marks a part that changes. Ported from `i18n.ts`; the tables
 //! in `data/i18n/` are generated from it by `scripts/gen-i18n.mjs`.
+use crate::system::System;
 use regex::Regex;
 use serde::Deserialize;
 use std::collections::HashMap;
@@ -97,52 +98,85 @@ struct Table {
     patterns: Vec<Pattern>,
 }
 
-/// The table as plain JSON, for the page-side translator.
-/// The interface strings for a language. On Linux the strings that name Windows (Start with Windows, Windows voices...) are
-/// swapped for Linux wording from `data/i18n/linux.json`; the UI files stay the same.
+/// The interface strings for a language as plain JSON, for the page-side translator. The base tables are worded for Windows;
+/// `data/i18n/linux.json` and `mac.json` swap the strings that name Windows, its keys or its parts. The UI files stay the same.
 pub fn table_json(lang: UiLang) -> &'static str {
-    table_json_for(lang, cfg!(target_os = "linux"))
+    table_json_for(lang, System::HERE)
 }
 
-pub fn table_json_for(lang: UiLang, linux: bool) -> &'static str {
-    if !linux {
-        return base_json(lang);
-    }
+const LANGS: [UiLang; 8] = [
+    UiLang::En,
+    UiLang::Fr,
+    UiLang::Es,
+    UiLang::De,
+    UiLang::Ar,
+    UiLang::Fa,
+    UiLang::Tr,
+    UiLang::Zh,
+];
+
+pub fn table_json_for(lang: UiLang, system: System) -> &'static str {
     static LINUX: OnceLock<HashMap<UiLang, String>> = OnceLock::new();
-    LINUX
-        .get_or_init(|| {
-            [
-                UiLang::En,
-                UiLang::Fr,
-                UiLang::Es,
-                UiLang::De,
-                UiLang::Ar,
-                UiLang::Fa,
-                UiLang::Tr,
-                UiLang::Zh,
-            ]
+    static MAC: OnceLock<HashMap<UiLang, String>> = OnceLock::new();
+    let (tables, wording) = match system {
+        System::Windows => return base_json(lang),
+        System::Linux => (&LINUX, include_str!("../../../../data/i18n/linux.json")),
+        System::Mac => (&MAC, include_str!("../../../../data/i18n/mac.json")),
+    };
+    &tables.get_or_init(|| {
+        let wording: Wording = serde_json::from_str(wording).expect("system wording");
+        LANGS
             .into_iter()
-            .map(|l| (l, with_linux_wording(base_json(l), l)))
+            .map(|l| (l, with_wording(base_json(l), &wording, l)))
             .collect()
-        })
-        .get(&lang)
-        .map(String::as_str)
-        .unwrap_or_else(|| base_json(lang))
+    })[&lang]
 }
 
-/// Replaces (or, for English, adds) every exact entry listed for this language in `linux.json`.
-fn with_linux_wording(base: &str, lang: UiLang) -> String {
+/// Per language, the English text and what this system shows for it.
+type Wording = HashMap<String, Vec<(String, String)>>;
+
+/// Replaces (or, where the table has none, adds) every entry the system's file lists for this language. `{x}` in the English
+/// text marks a part that changes, so that entry is a pattern.
+fn with_wording(base: &str, wording: &Wording, lang: UiLang) -> String {
     let mut v: serde_json::Value = serde_json::from_str(base).expect("i18n table");
-    let linux: HashMap<String, Vec<(String, String)>> =
-        serde_json::from_str(include_str!("../../../../data/i18n/linux.json")).expect("linux i18n");
-    let exact = v["exact"].as_array_mut().expect("exact list");
-    for (from, to) in linux.get(lang.code()).into_iter().flatten() {
-        match exact.iter_mut().find(|e| e[0] == from.as_str()) {
-            Some(e) => e[1] = serde_json::Value::String(to.clone()),
-            None => exact.push(serde_json::json!([from, to])),
+    for (from, to) in wording.get(lang.code()).into_iter().flatten() {
+        let (src, slots) = pattern_src(from);
+        let (list, key, new) = if slots.is_empty() {
+            ("exact", from.clone(), serde_json::json!([from, to]))
+        } else {
+            let new = serde_json::json!({"src": src, "to": to, "slots": slots});
+            ("patterns", src, new)
+        };
+        let list = v[list].as_array_mut().expect("i18n list");
+        let old = list
+            .iter_mut()
+            .find(|e| e.get(0).or_else(|| e.get("src")) == Some(&key.as_str().into()));
+        match old {
+            Some(e) => *e = new,
+            None => list.push(new),
         }
     }
     v.to_string()
+}
+
+/// "{n} saved" as the tables write a pattern ("^(.+?) saved$"), with the names of its parts.
+fn pattern_src(text: &str) -> (String, Vec<String>) {
+    let (mut src, mut slots, mut rest) = (String::from("^"), vec![], text);
+    while let Some(c) = rest.chars().next() {
+        if let Some((name, after)) = rest.strip_prefix('{').and_then(|r| r.split_once('}')) {
+            src.push_str("(.+?)");
+            slots.push(name.to_string());
+            rest = after;
+            continue;
+        }
+        if r".*+?^$()[]{}|\".contains(c) {
+            src.push('\\');
+        }
+        src.push(c);
+        rest = &rest[c.len_utf8()..];
+    }
+    src.push('$');
+    (src, slots)
 }
 
 fn base_json(lang: UiLang) -> &'static str {
@@ -158,59 +192,52 @@ fn base_json(lang: UiLang) -> &'static str {
     }
 }
 
+fn build(lang: UiLang, system: System) -> Table {
+    let raw: Raw = serde_json::from_str(table_json_for(lang, system)).expect("i18n table");
+    Table {
+        exact: raw.exact.into_iter().collect(),
+        patterns: raw
+            .patterns
+            .into_iter()
+            .map(|p| Pattern {
+                re: Regex::new(&format!("(?s){}", p.src)).expect("i18n pattern"),
+                to: p.to,
+                slots: p.slots,
+            })
+            .collect(),
+    }
+}
+
 fn table(lang: UiLang) -> &'static Table {
     static T: OnceLock<HashMap<UiLang, Table>> = OnceLock::new();
     &T.get_or_init(|| {
-        [
-            UiLang::En,
-            UiLang::Fr,
-            UiLang::Es,
-            UiLang::De,
-            UiLang::Ar,
-            UiLang::Fa,
-            UiLang::Tr,
-            UiLang::Zh,
-        ]
-        .into_iter()
-        .map(|l| {
-            let raw: Raw = serde_json::from_str(table_json(l)).expect("i18n table");
-            let patterns = raw
-                .patterns
-                .into_iter()
-                .map(|p| Pattern {
-                    re: Regex::new(&format!("(?s){}", p.src)).expect("i18n pattern"),
-                    to: p.to,
-                    slots: p.slots,
-                })
-                .collect();
-            (
-                l,
-                Table {
-                    exact: raw.exact.into_iter().collect(),
-                    patterns,
-                },
-            )
-        })
-        .collect()
+        LANGS
+            .into_iter()
+            .map(|l| (l, build(l, System::HERE)))
+            .collect()
     })[&lang]
 }
 
 /// Translates one English string. Unknown text comes back unchanged. `{x}` parts are translated too when they are known words.
 pub fn tr(lang: UiLang, text: &str, vars: &[(&str, &str)]) -> String {
-    let apply = |s: String| -> String {
-        let mut out = s;
-        for (k, v) in vars {
-            out = out.replace(&format!("{{{k}}}"), v);
-        }
-        out
-    };
-    if lang == UiLang::En {
-        return apply(text.to_string());
+    // English is the key itself; only the Mac words some of it differently.
+    if lang == UiLang::En && System::HERE != System::Mac {
+        return fill(text.to_string(), vars);
     }
-    let t = table(lang);
+    tr_in(table(lang), text, vars)
+}
+
+fn fill(mut s: String, vars: &[(&str, &str)]) -> String {
+    for (k, v) in vars {
+        s = s.replace(&format!("{{{k}}}"), v);
+    }
+    s
+}
+
+fn tr_in(t: &Table, text: &str, vars: &[(&str, &str)]) -> String {
     let trimmed = text.trim();
     if let Some(hit) = t.exact.get(trimmed) {
-        return apply(text.replacen(trimmed, hit, 1));
+        return fill(text.replacen(trimmed, hit, 1), vars);
     }
     for p in &t.patterns {
         let Some(m) = p.re.captures(trimmed) else {
@@ -218,12 +245,12 @@ pub fn tr(lang: UiLang, text: &str, vars: &[(&str, &str)]) -> String {
         };
         let mut out = p.to.clone();
         for (i, name) in p.slots.iter().enumerate() {
-            let got = tr(lang, m.get(i + 1).map(|g| g.as_str()).unwrap_or(""), &[]);
+            let got = tr_in(t, m.get(i + 1).map(|g| g.as_str()).unwrap_or(""), &[]);
             out = out.replace(&format!("{{{name}}}"), &got);
         }
-        return apply(text.replacen(trimmed, &out, 1));
+        return fill(text.replacen(trimmed, &out, 1), vars);
     }
-    apply(text.to_string())
+    fill(text.to_string(), vars)
 }
 
 #[cfg(test)]
@@ -264,18 +291,16 @@ mod tests {
     #[test]
     fn every_language_loads_with_the_same_size_tables() {
         for l in [UiLang::Fr, UiLang::Es, UiLang::De, UiLang::Ar] {
-            let t = table(l);
-            // The update sentence has no translation in these four; only Linux words it (linux.json).
-            let linux = cfg!(target_os = "linux") as usize;
-            assert_eq!(t.exact.len(), 375 + linux, "{:?}", l);
+            let t = build(l, System::Windows); // linux.json and mac.json add entries of their own
+            assert_eq!(t.exact.len(), 375, "{:?}", l);
             assert_eq!(t.patterns.len(), 30, "{:?}", l);
         }
     }
 
     #[test]
     fn persian_table_covers_all_base_keys_and_extras() {
-        let ar = table(UiLang::Ar);
-        let fa = table(UiLang::Fa);
+        let ar = build(UiLang::Ar, System::Windows);
+        let fa = build(UiLang::Fa, System::Windows);
         assert_eq!(fa.exact.len(), 395);
         assert_eq!(fa.patterns.len(), 30);
         for key in ar.exact.keys() {
@@ -313,7 +338,7 @@ mod tests {
         assert_eq!(resolve_ui_lang("zh", "en-US"), lang);
         assert!(!lang.is_rtl());
         assert!(UI_LANGS.contains(&(lang.code(), "简体中文")));
-        assert_eq!(table(lang).exact.len(), 395);
+        assert_eq!(build(lang, System::Windows).exact.len(), 395);
         for key in table(UiLang::Fa).exact.keys() {
             assert!(table(lang).exact.contains_key(key), "missing zh key: {key}");
         }
@@ -346,40 +371,82 @@ mod tests {
         assert!(!UiLang::Fr.is_rtl());
     }
 
+    /// Every text a table shows: the exact entries and the patterns.
+    fn shown(l: UiLang, system: System) -> Vec<String> {
+        let t = build(l, system);
+        let patterns = t.patterns.into_iter().map(|p| p.to);
+        t.exact.into_values().chain(patterns).collect()
+    }
+
     #[test]
-    fn linux_wording_replaces_every_windows_string_in_every_language() {
-        for l in [
-            UiLang::En,
-            UiLang::Fr,
-            UiLang::Es,
-            UiLang::De,
-            UiLang::Ar,
-            UiLang::Fa,
-            UiLang::Tr,
-            UiLang::Zh,
-        ] {
-            let v: serde_json::Value = serde_json::from_str(table_json_for(l, true)).unwrap();
-            let shown: Vec<&str> = v["exact"]
-                .as_array()
-                .unwrap()
-                .iter()
-                .map(|e| e[1].as_str().unwrap())
-                .collect();
-            assert!(
-                !shown
-                    .iter()
-                    .any(|s| s.contains("Windows") || s.contains("ويندوز")),
-                "{l:?}"
-            );
-            let start = v["exact"]
-                .as_array()
-                .unwrap()
-                .iter()
-                .find(|e| e[0] == "Start with Windows")
-                .unwrap();
-            assert_ne!(start[1], "Start with Windows");
+    fn linux_and_the_mac_never_name_windows_in_any_language() {
+        for system in [System::Linux, System::Mac] {
+            for l in LANGS {
+                for s in shown(l, system) {
+                    let names = ["Windows", "ويندوز", "ویندوز"];
+                    assert!(!names.iter().any(|w| s.contains(w)), "{l:?} {s}");
+                }
+                assert_ne!(
+                    build(l, system).exact["Start with Windows"],
+                    "Start with Windows"
+                );
+            }
         }
         // Windows keeps its own wording.
-        assert!(table_json_for(UiLang::Fr, false).contains("Démarrer avec Windows"));
+        assert!(table_json_for(UiLang::Fr, System::Windows).contains("Démarrer avec Windows"));
+    }
+
+    #[test]
+    fn the_mac_shows_its_own_key_names_in_every_language() {
+        let pc = Regex::new(r"Ctrl|Strg|Alt ?\+|Win\+|\bPC\b|Notepad|keyring").unwrap();
+        for l in LANGS {
+            for s in shown(l, System::Mac) {
+                assert!(!pc.is_match(&s), "{l:?} {s}");
+            }
+        }
+        // Every English text with a PC word in it is covered, so English on the Mac has none left either.
+        let en = build(UiLang::En, System::Mac);
+        for key in build(UiLang::Fa, System::Windows).exact.keys() {
+            assert!(
+                !pc.is_match(key) || en.exact.contains_key(key),
+                "missing in mac.json: {key}"
+            );
+        }
+    }
+
+    #[test]
+    fn mac_wording_has_the_same_entries_in_every_language() {
+        let mac: Wording =
+            serde_json::from_str(include_str!("../../../../data/i18n/mac.json")).unwrap();
+        let keys = |l: UiLang| -> Vec<&String> { mac[l.code()].iter().map(|e| &e.0).collect() };
+        for l in LANGS {
+            assert_eq!(keys(l), keys(UiLang::En), "{l:?}");
+            // A pattern written differently from the base table would be added behind it and never match.
+            if l != UiLang::En {
+                assert_eq!(build(l, System::Mac).patterns.len(), 30, "{l:?}");
+            }
+            for (from, to) in &mac[l.code()] {
+                assert_eq!(pattern_src(from).1, pattern_src(to).1, "{l:?} {from}");
+            }
+            for text in crate::permission_text::ALL {
+                let same = tr_in(&build(l, System::Mac), text, &[]) == text;
+                assert_eq!(same, l == UiLang::En, "{l:?} {text}");
+            }
+        }
+    }
+
+    #[test]
+    fn english_on_the_mac_goes_through_the_table() {
+        let en = build(UiLang::En, System::Mac);
+        assert_eq!(tr_in(&en, "3 saved on this PC", &[]), "3 saved on this Mac");
+        assert_eq!(
+            tr_in(
+                &en,
+                "Select text first, then hold {key} and say \"make this shorter\" or \"translate it\". Orbit works on your selection, and Ctrl+Alt+V pastes the answer over it. Turn on Read voice answers aloud in Settings to hear the answer too.",
+                &[("key", "Control+Option+M")]
+            ),
+            "Select text first, then hold Control+Option+M and say \"make this shorter\" or \"translate it\". Orbit works on your selection, and Control+Option+V pastes the answer over it. Turn on Read voice answers aloud in Settings to hear the answer too."
+        );
+        assert_eq!(tr_in(&en, "Hello {name}", &[("name", "Ana")]), "Hello Ana");
     }
 }
