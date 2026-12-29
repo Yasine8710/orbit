@@ -258,6 +258,7 @@
     if (s.kind === "confirm") return "Send your text to " + where(s) + "?";
     return s.kind === "result" ? s.text : s.message;
   }
+  const CHORD = window.orbit.mac ? "  Control+Option+" : "  Ctrl+Alt+";
   window.orbit.onPopup((s) => {
     const card = $("card"), body = $("body");
     kind = s.kind;
@@ -299,8 +300,8 @@
     $("ask").value = "";
     $("settings").hidden = !(s.kind === "error" && s.fix === "settings");
     $("copy").classList.remove("done");
-    $("copy").dataset.tip = $("t-copy").textContent + "  Ctrl+Alt+C"; // words from hidden text, so the interface language applies
-    $("followup").dataset.tip = $("t-fu").textContent + "  Ctrl+Alt+F";
+    $("copy").dataset.tip = $("t-copy").textContent + CHORD + "C"; // words from hidden text, so the interface language applies
+    $("followup").dataset.tip = $("t-fu").textContent + CHORD + "F";
     $("copyicon").hidden = false;
     $("doneicon").hidden = true;
     body.setAttribute("role", s.kind === "error" ? "alert" : "status");

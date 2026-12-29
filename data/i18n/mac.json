@@ -1,0 +1,1458 @@
+{
+ "en": [
+  [
+   "System follows Windows",
+   "System follows macOS"
+  ],
+  [
+   "Start with Windows",
+   "Open at login"
+  ],
+  [
+   "The key is encrypted by Windows and sent only to",
+   "The key is kept in your Keychain and sent only to"
+  ],
+  [
+   "Read any selection aloud with a natural neural voice (Gemini or OpenAI), or a Windows voice.",
+   "Read any selection aloud with a natural neural voice (Gemini or OpenAI), or a system voice."
+  ],
+  [
+   "Windows voices (offline)",
+   "System voices (offline)"
+  ],
+  [
+   "Automatic (Windows default)",
+   "Automatic (system default)"
+  ],
+  [
+   "Privacy: with OpenAI voices, the text you read aloud is sent to OpenAI using your OpenAI key (add it under Provider). Windows voices keep everything on this PC.",
+   "Privacy: with OpenAI voices, the text you read aloud is sent to OpenAI using your OpenAI key (add it under Provider). System voices keep everything on this Mac."
+  ],
+  [
+   "Privacy: with Gemini voices, the text you read aloud is sent to Google using your Gemini key (add it under Provider). Windows voices keep everything on this PC.",
+   "Privacy: with Gemini voices, the text you read aloud is sent to Google using your Gemini key (add it under Provider). System voices keep everything on this Mac."
+  ],
+  [
+   "With Windows voices, text in another script, such as Russian, Arabic or Chinese, switches to a matching voice when one is installed. Press the shortcut again or Esc to stop.",
+   "With system voices, text in another script, such as Russian, Arabic or Chinese, switches to a matching voice when one is installed. Press the shortcut again or Esc to stop."
+  ],
+  [
+   "Text recognition is not available. Add a language with text recognition in Windows Settings, Time & language.",
+   "Text recognition is not available on this Mac."
+  ],
+  [
+   "Microphone access is blocked. Check Windows Settings, Privacy, Microphone.",
+   "Microphone access is blocked. Turn on Orbit in System Settings, Privacy & Security, Microphone."
+  ],
+  [
+   "No Windows voice available.",
+   "No system voice available."
+  ],
+  [
+   "The key is optional. It is encrypted by Windows and sent only to this server. When you run an action, the selected text goes to the same server.",
+   "The key is optional. It is kept in your Keychain and sent only to this server. When you run an action, the selected text goes to the same server."
+  ],
+  [
+   "Asks GitHub for a newer version and downloads it in the background. Sends no data. You choose when to restart",
+   "Asks GitHub for a newer version and shows a link to it. Sends no data"
+  ],
+  [
+   "- Orbit checks GitHub for a newer version at startup and daily and downloads it in the background. It sends no data, asks before restarting, and you can turn it off in Settings.",
+   "- Orbit checks GitHub for a newer version at startup and daily and shows a link to it. It sends no data, and you can turn it off in Settings."
+  ],
+  [
+   "Keys to press, for example Ctrl+Shift+T or Win+D",
+   "Keys to press, for example Command+Shift+T or Control+Up"
+  ],
+  [
+   "Enter keys such as Ctrl+Shift+T or Win+D.",
+   "Enter keys such as Command+Shift+T or Control+Up."
+  ],
+  [
+   "Alt + Right-click",
+   "Option + Right-click"
+  ],
+  [
+   "Ctrl + Right-click",
+   "Control + Right-click"
+  ],
+  [
+   "Off by default. Stored only on this PC, deleted after 7 days",
+   "Off by default. Stored only on this Mac, deleted after 7 days"
+  ],
+  [
+   "Bring your own key. It stays on this PC.",
+   "Bring your own key. It stays on this Mac."
+  ],
+  [
+   "Ollama is not running, or not installed on this PC. Start it, or get it from ollama.com.",
+   "Ollama is not running, or not installed on this Mac. Start it, or get it from ollama.com."
+  ],
+  [
+   "Runs on this PC through Ollama (127.0.0.1:11434). Nothing leaves your computer.",
+   "Runs on this Mac through Ollama (127.0.0.1:11434). Nothing leaves your computer."
+  ],
+  [
+   "History is opt-in and currently off. Turn on Keep history in General to save results on this PC.",
+   "History is opt-in and currently off. Turn on Keep history in General to save results on this Mac."
+  ],
+  [
+   "Esc closes · Ctrl+Alt+V replaces your selection",
+   "Esc closes · Control+Option+V replaces your selection"
+  ],
+  [
+   "- The selected text is sent to the AI provider you choose in Settings (Anthropic, Google Gemini or OpenAI; with Ollama it stays on this PC). Their own terms and privacy policy apply.",
+   "- The selected text is sent to the AI provider you choose in Settings (Anthropic, Google Gemini or OpenAI; with Ollama it stays on this Mac). Their own terms and privacy policy apply."
+  ],
+  [
+   "- To read your selection, Orbit briefly copies it with Ctrl+C and then restores your clipboard. A clipboard manager may record that copy.",
+   "- To read your selection, Orbit briefly copies it with Command+C and then restores your clipboard. A clipboard manager may record that copy."
+  ],
+  [
+   "- Your API key is stored encrypted on this PC and is only sent to the provider.",
+   "- Your API key is stored encrypted on this Mac and is only sent to the provider."
+  ],
+  [
+   "Open Settings from the tray icon to add your API key.",
+   "Open Settings from the menu bar icon to add your API key."
+  ],
+  [
+   "The answer streams in next to your pointer. Press Ctrl+Alt+C to copy it, Ctrl+Alt+V to replace your selection, or Esc to close it.",
+   "The answer streams in next to your pointer. Press Control+Option+C to copy it, Control+Option+V to replace your selection, or Esc to close it."
+  ],
+  [
+   "Press Ctrl+Alt+F under an answer to type a question about it, such as \"shorter\" or \"explain it simpler\", then press Enter. The new answer replaces the old one. Esc closes just the input.",
+   "Press Control+Option+F under an answer to type a question about it, such as \"shorter\" or \"explain it simpler\", then press Enter. The new answer replaces the old one. Esc closes just the input."
+  ],
+  [
+   "While Popup follows pointer is on, the answer box moves with your pointer, so use its shortcuts instead of clicking: Ctrl+Alt+C copies and closes, Ctrl+Alt+F asks a follow-up. Turn the option off in Settings to keep the box where it appeared. A long answer stops following by itself so you can scroll it.",
+   "While Popup follows pointer is on, the answer box moves with your pointer, so use its shortcuts instead of clicking: Control+Option+C copies and closes, Control+Option+F asks a follow-up. Turn the option off in Settings to keep the box where it appeared. A long answer stops following by itself so you can scroll it."
+  ],
+  [
+   "Ctrl+Alt+C copies the answer, Ctrl+Alt+V replaces your selection with it, Ctrl+Alt+D or Esc closes it, and Ctrl+Alt+S opens Settings after an error. Esc works at any time before the box closes by itself.",
+   "Control+Option+C copies the answer, Control+Option+V replaces your selection with it, Control+Option+D or Esc closes it, and Control+Option+S opens Settings after an error. Esc works at any time before the box closes by itself."
+  ],
+  [
+   "Orbit lives in the tray",
+   "Orbit lives in the menu bar"
+  ],
+  [
+   "Orbit runs quietly in the background. Double-click its icon in the tray to open Settings, or right-click it for the menu: Open chat, Show tutorial, Quit Orbit and more. It checks for updates by itself and asks before restarting.",
+   "Orbit runs quietly in the background. Click its icon in the menu bar for the menu: Settings, Open chat, Show tutorial, Quit Orbit and more. It checks for updates by itself and shows a link to a new version."
+  ],
+  [
+   "Open Settings, AI provider, and paste a key from Google Gemini, Anthropic or OpenAI. Or choose Ollama to run a model on your PC, with no key.",
+   "Open Settings, AI provider, and paste a key from Google Gemini, Anthropic or OpenAI. Or choose Ollama to run a model on your Mac, with no key."
+  ],
+  [
+   "This address is not on this PC: the selected text goes over the network to that machine. Use only a server you trust.",
+   "This address is not on this Mac: the selected text goes over the network to that machine. Use only a server you trust."
+  ],
+  [
+   "{n} saved on this PC",
+   "{n} saved on this Mac"
+  ],
+  [
+   "Select text first, then hold {key} and say \"make this shorter\" or \"translate it\". Orbit works on your selection, and Ctrl+Alt+V pastes the answer over it. Turn on Read voice answers aloud in Settings to hear the answer too.",
+   "Select text first, then hold {key} and say \"make this shorter\" or \"translate it\". Orbit works on your selection, and Control+Option+V pastes the answer over it. Turn on Read voice answers aloud in Settings to hear the answer too."
+  ],
+  [
+   "Optional and off by default. Turn it on in Settings, then hold {key} and say a task, such as \"open Notepad\". Orbit shows a plan, you approve it once, then it uses your real mouse and keyboard. Every step sends a screenshot to Google Gemini. Esc stops it.",
+   "Optional and off by default. Turn it on in Settings, then hold {key} and say a task, such as \"open TextEdit\". Orbit shows a plan, you approve it once, then it uses your real mouse and keyboard. Every step sends a screenshot to Google Gemini. Esc stops it."
+  ],
+  [
+   "Orbit needs the Accessibility permission",
+   "Orbit needs the Accessibility permission"
+  ],
+  [
+   "With it Orbit reads the text you select, only when you ask, and pastes the answer when you press the replace shortcut. Turn on Orbit in System Settings, Privacy & Security, Accessibility.",
+   "With it Orbit reads the text you select, only when you ask, and pastes the answer when you press the replace shortcut. Turn on Orbit in System Settings, Privacy & Security, Accessibility."
+  ],
+  [
+   "If Orbit is already on in the list, remove it with the minus button and add it again. macOS can ask for this after an update.",
+   "If Orbit is already on in the list, remove it with the minus button and add it again. macOS can ask for this after an update."
+  ],
+  [
+   "Orbit needs the Screen Recording permission. Turn on Orbit in System Settings, Privacy & Security, Screen Recording, then open Orbit again.",
+   "Orbit needs the Screen Recording permission. Turn on Orbit in System Settings, Privacy & Security, Screen Recording, then open Orbit again."
+  ],
+  [
+   "Open System Settings",
+   "Open System Settings"
+  ]
+ ],
+ "fr": [
+  [
+   "System follows Windows",
+   "Système suit macOS"
+  ],
+  [
+   "Start with Windows",
+   "Démarrer à la connexion"
+  ],
+  [
+   "The key is encrypted by Windows and sent only to",
+   "La clé est gardée dans votre trousseau et envoyée uniquement à"
+  ],
+  [
+   "Read any selection aloud with a natural neural voice (Gemini or OpenAI), or a Windows voice.",
+   "Lisez n'importe quelle sélection à voix haute avec une voix neuronale naturelle (Gemini ou OpenAI) ou une voix du système."
+  ],
+  [
+   "Windows voices (offline)",
+   "Voix du système (hors ligne)"
+  ],
+  [
+   "Automatic (Windows default)",
+   "Automatique (défaut du système)"
+  ],
+  [
+   "Privacy: with OpenAI voices, the text you read aloud is sent to OpenAI using your OpenAI key (add it under Provider). Windows voices keep everything on this PC.",
+   "Confidentialité : avec les voix OpenAI, le texte lu à voix haute est envoyé à OpenAI avec votre clé OpenAI (ajoutez-la sous Fournisseur). Les voix du système gardent tout sur ce Mac."
+  ],
+  [
+   "Privacy: with Gemini voices, the text you read aloud is sent to Google using your Gemini key (add it under Provider). Windows voices keep everything on this PC.",
+   "Confidentialité : avec les voix Gemini, le texte lu à voix haute est envoyé à Google avec votre clé Gemini (ajoutez-la sous Fournisseur). Les voix du système gardent tout sur ce Mac."
+  ],
+  [
+   "With Windows voices, text in another script, such as Russian, Arabic or Chinese, switches to a matching voice when one is installed. Press the shortcut again or Esc to stop.",
+   "Avec les voix du système, un texte dans une autre écriture (russe, arabe, chinois…) passe à une voix adaptée si elle est installée. Appuyez de nouveau sur le raccourci ou sur Échap pour arrêter."
+  ],
+  [
+   "Text recognition is not available. Add a language with text recognition in Windows Settings, Time & language.",
+   "La reconnaissance de texte n'est pas disponible sur ce Mac."
+  ],
+  [
+   "Microphone access is blocked. Check Windows Settings, Privacy, Microphone.",
+   "L'accès au microphone est bloqué. Activez Orbit dans Réglages Système, Confidentialité et sécurité, Microphone."
+  ],
+  [
+   "No Windows voice available.",
+   "Aucune voix du système disponible."
+  ],
+  [
+   "The key is optional. It is encrypted by Windows and sent only to this server. When you run an action, the selected text goes to the same server.",
+   "La clé est facultative. Elle est gardée dans votre trousseau et envoyée uniquement à ce serveur. Lorsque vous lancez une action, le texte sélectionné est envoyé au même serveur."
+  ],
+  [
+   "Asks GitHub for a newer version and downloads it in the background. Sends no data. You choose when to restart",
+   "Demande à GitHub s'il existe une version plus récente et affiche un lien. N'envoie aucune donnée"
+  ],
+  [
+   "- Orbit checks GitHub for a newer version at startup and daily and downloads it in the background. It sends no data, asks before restarting, and you can turn it off in Settings.",
+   "- Orbit vérifie sur GitHub la présence d'une nouvelle version au démarrage puis chaque jour, et affiche un lien. Il n'envoie aucune donnée et vous pouvez le désactiver dans les paramètres."
+  ],
+  [
+   "Keys to press, for example Ctrl+Shift+T or Win+D",
+   "Touches à presser, par exemple Command+Shift+T ou Control+Up"
+  ],
+  [
+   "Enter keys such as Ctrl+Shift+T or Win+D.",
+   "Saisissez des touches comme Command+Shift+T ou Control+Up."
+  ],
+  [
+   "Alt + Right-click",
+   "Option + clic droit"
+  ],
+  [
+   "Ctrl + Right-click",
+   "Control + clic droit"
+  ],
+  [
+   "Off by default. Stored only on this PC, deleted after 7 days",
+   "Désactivé par défaut. Stocké uniquement sur ce Mac, supprimé après 7 jours"
+  ],
+  [
+   "Bring your own key. It stays on this PC.",
+   "Utilisez votre propre clé. Elle reste sur ce Mac."
+  ],
+  [
+   "Ollama is not running, or not installed on this PC. Start it, or get it from ollama.com.",
+   "Ollama n'est pas lancé, ou pas installé sur ce Mac. Lancez-le, ou téléchargez-le sur ollama.com."
+  ],
+  [
+   "Runs on this PC through Ollama (127.0.0.1:11434). Nothing leaves your computer.",
+   "Fonctionne sur ce Mac via Ollama (127.0.0.1:11434). Rien ne quitte votre ordinateur."
+  ],
+  [
+   "History is opt-in and currently off. Turn on Keep history in General to save results on this PC.",
+   "L'historique est facultatif et désactivé. Activez « Conserver l'historique » dans Général pour enregistrer les résultats sur ce Mac."
+  ],
+  [
+   "Esc closes · Ctrl+Alt+V replaces your selection",
+   "Échap ferme · Control+Option+V remplace votre sélection"
+  ],
+  [
+   "- The selected text is sent to the AI provider you choose in Settings (Anthropic, Google Gemini or OpenAI; with Ollama it stays on this PC). Their own terms and privacy policy apply.",
+   "- Le texte sélectionné est envoyé au fournisseur d'IA choisi dans les paramètres (Anthropic, Google Gemini ou OpenAI ; avec Ollama, il reste sur ce Mac). Leurs conditions et leur politique de confidentialité s'appliquent."
+  ],
+  [
+   "- To read your selection, Orbit briefly copies it with Ctrl+C and then restores your clipboard. A clipboard manager may record that copy.",
+   "- Pour lire votre sélection, Orbit la copie brièvement avec Command+C puis restaure votre presse-papiers. Un gestionnaire de presse-papiers peut enregistrer cette copie."
+  ],
+  [
+   "- Your API key is stored encrypted on this PC and is only sent to the provider.",
+   "- Votre clé API est stockée chiffrée sur ce Mac et n'est envoyée qu'au fournisseur."
+  ],
+  [
+   "Open Settings from the tray icon to add your API key.",
+   "Ouvrez les paramètres depuis l'icône de la barre des menus pour ajouter votre clé API."
+  ],
+  [
+   "The answer streams in next to your pointer. Press Ctrl+Alt+C to copy it, Ctrl+Alt+V to replace your selection, or Esc to close it.",
+   "La réponse s'affiche au fil de l'écriture à côté de votre pointeur. Appuyez sur Control+Option+C pour la copier, Control+Option+V pour remplacer votre sélection, ou Échap pour la fermer."
+  ],
+  [
+   "Press Ctrl+Alt+F under an answer to type a question about it, such as \"shorter\" or \"explain it simpler\", then press Enter. The new answer replaces the old one. Esc closes just the input.",
+   "Appuyez sur Control+Option+F sous une réponse pour poser une question à son sujet, par exemple « plus court » ou « explique plus simplement », puis sur Entrée. La nouvelle réponse remplace l'ancienne. Échap ferme seulement la saisie."
+  ],
+  [
+   "While Popup follows pointer is on, the answer box moves with your pointer, so use its shortcuts instead of clicking: Ctrl+Alt+C copies and closes, Ctrl+Alt+F asks a follow-up. Turn the option off in Settings to keep the box where it appeared. A long answer stops following by itself so you can scroll it.",
+   "Tant que « La fenêtre suit le pointeur » est activé, la réponse bouge avec votre pointeur : utilisez ses raccourcis plutôt que de cliquer. Control+Option+C copie et ferme, Control+Option+F pose une question de suivi. Désactivez l'option dans les paramètres pour garder la fenêtre où elle est apparue. Une longue réponse cesse de suivre toute seule pour que vous puissiez la faire défiler."
+  ],
+  [
+   "Ctrl+Alt+C copies the answer, Ctrl+Alt+V replaces your selection with it, Ctrl+Alt+D or Esc closes it, and Ctrl+Alt+S opens Settings after an error. Esc works at any time before the box closes by itself.",
+   "Control+Option+C copie la réponse, Control+Option+V remplace votre sélection par celle-ci, Control+Option+D ou Échap la ferme, et Control+Option+S ouvre les paramètres après une erreur. Échap fonctionne à tout moment avant la fermeture automatique."
+  ],
+  [
+   "Orbit lives in the tray",
+   "Orbit vit dans la barre des menus"
+  ],
+  [
+   "Orbit runs quietly in the background. Double-click its icon in the tray to open Settings, or right-click it for the menu: Open chat, Show tutorial, Quit Orbit and more. It checks for updates by itself and asks before restarting.",
+   "Orbit fonctionne discrètement en arrière-plan. Cliquez sur son icône dans la barre des menus pour ouvrir le menu : Paramètres, Ouvrir la discussion, Afficher le tutoriel, Quitter Orbit et plus. Il cherche les mises à jour tout seul et affiche un lien vers la nouvelle version."
+  ],
+  [
+   "Open Settings, AI provider, and paste a key from Google Gemini, Anthropic or OpenAI. Or choose Ollama to run a model on your PC, with no key.",
+   "Ouvrez les paramètres, Fournisseur d'IA, et collez une clé Google Gemini, Anthropic ou OpenAI. Ou choisissez Ollama pour faire tourner un modèle sur votre Mac, sans clé."
+  ],
+  [
+   "This address is not on this PC: the selected text goes over the network to that machine. Use only a server you trust.",
+   "Cette adresse n'est pas sur ce Mac : le texte sélectionné passe par le réseau jusqu'à cette machine. N'utilisez qu'un serveur de confiance."
+  ],
+  [
+   "{n} saved on this PC",
+   "{n} enregistré(s) sur ce Mac"
+  ],
+  [
+   "Select text first, then hold {key} and say \"make this shorter\" or \"translate it\". Orbit works on your selection, and Ctrl+Alt+V pastes the answer over it. Turn on Read voice answers aloud in Settings to hear the answer too.",
+   "Sélectionnez d'abord un texte, puis maintenez {key} et dites « raccourcis ceci » ou « traduis-le ». Orbit travaille sur votre sélection, et Control+Option+V colle la réponse à sa place. Activez Lire à voix haute les réponses vocales dans les paramètres pour entendre aussi la réponse."
+  ],
+  [
+   "Optional and off by default. Turn it on in Settings, then hold {key} and say a task, such as \"open Notepad\". Orbit shows a plan, you approve it once, then it uses your real mouse and keyboard. Every step sends a screenshot to Google Gemini. Esc stops it.",
+   "Facultatif et désactivé par défaut. Activez-le dans les paramètres, puis maintenez {key} et dites une tâche, par exemple « ouvre TextEdit ». Orbit montre un plan, vous l'approuvez une fois, puis il utilise votre vraie souris et votre clavier. Chaque étape envoie une capture d'écran à Google Gemini. Échap l'arrête."
+  ],
+  [
+   "Orbit needs the Accessibility permission",
+   "Orbit a besoin de l'autorisation Accessibilité"
+  ],
+  [
+   "With it Orbit reads the text you select, only when you ask, and pastes the answer when you press the replace shortcut. Turn on Orbit in System Settings, Privacy & Security, Accessibility.",
+   "Elle permet à Orbit de lire le texte sélectionné, seulement quand vous le demandez, et de coller la réponse quand vous utilisez le raccourci de remplacement. Activez Orbit dans Réglages Système, Confidentialité et sécurité, Accessibilité."
+  ],
+  [
+   "If Orbit is already on in the list, remove it with the minus button and add it again. macOS can ask for this after an update.",
+   "Si Orbit est déjà activé dans la liste, retirez-le avec le bouton moins et ajoutez-le de nouveau. macOS peut le demander après une mise à jour."
+  ],
+  [
+   "Orbit needs the Screen Recording permission. Turn on Orbit in System Settings, Privacy & Security, Screen Recording, then open Orbit again.",
+   "Orbit a besoin de l'autorisation d'enregistrement de l'écran. Activez Orbit dans Réglages Système, Confidentialité et sécurité, Enregistrement de l'écran, puis rouvrez Orbit."
+  ],
+  [
+   "Open System Settings",
+   "Ouvrir Réglages Système"
+  ]
+ ],
+ "es": [
+  [
+   "System follows Windows",
+   "Sistema sigue a macOS"
+  ],
+  [
+   "Start with Windows",
+   "Iniciar al iniciar sesión"
+  ],
+  [
+   "The key is encrypted by Windows and sent only to",
+   "La clave se guarda en tu llavero y solo se envía a"
+  ],
+  [
+   "Read any selection aloud with a natural neural voice (Gemini or OpenAI), or a Windows voice.",
+   "Lee en voz alta cualquier selección con una voz neuronal natural (Gemini u OpenAI) o una voz del sistema."
+  ],
+  [
+   "Windows voices (offline)",
+   "Voces del sistema (sin conexión)"
+  ],
+  [
+   "Automatic (Windows default)",
+   "Automática (predeterminada del sistema)"
+  ],
+  [
+   "Privacy: with OpenAI voices, the text you read aloud is sent to OpenAI using your OpenAI key (add it under Provider). Windows voices keep everything on this PC.",
+   "Privacidad: con las voces de OpenAI, el texto que se lee en voz alta se envía a OpenAI con tu clave de OpenAI (añádela en Proveedor). Las voces del sistema lo mantienen todo en este Mac."
+  ],
+  [
+   "Privacy: with Gemini voices, the text you read aloud is sent to Google using your Gemini key (add it under Provider). Windows voices keep everything on this PC.",
+   "Privacidad: con las voces de Gemini, el texto que se lee en voz alta se envía a Google con tu clave de Gemini (añádela en Proveedor). Las voces del sistema lo mantienen todo en este Mac."
+  ],
+  [
+   "With Windows voices, text in another script, such as Russian, Arabic or Chinese, switches to a matching voice when one is installed. Press the shortcut again or Esc to stop.",
+   "Con las voces del sistema, un texto en otra escritura (ruso, árabe, chino…) cambia a una voz adecuada si está instalada. Pulsa de nuevo el atajo o Esc para detener."
+  ],
+  [
+   "Text recognition is not available. Add a language with text recognition in Windows Settings, Time & language.",
+   "El reconocimiento de texto no está disponible en este Mac."
+  ],
+  [
+   "Microphone access is blocked. Check Windows Settings, Privacy, Microphone.",
+   "El acceso al micrófono está bloqueado. Activa Orbit en Ajustes del Sistema, Privacidad y seguridad, Micrófono."
+  ],
+  [
+   "No Windows voice available.",
+   "No hay voz del sistema disponible."
+  ],
+  [
+   "The key is optional. It is encrypted by Windows and sent only to this server. When you run an action, the selected text goes to the same server.",
+   "La clave es opcional. Se guarda en tu llavero y solo se envía a este servidor. Cuando ejecutas una acción, el texto seleccionado va al mismo servidor."
+  ],
+  [
+   "Asks GitHub for a newer version and downloads it in the background. Sends no data. You choose when to restart",
+   "Pregunta a GitHub si hay una versión más reciente y muestra un enlace. No envía ningún dato"
+  ],
+  [
+   "- Orbit checks GitHub for a newer version at startup and daily and downloads it in the background. It sends no data, asks before restarting, and you can turn it off in Settings.",
+   "- Orbit consulta GitHub por si hay una versión nueva al iniciar y cada día, y muestra un enlace. No envía datos y puedes desactivarlo en Ajustes."
+  ],
+  [
+   "Keys to press, for example Ctrl+Shift+T or Win+D",
+   "Teclas que pulsar, por ejemplo Command+Shift+T o Control+Up"
+  ],
+  [
+   "Enter keys such as Ctrl+Shift+T or Win+D.",
+   "Escribe teclas como Command+Shift+T o Control+Up."
+  ],
+  [
+   "Alt + Right-click",
+   "Option + clic derecho"
+  ],
+  [
+   "Ctrl + Right-click",
+   "Control + clic derecho"
+  ],
+  [
+   "Off by default. Stored only on this PC, deleted after 7 days",
+   "Desactivado por defecto. Solo se guarda en este Mac y se borra a los 7 días"
+  ],
+  [
+   "Bring your own key. It stays on this PC.",
+   "Usa tu propia clave. Se queda en este Mac."
+  ],
+  [
+   "Ollama is not running, or not installed on this PC. Start it, or get it from ollama.com.",
+   "Ollama no está en marcha o no está instalado en este Mac. Inícialo o descárgalo de ollama.com."
+  ],
+  [
+   "Runs on this PC through Ollama (127.0.0.1:11434). Nothing leaves your computer.",
+   "Funciona en este Mac mediante Ollama (127.0.0.1:11434). Nada sale de tu equipo."
+  ],
+  [
+   "History is opt-in and currently off. Turn on Keep history in General to save results on this PC.",
+   "El historial es opcional y está desactivado. Activa «Guardar historial» en General para guardar resultados en este Mac."
+  ],
+  [
+   "Esc closes · Ctrl+Alt+V replaces your selection",
+   "Esc cierra · Control+Option+V reemplaza tu selección"
+  ],
+  [
+   "- The selected text is sent to the AI provider you choose in Settings (Anthropic, Google Gemini or OpenAI; with Ollama it stays on this PC). Their own terms and privacy policy apply.",
+   "- El texto seleccionado se envía al proveedor de IA que elijas en Ajustes (Anthropic, Google Gemini u OpenAI; con Ollama se queda en este Mac). Se aplican sus propios términos y política de privacidad."
+  ],
+  [
+   "- To read your selection, Orbit briefly copies it with Ctrl+C and then restores your clipboard. A clipboard manager may record that copy.",
+   "- Para leer tu selección, Orbit la copia un instante con Command+C y luego restaura tu portapapeles. Un gestor del portapapeles puede registrar esa copia."
+  ],
+  [
+   "- Your API key is stored encrypted on this PC and is only sent to the provider.",
+   "- Tu clave API se guarda cifrada en este Mac y solo se envía al proveedor."
+  ],
+  [
+   "Open Settings from the tray icon to add your API key.",
+   "Abre Ajustes desde el icono de la barra de menús para añadir tu clave API."
+  ],
+  [
+   "The answer streams in next to your pointer. Press Ctrl+Alt+C to copy it, Ctrl+Alt+V to replace your selection, or Esc to close it.",
+   "La respuesta aparece mientras se escribe, junto a tu puntero. Pulsa Control+Option+C para copiarla, Control+Option+V para reemplazar tu selección, o Esc para cerrarla."
+  ],
+  [
+   "Press Ctrl+Alt+F under an answer to type a question about it, such as \"shorter\" or \"explain it simpler\", then press Enter. The new answer replaces the old one. Esc closes just the input.",
+   "Pulsa Control+Option+F bajo una respuesta para escribir una pregunta sobre ella, como «más corto» o «explícalo más simple», y luego Intro. La nueva respuesta sustituye a la anterior. Esc cierra solo el campo."
+  ],
+  [
+   "While Popup follows pointer is on, the answer box moves with your pointer, so use its shortcuts instead of clicking: Ctrl+Alt+C copies and closes, Ctrl+Alt+F asks a follow-up. Turn the option off in Settings to keep the box where it appeared. A long answer stops following by itself so you can scroll it.",
+   "Mientras «La ventana sigue al puntero» esté activado, la respuesta se mueve con tu puntero: usa sus atajos en lugar de hacer clic. Control+Option+C copia y cierra, Control+Option+F hace una pregunta de seguimiento. Desactiva la opción en Ajustes para que se quede donde apareció. Una respuesta larga deja de seguir sola para que puedas desplazarla."
+  ],
+  [
+   "Ctrl+Alt+C copies the answer, Ctrl+Alt+V replaces your selection with it, Ctrl+Alt+D or Esc closes it, and Ctrl+Alt+S opens Settings after an error. Esc works at any time before the box closes by itself.",
+   "Control+Option+C copia la respuesta, Control+Option+V reemplaza tu selección con ella, Control+Option+D o Esc la cierra, y Control+Option+S abre Ajustes tras un error. Esc funciona en cualquier momento antes de que el cuadro se cierre solo."
+  ],
+  [
+   "Orbit lives in the tray",
+   "Orbit vive en la barra de menús"
+  ],
+  [
+   "Orbit runs quietly in the background. Double-click its icon in the tray to open Settings, or right-click it for the menu: Open chat, Show tutorial, Quit Orbit and more. It checks for updates by itself and asks before restarting.",
+   "Orbit funciona en silencio en segundo plano. Haz clic en su icono de la barra de menús para abrir el menú: Ajustes, Abrir el chat, Mostrar tutorial, Salir de Orbit y más. Busca actualizaciones por sí solo y muestra un enlace a la nueva versión."
+  ],
+  [
+   "Open Settings, AI provider, and paste a key from Google Gemini, Anthropic or OpenAI. Or choose Ollama to run a model on your PC, with no key.",
+   "Abre Ajustes, Proveedor de IA, y pega una clave de Google Gemini, Anthropic u OpenAI. O elige Ollama para ejecutar un modelo en tu Mac, sin clave."
+  ],
+  [
+   "This address is not on this PC: the selected text goes over the network to that machine. Use only a server you trust.",
+   "Esta dirección no está en este Mac: el texto seleccionado viaja por la red hasta esa máquina. Usa solo un servidor de confianza."
+  ],
+  [
+   "{n} saved on this PC",
+   "{n} guardado(s) en este Mac"
+  ],
+  [
+   "Select text first, then hold {key} and say \"make this shorter\" or \"translate it\". Orbit works on your selection, and Ctrl+Alt+V pastes the answer over it. Turn on Read voice answers aloud in Settings to hear the answer too.",
+   "Selecciona primero un texto, luego mantén {key} y di «acorta esto» o «traduce esto». Orbit trabaja sobre tu selección, y Control+Option+V pega la respuesta encima. Activa Leer en voz alta las respuestas de voz en Ajustes para oír también la respuesta."
+  ],
+  [
+   "Optional and off by default. Turn it on in Settings, then hold {key} and say a task, such as \"open Notepad\". Orbit shows a plan, you approve it once, then it uses your real mouse and keyboard. Every step sends a screenshot to Google Gemini. Esc stops it.",
+   "Opcional y desactivado por defecto. Actívalo en Ajustes, luego mantén {key} y di una tarea, como «abre TextEdit». Orbit muestra un plan, lo apruebas una vez y usa tu ratón y teclado reales. Cada paso envía una captura de pantalla a Google Gemini. Esc lo detiene."
+  ],
+  [
+   "Orbit needs the Accessibility permission",
+   "Orbit necesita el permiso de Accesibilidad"
+  ],
+  [
+   "With it Orbit reads the text you select, only when you ask, and pastes the answer when you press the replace shortcut. Turn on Orbit in System Settings, Privacy & Security, Accessibility.",
+   "Con él, Orbit lee el texto que seleccionas, solo cuando lo pides, y pega la respuesta cuando pulsas el atajo de reemplazo. Activa Orbit en Ajustes del Sistema, Privacidad y seguridad, Accesibilidad."
+  ],
+  [
+   "If Orbit is already on in the list, remove it with the minus button and add it again. macOS can ask for this after an update.",
+   "Si Orbit ya está activado en la lista, quítalo con el botón menos y vuelve a añadirlo. macOS puede pedirlo después de una actualización."
+  ],
+  [
+   "Orbit needs the Screen Recording permission. Turn on Orbit in System Settings, Privacy & Security, Screen Recording, then open Orbit again.",
+   "Orbit necesita el permiso de Grabación de pantalla. Activa Orbit en Ajustes del Sistema, Privacidad y seguridad, Grabación de pantalla, y vuelve a abrir Orbit."
+  ],
+  [
+   "Open System Settings",
+   "Abrir Ajustes del Sistema"
+  ]
+ ],
+ "de": [
+  [
+   "System follows Windows",
+   "System folgt macOS"
+  ],
+  [
+   "Start with Windows",
+   "Beim Anmelden starten"
+  ],
+  [
+   "The key is encrypted by Windows and sent only to",
+   "Der Schlüssel liegt in Ihrem Schlüsselbund und wird nur gesendet an"
+  ],
+  [
+   "Read any selection aloud with a natural neural voice (Gemini or OpenAI), or a Windows voice.",
+   "Lassen Sie sich jede Markierung mit einer natürlichen neuronalen Stimme (Gemini oder OpenAI) oder einer Systemstimme vorlesen."
+  ],
+  [
+   "Windows voices (offline)",
+   "Systemstimmen (offline)"
+  ],
+  [
+   "Automatic (Windows default)",
+   "Automatisch (Systemstandard)"
+  ],
+  [
+   "Privacy: with OpenAI voices, the text you read aloud is sent to OpenAI using your OpenAI key (add it under Provider). Windows voices keep everything on this PC.",
+   "Datenschutz: Bei OpenAI-Stimmen wird der vorgelesene Text mit Ihrem OpenAI-Schlüssel an OpenAI gesendet (unter Anbieter hinzufügen). Systemstimmen behalten alles auf diesem Mac."
+  ],
+  [
+   "Privacy: with Gemini voices, the text you read aloud is sent to Google using your Gemini key (add it under Provider). Windows voices keep everything on this PC.",
+   "Datenschutz: Bei Gemini-Stimmen wird der vorgelesene Text mit Ihrem Gemini-Schlüssel an Google gesendet (unter Anbieter hinzufügen). Systemstimmen behalten alles auf diesem Mac."
+  ],
+  [
+   "With Windows voices, text in another script, such as Russian, Arabic or Chinese, switches to a matching voice when one is installed. Press the shortcut again or Esc to stop.",
+   "Bei Systemstimmen wechselt Text in einer anderen Schrift (z. B. Russisch, Arabisch, Chinesisch) auf eine passende Stimme, falls installiert. Kürzel erneut oder Esc drücken zum Stoppen."
+  ],
+  [
+   "Text recognition is not available. Add a language with text recognition in Windows Settings, Time & language.",
+   "Die Texterkennung ist auf diesem Mac nicht verfügbar."
+  ],
+  [
+   "Microphone access is blocked. Check Windows Settings, Privacy, Microphone.",
+   "Der Mikrofonzugriff ist blockiert. Schalten Sie Orbit in den Systemeinstellungen unter Datenschutz & Sicherheit, Mikrofon ein."
+  ],
+  [
+   "No Windows voice available.",
+   "Keine Systemstimme verfügbar."
+  ],
+  [
+   "The key is optional. It is encrypted by Windows and sent only to this server. When you run an action, the selected text goes to the same server.",
+   "Der Schlüssel ist optional. Er liegt in Ihrem Schlüsselbund und wird nur an diesen Server gesendet. Wenn Sie eine Aktion ausführen, geht der markierte Text an denselben Server."
+  ],
+  [
+   "Asks GitHub for a newer version and downloads it in the background. Sends no data. You choose when to restart",
+   "Fragt GitHub nach einer neueren Version und zeigt einen Link dazu. Sendet keine Daten"
+  ],
+  [
+   "- Orbit checks GitHub for a newer version at startup and daily and downloads it in the background. It sends no data, asks before restarting, and you can turn it off in Settings.",
+   "- Orbit fragt beim Start und täglich bei GitHub nach einer neueren Version und zeigt einen Link dazu. Es werden keine Daten gesendet; in den Einstellungen lässt es sich ausschalten."
+  ],
+  [
+   "Keys to press, for example Ctrl+Shift+T or Win+D",
+   "Zu drückende Tasten, zum Beispiel Command+Shift+T oder Control+Up"
+  ],
+  [
+   "Enter keys such as Ctrl+Shift+T or Win+D.",
+   "Gib Tasten wie Command+Shift+T oder Control+Up ein."
+  ],
+  [
+   "Alt + Right-click",
+   "Option + Rechtsklick"
+  ],
+  [
+   "Ctrl + Right-click",
+   "Control + Rechtsklick"
+  ],
+  [
+   "Off by default. Stored only on this PC, deleted after 7 days",
+   "Standardmäßig aus. Nur auf diesem Mac gespeichert, nach 7 Tagen gelöscht"
+  ],
+  [
+   "Bring your own key. It stays on this PC.",
+   "Eigenen Schlüssel verwenden. Er bleibt auf diesem Mac."
+  ],
+  [
+   "Ollama is not running, or not installed on this PC. Start it, or get it from ollama.com.",
+   "Ollama läuft nicht oder ist auf diesem Mac nicht installiert. Starten Sie es oder laden Sie es von ollama.com herunter."
+  ],
+  [
+   "Runs on this PC through Ollama (127.0.0.1:11434). Nothing leaves your computer.",
+   "Läuft auf diesem Mac über Ollama (127.0.0.1:11434). Nichts verlässt Ihren Computer."
+  ],
+  [
+   "History is opt-in and currently off. Turn on Keep history in General to save results on this PC.",
+   "Der Verlauf ist optional und aus. Aktivieren Sie „Verlauf speichern“ unter Allgemein, um Ergebnisse auf diesem Mac zu speichern."
+  ],
+  [
+   "Esc closes · Ctrl+Alt+V replaces your selection",
+   "Esc schließt · Control+Option+V ersetzt Ihre Auswahl"
+  ],
+  [
+   "- The selected text is sent to the AI provider you choose in Settings (Anthropic, Google Gemini or OpenAI; with Ollama it stays on this PC). Their own terms and privacy policy apply.",
+   "- Der markierte Text wird an den in den Einstellungen gewählten KI-Anbieter gesendet (Anthropic, Google Gemini oder OpenAI; mit Ollama bleibt er auf diesem Mac). Dessen Bedingungen und Datenschutzerklärung gelten."
+  ],
+  [
+   "- To read your selection, Orbit briefly copies it with Ctrl+C and then restores your clipboard. A clipboard manager may record that copy.",
+   "- Um Ihre Markierung zu lesen, kopiert Orbit sie kurz mit Command+C und stellt die Zwischenablage danach wieder her. Ein Zwischenablage-Manager kann diese Kopie aufzeichnen."
+  ],
+  [
+   "- Your API key is stored encrypted on this PC and is only sent to the provider.",
+   "- Ihr API-Schlüssel wird verschlüsselt auf diesem Mac gespeichert und nur an den Anbieter gesendet."
+  ],
+  [
+   "Open Settings from the tray icon to add your API key.",
+   "Öffnen Sie die Einstellungen über das Symbol in der Menüleiste, um Ihren API-Schlüssel hinzuzufügen."
+  ],
+  [
+   "The answer streams in next to your pointer. Press Ctrl+Alt+C to copy it, Ctrl+Alt+V to replace your selection, or Esc to close it.",
+   "Die Antwort erscheint fortlaufend neben Ihrem Mauszeiger. Mit Control+Option+C kopieren, mit Control+Option+V Ihre Markierung ersetzen oder mit Esc schließen."
+  ],
+  [
+   "Press Ctrl+Alt+F under an answer to type a question about it, such as \"shorter\" or \"explain it simpler\", then press Enter. The new answer replaces the old one. Esc closes just the input.",
+   "Drücken Sie unter einer Antwort Control+Option+F, um eine Frage dazu einzutippen, etwa „kürzer“ oder „einfacher erklären“, und dann Enter. Die neue Antwort ersetzt die alte. Esc schließt nur das Eingabefeld."
+  ],
+  [
+   "While Popup follows pointer is on, the answer box moves with your pointer, so use its shortcuts instead of clicking: Ctrl+Alt+C copies and closes, Ctrl+Alt+F asks a follow-up. Turn the option off in Settings to keep the box where it appeared. A long answer stops following by itself so you can scroll it.",
+   "Solange „Fenster folgt dem Mauszeiger“ aktiv ist, wandert die Antwort mit Ihrem Mauszeiger: Nutzen Sie die Tastenkürzel statt zu klicken. Control+Option+C kopiert und schließt, Control+Option+F fragt nach. Schalten Sie die Option in den Einstellungen aus, damit das Fenster bleibt, wo es erschien. Eine lange Antwort hört von selbst auf zu folgen, damit Sie scrollen können."
+  ],
+  [
+   "Ctrl+Alt+C copies the answer, Ctrl+Alt+V replaces your selection with it, Ctrl+Alt+D or Esc closes it, and Ctrl+Alt+S opens Settings after an error. Esc works at any time before the box closes by itself.",
+   "Control+Option+C kopiert die Antwort, Control+Option+V ersetzt Ihre Markierung damit, Control+Option+D oder Esc schließt sie, und Control+Option+S öffnet nach einem Fehler die Einstellungen. Esc funktioniert jederzeit, bevor sich das Fenster selbst schließt."
+  ],
+  [
+   "Orbit lives in the tray",
+   "Orbit lebt in der Menüleiste"
+  ],
+  [
+   "Orbit runs quietly in the background. Double-click its icon in the tray to open Settings, or right-click it for the menu: Open chat, Show tutorial, Quit Orbit and more. It checks for updates by itself and asks before restarting.",
+   "Orbit läuft unauffällig im Hintergrund. Klicken Sie auf sein Symbol in der Menüleiste, um das Menü zu öffnen: Einstellungen, Chat öffnen, Tutorial anzeigen, Orbit beenden und mehr. Es sucht selbst nach Updates und zeigt einen Link zur neuen Version."
+  ],
+  [
+   "Open Settings, AI provider, and paste a key from Google Gemini, Anthropic or OpenAI. Or choose Ollama to run a model on your PC, with no key.",
+   "Öffnen Sie die Einstellungen, KI-Anbieter, und fügen Sie einen Schlüssel von Google Gemini, Anthropic oder OpenAI ein. Oder wählen Sie Ollama, um ein Modell auf Ihrem Mac auszuführen, ganz ohne Schlüssel."
+  ],
+  [
+   "This address is not on this PC: the selected text goes over the network to that machine. Use only a server you trust.",
+   "Diese Adresse ist nicht auf diesem Mac: Der markierte Text geht über das Netzwerk an diesen Rechner. Verwenden Sie nur einen Server, dem Sie vertrauen."
+  ],
+  [
+   "{n} saved on this PC",
+   "{n} auf diesem Mac gespeichert"
+  ],
+  [
+   "Select text first, then hold {key} and say \"make this shorter\" or \"translate it\". Orbit works on your selection, and Ctrl+Alt+V pastes the answer over it. Turn on Read voice answers aloud in Settings to hear the answer too.",
+   "Markieren Sie zuerst Text, halten Sie dann {key} und sagen Sie „kürze diesen Text“ oder „übersetze dies“. Orbit arbeitet mit Ihrer Markierung, und Control+Option+V fügt die Antwort an ihrer Stelle ein. Schalten Sie in den Einstellungen Sprachantworten vorlesen ein, um die Antwort auch zu hören."
+  ],
+  [
+   "Optional and off by default. Turn it on in Settings, then hold {key} and say a task, such as \"open Notepad\". Orbit shows a plan, you approve it once, then it uses your real mouse and keyboard. Every step sends a screenshot to Google Gemini. Esc stops it.",
+   "Optional und standardmäßig aus. Schalten Sie es in den Einstellungen ein, halten Sie dann {key} und nennen Sie eine Aufgabe, etwa „TextEdit öffnen“. Orbit zeigt einen Plan, Sie genehmigen ihn einmal, dann nutzt es Ihre echte Maus und Tastatur. Jeder Schritt sendet einen Screenshot an Google Gemini. Esc stoppt es."
+  ],
+  [
+   "Orbit needs the Accessibility permission",
+   "Orbit benötigt die Berechtigung „Bedienungshilfen“"
+  ],
+  [
+   "With it Orbit reads the text you select, only when you ask, and pastes the answer when you press the replace shortcut. Turn on Orbit in System Settings, Privacy & Security, Accessibility.",
+   "Damit liest Orbit den markierten Text, nur wenn Sie es verlangen, und fügt die Antwort ein, wenn Sie das Kürzel zum Ersetzen drücken. Schalten Sie Orbit in den Systemeinstellungen unter Datenschutz & Sicherheit, Bedienungshilfen ein."
+  ],
+  [
+   "If Orbit is already on in the list, remove it with the minus button and add it again. macOS can ask for this after an update.",
+   "Wenn Orbit in der Liste schon eingeschaltet ist, entfernen Sie es mit der Minustaste und fügen Sie es wieder hinzu. macOS kann das nach einem Update verlangen."
+  ],
+  [
+   "Orbit needs the Screen Recording permission. Turn on Orbit in System Settings, Privacy & Security, Screen Recording, then open Orbit again.",
+   "Orbit benötigt die Berechtigung „Bildschirmaufnahme“. Schalten Sie Orbit in den Systemeinstellungen unter Datenschutz & Sicherheit, Bildschirmaufnahme ein und öffnen Sie Orbit dann erneut."
+  ],
+  [
+   "Open System Settings",
+   "Systemeinstellungen öffnen"
+  ]
+ ],
+ "ar": [
+  [
+   "System follows Windows",
+   "النظام يتبع macOS"
+  ],
+  [
+   "Start with Windows",
+   "التشغيل عند تسجيل الدخول"
+  ],
+  [
+   "The key is encrypted by Windows and sent only to",
+   "يُحفظ المفتاح في سلسلة مفاتيحك ولا يُرسل إلا إلى"
+  ],
+  [
+   "Read any selection aloud with a natural neural voice (Gemini or OpenAI), or a Windows voice.",
+   "اقرأ أي نص محدد بصوت عصبي طبيعي (Gemini أو OpenAI) أو بصوت النظام."
+  ],
+  [
+   "Windows voices (offline)",
+   "أصوات النظام (دون اتصال)"
+  ],
+  [
+   "Automatic (Windows default)",
+   "تلقائي (افتراضي النظام)"
+  ],
+  [
+   "Privacy: with OpenAI voices, the text you read aloud is sent to OpenAI using your OpenAI key (add it under Provider). Windows voices keep everything on this PC.",
+   "الخصوصية: مع أصوات OpenAI يُرسل النص المقروء إلى OpenAI بمفتاحك (أضفه ضمن المزوّد). أصوات النظام تُبقي كل شيء على هذا الجهاز."
+  ],
+  [
+   "Privacy: with Gemini voices, the text you read aloud is sent to Google using your Gemini key (add it under Provider). Windows voices keep everything on this PC.",
+   "الخصوصية: مع أصوات Gemini يُرسل النص المقروء إلى Google بمفتاحك (أضفه ضمن المزوّد). أصوات النظام تُبقي كل شيء على هذا الجهاز."
+  ],
+  [
+   "With Windows voices, text in another script, such as Russian, Arabic or Chinese, switches to a matching voice when one is installed. Press the shortcut again or Esc to stop.",
+   "مع أصوات النظام، يتحوّل النص بكتابة أخرى (كالروسية أو العربية أو الصينية) إلى صوت مناسب إن كان مثبّتًا. اضغط الاختصار مجددًا أو Esc للإيقاف."
+  ],
+  [
+   "Text recognition is not available. Add a language with text recognition in Windows Settings, Time & language.",
+   "التعرّف على النص غير متاح على هذا الجهاز."
+  ],
+  [
+   "Microphone access is blocked. Check Windows Settings, Privacy, Microphone.",
+   "الوصول إلى الميكروفون محظور. فعّل Orbit في إعدادات النظام، الخصوصية والأمن، الميكروفون."
+  ],
+  [
+   "No Windows voice available.",
+   "لا يوجد صوت نظام متاح."
+  ],
+  [
+   "The key is optional. It is encrypted by Windows and sent only to this server. When you run an action, the selected text goes to the same server.",
+   "المفتاح اختياري. يُحفظ في سلسلة مفاتيحك ولا يُرسل إلا إلى هذا الخادم. عند تشغيل إجراء، يُرسل النص المحدد إلى الخادم نفسه."
+  ],
+  [
+   "Asks GitHub for a newer version and downloads it in the background. Sends no data. You choose when to restart",
+   "يسأل GitHub عن إصدار أحدث ويعرض رابطًا له. لا يرسل أي بيانات"
+  ],
+  [
+   "- Orbit checks GitHub for a newer version at startup and daily and downloads it in the background. It sends no data, asks before restarting, and you can turn it off in Settings.",
+   "- يتحقق أوربت من GitHub عن إصدار أحدث عند البدء ويوميًا ويعرض رابطًا له. لا يرسل أي بيانات ويمكنك إيقافه من الإعدادات."
+  ],
+  [
+   "Keys to press, for example Ctrl+Shift+T or Win+D",
+   "المفاتيح المراد الضغط عليها، مثل Command+Shift+T أو Control+Up"
+  ],
+  [
+   "Enter keys such as Ctrl+Shift+T or Win+D.",
+   "أدخل مفاتيح مثل Command+Shift+T أو Control+Up."
+  ],
+  [
+   "Alt + Right-click",
+   "Option + نقر بالزر الأيمن"
+  ],
+  [
+   "Ctrl + Right-click",
+   "Control + نقر بالزر الأيمن"
+  ],
+  [
+   "Off by default. Stored only on this PC, deleted after 7 days",
+   "متوقف افتراضيًا. يُخزَّن على هذا الجهاز فقط ويُحذف بعد 7 أيام"
+  ],
+  [
+   "Bring your own key. It stays on this PC.",
+   "استخدم مفتاحك الخاص. يبقى على هذا الجهاز."
+  ],
+  [
+   "Ollama is not running, or not installed on this PC. Start it, or get it from ollama.com.",
+   "Ollama لا يعمل أو غير مثبّت على هذا الجهاز. شغّله أو حمّله من ollama.com."
+  ],
+  [
+   "Runs on this PC through Ollama (127.0.0.1:11434). Nothing leaves your computer.",
+   "يعمل على هذا الجهاز عبر Ollama (127.0.0.1:11434). لا شيء يغادر حاسوبك."
+  ],
+  [
+   "History is opt-in and currently off. Turn on Keep history in General to save results on this PC.",
+   "السجل اختياري ومتوقف حاليًا. فعّل «حفظ السجل» في عام لحفظ النتائج على هذا الجهاز."
+  ],
+  [
+   "Esc closes · Ctrl+Alt+V replaces your selection",
+   "Esc للإغلاق · Control+Option+V لاستبدال تحديدك"
+  ],
+  [
+   "- The selected text is sent to the AI provider you choose in Settings (Anthropic, Google Gemini or OpenAI; with Ollama it stays on this PC). Their own terms and privacy policy apply.",
+   "- يُرسل النص المحدد إلى مزوّد الذكاء الاصطناعي الذي تختاره في الإعدادات (Anthropic أو Google Gemini أو OpenAI، ومع Ollama يبقى على هذا الكمبيوتر). تسري شروطه وسياسة خصوصيته."
+  ],
+  [
+   "- To read your selection, Orbit briefly copies it with Ctrl+C and then restores your clipboard. A clipboard manager may record that copy.",
+   "- لقراءة تحديدك ينسخه أوربت لحظة بـ Command+C ثم يستعيد حافظتك. قد يسجّل مدير الحافظة هذه النسخة."
+  ],
+  [
+   "- Your API key is stored encrypted on this PC and is only sent to the provider.",
+   "- يُخزَّن مفتاح API مشفّرًا على هذا الجهاز ولا يُرسل إلا إلى المزوّد."
+  ],
+  [
+   "Open Settings from the tray icon to add your API key.",
+   "افتح الإعدادات من أيقونة شريط القوائم لإضافة مفتاح API."
+  ],
+  [
+   "The answer streams in next to your pointer. Press Ctrl+Alt+C to copy it, Ctrl+Alt+V to replace your selection, or Esc to close it.",
+   "تظهر الإجابة تدريجيًا بجانب مؤشرك. اضغط Control+Option+C لنسخها وControl+Option+V لاستبدال تحديدك أو Esc لإغلاقها."
+  ],
+  [
+   "Press Ctrl+Alt+F under an answer to type a question about it, such as \"shorter\" or \"explain it simpler\", then press Enter. The new answer replaces the old one. Esc closes just the input.",
+   "اضغط Control+Option+F تحت الإجابة لكتابة سؤال عنها، مثل «أقصر» أو «اشرحها ببساطة»، ثم اضغط Enter. تحل الإجابة الجديدة محل القديمة. يغلق Esc حقل الإدخال فقط."
+  ],
+  [
+   "While Popup follows pointer is on, the answer box moves with your pointer, so use its shortcuts instead of clicking: Ctrl+Alt+C copies and closes, Ctrl+Alt+F asks a follow-up. Turn the option off in Settings to keep the box where it appeared. A long answer stops following by itself so you can scroll it.",
+   "ما دام خيار «تتبع النافذة المؤشر» مفعلاً، يتحرك صندوق الإجابة مع مؤشرك، فاستخدم اختصاراته بدل النقر: Control+Option+C ينسخ ويغلق، وControl+Option+F يطرح سؤال متابعة. أوقف الخيار في الإعدادات ليبقى الصندوق حيث ظهر. الإجابة الطويلة تتوقف عن التتبع تلقائيًا لتتمكن من تمريرها."
+  ],
+  [
+   "Ctrl+Alt+C copies the answer, Ctrl+Alt+V replaces your selection with it, Ctrl+Alt+D or Esc closes it, and Ctrl+Alt+S opens Settings after an error. Esc works at any time before the box closes by itself.",
+   "Control+Option+C ينسخ الإجابة، وControl+Option+V يستبدل تحديدك بها، وControl+Option+D أو Esc يغلقها، وControl+Option+S يفتح الإعدادات بعد خطأ. يعمل Esc في أي وقت قبل أن تُغلق النافذة تلقائيًا."
+  ],
+  [
+   "Orbit lives in the tray",
+   "أوربت يعيش في شريط القوائم"
+  ],
+  [
+   "Orbit runs quietly in the background. Double-click its icon in the tray to open Settings, or right-click it for the menu: Open chat, Show tutorial, Quit Orbit and more. It checks for updates by itself and asks before restarting.",
+   "يعمل أوربت بهدوء في الخلفية. انقر على أيقونته في شريط القوائم لفتح القائمة: الإعدادات، فتح المحادثة، عرض الشرح التعليمي، إنهاء أوربت وغيرها. يبحث عن التحديثات بنفسه ويعرض رابطًا للإصدار الجديد."
+  ],
+  [
+   "Open Settings, AI provider, and paste a key from Google Gemini, Anthropic or OpenAI. Or choose Ollama to run a model on your PC, with no key.",
+   "افتح الإعدادات، مزوّد الذكاء الاصطناعي، والصق مفتاحًا من Google Gemini أو Anthropic أو OpenAI. أو اختر Ollama لتشغيل نموذج على جهازك دون مفتاح."
+  ],
+  [
+   "This address is not on this PC: the selected text goes over the network to that machine. Use only a server you trust.",
+   "هذا العنوان ليس على هذا الحاسوب: يمر النص المحدد عبر الشبكة إلى ذلك الجهاز. لا تستخدم إلا خادمًا تثق به."
+  ],
+  [
+   "{n} saved on this PC",
+   "{n} محفوظ على هذا الجهاز"
+  ],
+  [
+   "Select text first, then hold {key} and say \"make this shorter\" or \"translate it\". Orbit works on your selection, and Ctrl+Alt+V pastes the answer over it. Turn on Read voice answers aloud in Settings to hear the answer too.",
+   "حدّد نصًا أولًا، ثم اضغط مطولًا على {key} وقل «اختصر هذا» أو «ترجم هذا». يعمل أوربت على النص المحدد، ويلصق Control+Option+V الإجابة مكانه. فعّل قراءة إجابات الأوامر الصوتية بصوت عالٍ في الإعدادات لتسمع الإجابة أيضًا."
+  ],
+  [
+   "Optional and off by default. Turn it on in Settings, then hold {key} and say a task, such as \"open Notepad\". Orbit shows a plan, you approve it once, then it uses your real mouse and keyboard. Every step sends a screenshot to Google Gemini. Esc stops it.",
+   "اختياري ومعطل افتراضيًا. فعّله في الإعدادات، ثم اضغط مطولًا على {key} وقل مهمة، مثل «افتح TextEdit». يعرض أوربت خطة توافق عليها مرة واحدة، ثم يستخدم فأرتك ولوحة مفاتيحك الحقيقيتين. كل خطوة ترسل لقطة شاشة إلى Google Gemini. يوقفه Esc."
+  ],
+  [
+   "Orbit needs the Accessibility permission",
+   "يحتاج أوربت إلى إذن تسهيلات الاستخدام"
+  ],
+  [
+   "With it Orbit reads the text you select, only when you ask, and pastes the answer when you press the replace shortcut. Turn on Orbit in System Settings, Privacy & Security, Accessibility.",
+   "يتيح لأوربت قراءة النص الذي تحدده عند طلبك فقط، ولصق الإجابة عندما تضغط اختصار الاستبدال. فعّل Orbit في إعدادات النظام، الخصوصية والأمن، تسهيلات الاستخدام."
+  ],
+  [
+   "If Orbit is already on in the list, remove it with the minus button and add it again. macOS can ask for this after an update.",
+   "إذا كان Orbit مفعّلًا بالفعل في القائمة، فأزله بزر الطرح ثم أضفه من جديد. قد يطلب macOS ذلك بعد التحديث."
+  ],
+  [
+   "Orbit needs the Screen Recording permission. Turn on Orbit in System Settings, Privacy & Security, Screen Recording, then open Orbit again.",
+   "يحتاج أوربت إلى إذن تسجيل الشاشة. فعّل Orbit في إعدادات النظام، الخصوصية والأمن، تسجيل الشاشة، ثم افتح أوربت من جديد."
+  ],
+  [
+   "Open System Settings",
+   "فتح إعدادات النظام"
+  ]
+ ],
+ "fa": [
+  [
+   "System follows Windows",
+   "«سیستم» از تنظیمات macOS پیروی می‌کند"
+  ],
+  [
+   "Start with Windows",
+   "اجرا هنگام ورود"
+  ],
+  [
+   "The key is encrypted by Windows and sent only to",
+   "کلید در دسته‌کلید (Keychain) شما نگه‌داری می‌شود و فقط به"
+  ],
+  [
+   "Read any selection aloud with a natural neural voice (Gemini or OpenAI), or a Windows voice.",
+   "هر متن انتخاب‌شده را با صدای طبیعی عصبی (Gemini یا OpenAI) یا صدای سیستم بخوانید."
+  ],
+  [
+   "Windows voices (offline)",
+   "صداهای سیستم (آفلاین)"
+  ],
+  [
+   "Automatic (Windows default)",
+   "خودکار (پیش‌فرض سیستم)"
+  ],
+  [
+   "Privacy: with OpenAI voices, the text you read aloud is sent to OpenAI using your OpenAI key (add it under Provider). Windows voices keep everything on this PC.",
+   "حریم خصوصی: با صداهای OpenAI، متن خوانده‌شده با کلید OpenAI شما به OpenAI ارسال می‌شود (آن را در بخش سرویس‌دهنده وارد کنید). صداهای سیستم همه چیز را روی این رایانه نگه می‌دارند."
+  ],
+  [
+   "Privacy: with Gemini voices, the text you read aloud is sent to Google using your Gemini key (add it under Provider). Windows voices keep everything on this PC.",
+   "حریم خصوصی: با صداهای Gemini، متن خوانده‌شده با کلید Gemini شما به Google ارسال می‌شود (آن را در بخش سرویس‌دهنده وارد کنید). صداهای سیستم همه چیز را روی این رایانه نگه می‌دارند."
+  ],
+  [
+   "With Windows voices, text in another script, such as Russian, Arabic or Chinese, switches to a matching voice when one is installed. Press the shortcut again or Esc to stop.",
+   "با صداهای سیستم، متن‌های با الفبای دیگر (مانند روسی، عربی یا چینی) در صورت نصب بودن صدای متناظر، به آن صدا منتقل می‌شوند. برای توقف دوباره میانبر یا Esc را بزنید."
+  ],
+  [
+   "Text recognition is not available. Add a language with text recognition in Windows Settings, Time & language.",
+   "تشخیص متن روی این رایانه در دسترس نیست."
+  ],
+  [
+   "Microphone access is blocked. Check Windows Settings, Privacy, Microphone.",
+   "دسترسی به میکروفون مسدود است. Orbit را در System Settings، Privacy & Security، Microphone روشن کنید."
+  ],
+  [
+   "No Windows voice available.",
+   "هیچ صدای سیستمی در دسترس نیست."
+  ],
+  [
+   "The key is optional. It is encrypted by Windows and sent only to this server. When you run an action, the selected text goes to the same server.",
+   "کلید اختیاری است؛ در دسته‌کلید (Keychain) شما نگه‌داری و فقط به همین سرور ارسال می‌شود. هنگام اجرای هر اقدام، متن انتخاب‌شده به همین سرور فرستاده می‌شود."
+  ],
+  [
+   "Asks GitHub for a newer version and downloads it in the background. Sends no data. You choose when to restart",
+   "از GitHub نسخه جدیدتر را می‌پرسد و پیوند آن را نشان می‌دهد. هیچ داده‌ای ارسال نمی‌کند"
+  ],
+  [
+   "- Orbit checks GitHub for a newer version at startup and daily and downloads it in the background. It sends no data, asks before restarting, and you can turn it off in Settings.",
+   "- Orbit هنگام شروع و به‌صورت روزانه نسخه جدیدتر را در GitHub بررسی می‌کند و پیوند آن را نشان می‌دهد. هیچ داده‌ای ارسال نمی‌شود و می‌توانید آن را در تنظیمات خاموش کنید."
+  ],
+  [
+   "Keys to press, for example Ctrl+Shift+T or Win+D",
+   "کلیدهایی که فشرده می‌شوند، مثلاً Command+Shift+T یا Control+Up"
+  ],
+  [
+   "Enter keys such as Ctrl+Shift+T or Win+D.",
+   "کلیدهایی مثل Command+Shift+T یا Control+Up وارد کنید."
+  ],
+  [
+   "Alt + Right-click",
+   "Option + کلیک راست"
+  ],
+  [
+   "Ctrl + Right-click",
+   "Control + کلیک راست"
+  ],
+  [
+   "Off by default. Stored only on this PC, deleted after 7 days",
+   "به‌طور پیش‌فرض خاموش است. فقط روی این رایانه ذخیره و پس از ۷ روز حذف می‌شود"
+  ],
+  [
+   "Bring your own key. It stays on this PC.",
+   "کلید اختصاصی خود را وارد کنید؛ روی همین رایانه می‌ماند."
+  ],
+  [
+   "Ollama is not running, or not installed on this PC. Start it, or get it from ollama.com.",
+   "Ollama اجرا نشده یا روی این رایانه نصب نیست. آن را اجرا کنید یا از ollama.com بگیرید."
+  ],
+  [
+   "Runs on this PC through Ollama (127.0.0.1:11434). Nothing leaves your computer.",
+   "از طریق Ollama (127.0.0.1:11434) روی همین رایانه اجرا می‌شود و هیچ داده‌ای از سیستم خارج نمی‌شود."
+  ],
+  [
+   "History is opt-in and currently off. Turn on Keep history in General to save results on this PC.",
+   "تاریخچه اختیاری است و در حال حاضر خاموش است. برای ذخیره نتایج روی این رایانه، «نگهداری تاریخچه» را در بخش عمومی روشن کنید."
+  ],
+  [
+   "Esc closes · Ctrl+Alt+V replaces your selection",
+   "Esc برای بستن · Control+Option+V جایگزین متن انتخاب‌شده می‌کند"
+  ],
+  [
+   "- The selected text is sent to the AI provider you choose in Settings (Anthropic, Google Gemini or OpenAI; with Ollama it stays on this PC). Their own terms and privacy policy apply.",
+   "- متن انتخاب‌شده به سرویس‌دهنده هوش مصنوعی منتخب شما در تنظیمات ارسال می‌شود (Anthropic، Google Gemini یا OpenAI؛ با Ollama روی همین رایانه می‌ماند). قوانین و سیاست حریم خصوصی همان سرویس‌دهنده اعمال می‌شود."
+  ],
+  [
+   "- To read your selection, Orbit briefly copies it with Ctrl+C and then restores your clipboard. A clipboard manager may record that copy.",
+   "- برای خواندن متن انتخاب‌شده، Orbit آن را لحظه‌ای با Command+C کپی کرده و سپس کلیپ‌بورد شما را به حالت قبل بازمی‌گرداند. یک مدیر کلیپ‌بورد ممکن است آن کپی را ثبت کند."
+  ],
+  [
+   "- Your API key is stored encrypted on this PC and is only sent to the provider.",
+   "- کلید API شما به‌صورت رمزنگاری‌شده روی این رایانه ذخیره می‌شود و فقط به سرویس‌دهنده ارسال می‌گردد."
+  ],
+  [
+   "Open Settings from the tray icon to add your API key.",
+   "برای افزودن کلید API، تنظیمات را از آیکون نوار منو باز کنید."
+  ],
+  [
+   "The answer streams in next to your pointer. Press Ctrl+Alt+C to copy it, Ctrl+Alt+V to replace your selection, or Esc to close it.",
+   "پاسخ به‌صورت زنده کنار نشانگر شما نمایش داده می‌شود. Control+Option+C کپی می‌کند، Control+Option+V جایگزین متن انتخاب‌شده می‌شود و Esc آن را می‌بندد."
+  ],
+  [
+   "Press Ctrl+Alt+F under an answer to type a question about it, such as \"shorter\" or \"explain it simpler\", then press Enter. The new answer replaces the old one. Esc closes just the input.",
+   "زیر پاسخ Control+Option+F را بزنید تا پرسشی درباره آن بنویسید (مثلاً «کوتاه‌تر» یا «ساده‌تر توضیح بده») و Enter را فشار دهید. پاسخ جدید جایگزین قبلی می‌شود. Esc فقط کادر ورودی را می‌بندد."
+  ],
+  [
+   "While Popup follows pointer is on, the answer box moves with your pointer, so use its shortcuts instead of clicking: Ctrl+Alt+C copies and closes, Ctrl+Alt+F asks a follow-up. Turn the option off in Settings to keep the box where it appeared. A long answer stops following by itself so you can scroll it.",
+   "تا زمانی که گزینه «پنجره نتیجه دنبال نشانگر برود» روشن است، کادر پاسخ با نشانگر شما حرکت می‌کند؛ پس به‌جای کلیک از میانبرهای آن استفاده کنید: Control+Option+C کپی و بسته شدن، Control+Option+F پرسش تکمیلی. برای ثابت ماندن کادر در محل اولیه، این گزینه را در تنظیمات خاموش کنید. پاسخ‌های طولانی خودبه‌خود از دنبال کردن می‌ایستند تا بتوانید اسکرول کنید."
+  ],
+  [
+   "Ctrl+Alt+C copies the answer, Ctrl+Alt+V replaces your selection with it, Ctrl+Alt+D or Esc closes it, and Ctrl+Alt+S opens Settings after an error. Esc works at any time before the box closes by itself.",
+   "Control+Option+C پاسخ را کپی می‌کند، Control+Option+V متن انتخاب‌شده را با آن جایگزین می‌کند، Control+Option+D یا Esc آن را می‌بندد و Control+Option+S پس از خطا تنظیمات را باز می‌کند. Esc پیش از بسته شدن خودکار کادر همیشه کار می‌کند."
+  ],
+  [
+   "Orbit lives in the tray",
+   "Orbit در نوار منو قرار دارد"
+  ],
+  [
+   "Orbit runs quietly in the background. Double-click its icon in the tray to open Settings, or right-click it for the menu: Open chat, Show tutorial, Quit Orbit and more. It checks for updates by itself and asks before restarting.",
+   "Orbit به‌آرامی در پس‌زمینه اجرا می‌شود. برای باز کردن منو روی آیکون آن در نوار منو کلیک کنید: تنظیمات، باز کردن گفت‌وگو، نمایش آموزش، خروج از Orbit و موارد دیگر. به‌طور خودکار به‌روزرسانی‌ها را بررسی می‌کند و پیوند نسخه جدید را نشان می‌دهد."
+  ],
+  [
+   "Open Settings, AI provider, and paste a key from Google Gemini, Anthropic or OpenAI. Or choose Ollama to run a model on your PC, with no key.",
+   "تنظیمات و سپس «سرویس‌دهنده هوش مصنوعی» را باز کنید و کلیدی از Google Gemini، Anthropic یا OpenAI وارد نمایید. یا Ollama را برای اجرای مدل روی رایانه خودتان و بدون کلید انتخاب کنید."
+  ],
+  [
+   "This address is not on this PC: the selected text goes over the network to that machine. Use only a server you trust.",
+   "این نشانی روی همین رایانه نیست: متن انتخاب‌شده از طریق شبکه به آن دستگاه ارسال می‌شود. فقط از سروری استفاده کنید که به آن اعتماد دارید."
+  ],
+  [
+   "{n} saved on this PC",
+   "{n} مورد روی این رایانه ذخیره شده"
+  ],
+  [
+   "Select text first, then hold {key} and say \"make this shorter\" or \"translate it\". Orbit works on your selection, and Ctrl+Alt+V pastes the answer over it. Turn on Read voice answers aloud in Settings to hear the answer too.",
+   "ابتدا متن را انتخاب کنید، سپس {key} را نگه دارید و بگویید «کوتاه‌ترش کن» یا «ترجمه‌اش کن». Orbit روی متن انتخاب‌شده کار می‌کند و Control+Option+V پاسخ را جایگزین آن می‌نماید. برای شنیدن پاسخ نیز «خواندن پاسخ‌های صوتی با صدای بلند» را در تنظیمات روشن کنید."
+  ],
+  [
+   "Optional and off by default. Turn it on in Settings, then hold {key} and say a task, such as \"open Notepad\". Orbit shows a plan, you approve it once, then it uses your real mouse and keyboard. Every step sends a screenshot to Google Gemini. Esc stops it.",
+   "اختیاری و به‌طور پیش‌فرض خاموش است. آن را در تنظیمات روشن کنید، سپس {key} را نگه دارید و کاری مانند «open TextEdit» بگویید. Orbit برنامه‌ای نشان می‌دهد که یک‌بار تأیید می‌کنید و سپس از ماوس و صفحه‌کلید واقعی شما استفاده می‌نماید. در هر مرحله یک اسکرین‌شات به Google Gemini فرستاده می‌شود. Esc آن را متوقف می‌کند."
+  ],
+  [
+   "Orbit needs the Accessibility permission",
+   "Orbit به مجوز Accessibility نیاز دارد"
+  ],
+  [
+   "With it Orbit reads the text you select, only when you ask, and pastes the answer when you press the replace shortcut. Turn on Orbit in System Settings, Privacy & Security, Accessibility.",
+   "با این مجوز، Orbit متن انتخاب‌شده را فقط وقتی شما بخواهید می‌خواند و با زدن میانبر جایگزینی، پاسخ را جای‌گذاری می‌کند. Orbit را در System Settings، Privacy & Security، Accessibility روشن کنید."
+  ],
+  [
+   "If Orbit is already on in the list, remove it with the minus button and add it again. macOS can ask for this after an update.",
+   "اگر Orbit از قبل در فهرست روشن است، آن را با دکمه منها حذف و دوباره اضافه کنید. macOS ممکن است پس از به‌روزرسانی این را بخواهد."
+  ],
+  [
+   "Orbit needs the Screen Recording permission. Turn on Orbit in System Settings, Privacy & Security, Screen Recording, then open Orbit again.",
+   "Orbit به مجوز Screen Recording نیاز دارد. Orbit را در System Settings، Privacy & Security، Screen Recording روشن کنید و سپس Orbit را دوباره باز کنید."
+  ],
+  [
+   "Open System Settings",
+   "باز کردن System Settings"
+  ]
+ ],
+ "tr": [
+  [
+   "System follows Windows",
+   "Sistem seçeneği macOS temasını kullanır"
+  ],
+  [
+   "Start with Windows",
+   "Oturum açıldığında başlat"
+  ],
+  [
+   "The key is encrypted by Windows and sent only to",
+   "Anahtarınız anahtarlıkta saklanır. Anahtarın gönderildiği tek sağlayıcı:"
+  ],
+  [
+   "Read any selection aloud with a natural neural voice (Gemini or OpenAI), or a Windows voice.",
+   "Seçili metni doğal bir yapay zekâ sesiyle (Gemini veya OpenAI) ya da bir sistem sesiyle dinleyin."
+  ],
+  [
+   "Windows voices (offline)",
+   "Sistem sesleri (çevrimdışı)"
+  ],
+  [
+   "Automatic (Windows default)",
+   "Otomatik (sistem varsayılanı)"
+  ],
+  [
+   "Privacy: with OpenAI voices, the text you read aloud is sent to OpenAI using your OpenAI key (add it under Provider). Windows voices keep everything on this PC.",
+   "Gizlilik: OpenAI seslerini kullandığınızda sesli okunacak metin, OpenAI anahtarınızla OpenAI’a gönderilir. Anahtarınızı Sağlayıcı bölümünden ekleyin. Sistem seslerinde tüm veriler bu bilgisayarda kalır."
+  ],
+  [
+   "Privacy: with Gemini voices, the text you read aloud is sent to Google using your Gemini key (add it under Provider). Windows voices keep everything on this PC.",
+   "Gizlilik: Gemini seslerini kullandığınızda sesli okunacak metin, Gemini anahtarınızla Google’a gönderilir. Anahtarınızı Sağlayıcı bölümünden ekleyin. Sistem seslerinde tüm veriler bu bilgisayarda kalır."
+  ],
+  [
+   "With Windows voices, text in another script, such as Russian, Arabic or Chinese, switches to a matching voice when one is installed. Press the shortcut again or Esc to stop.",
+   "Sistem seslerini kullanırken Rusça, Arapça veya Çince gibi farklı bir yazı sistemiyle yazılmış metinler için uygun bir ses yüklüyse o sese geçilir. Durdurmak için kısayola tekrar basın veya Esc’ye basın."
+  ],
+  [
+   "Text recognition is not available. Add a language with text recognition in Windows Settings, Time & language.",
+   "Metin tanıma bu bilgisayarda kullanılamıyor."
+  ],
+  [
+   "Microphone access is blocked. Check Windows Settings, Privacy, Microphone.",
+   "Mikrofon erişimi engellendi. Sistem Ayarları, Gizlilik ve Güvenlik, Mikrofon bölümünden Orbit’i açın."
+  ],
+  [
+   "No Windows voice available.",
+   "Kullanılabilir sistem sesi yok."
+  ],
+  [
+   "The key is optional. It is encrypted by Windows and sent only to this server. When you run an action, the selected text goes to the same server.",
+   "Anahtar isteğe bağlıdır. Anahtarlıkta saklanır ve yalnızca bu sunucuya gönderilir. Bir işlem başlattığınızda seçili metin de aynı sunucuya gönderilir."
+  ],
+  [
+   "Asks GitHub for a newer version and downloads it in the background. Sends no data. You choose when to restart",
+   "GitHub’da yeni sürüm olup olmadığını kontrol eder ve varsa bağlantısını gösterir. Veri göndermez"
+  ],
+  [
+   "- Orbit checks GitHub for a newer version at startup and daily and downloads it in the background. It sends no data, asks before restarting, and you can turn it off in Settings.",
+   "- Orbit açılışta ve günde bir kez GitHub’da yeni sürüm olup olmadığını kontrol eder ve varsa bağlantısını gösterir. Veri göndermez. Bu özelliği Ayarlar’dan kapatabilirsiniz."
+  ],
+  [
+   "Keys to press, for example Ctrl+Shift+T or Win+D",
+   "Basılacak tuşlar, örneğin Command+Shift+T veya Control+Up"
+  ],
+  [
+   "Enter keys such as Ctrl+Shift+T or Win+D.",
+   "Command+Shift+T veya Control+Up gibi tuşlar girin."
+  ],
+  [
+   "Alt + Right-click",
+   "Option + sağ tıklama"
+  ],
+  [
+   "Ctrl + Right-click",
+   "Control + sağ tıklama"
+  ],
+  [
+   "Off by default. Stored only on this PC, deleted after 7 days",
+   "Varsayılan olarak kapalıdır. Geçmiş yalnızca bu bilgisayarda saklanır ve 7 gün sonra silinir"
+  ],
+  [
+   "Bring your own key. It stays on this PC.",
+   "Kendi API anahtarınızı girin. Anahtarınız bu bilgisayarda saklanır."
+  ],
+  [
+   "Ollama is not running, or not installed on this PC. Start it, or get it from ollama.com.",
+   "Ollama çalışmıyor veya bu bilgisayarda kurulu değil. Başlatın ya da ollama.com adresinden indirin."
+  ],
+  [
+   "Runs on this PC through Ollama (127.0.0.1:11434). Nothing leaves your computer.",
+   "Ollama üzerinden bu bilgisayarda çalışır (127.0.0.1:11434). Bilgisayarınızdan dışarı veri gönderilmez."
+  ],
+  [
+   "History is opt-in and currently off. Turn on Keep history in General to save results on this PC.",
+   "Geçmiş şu anda kapalı. Sonuçları bu bilgisayara kaydetmek için Genel bölümünde Geçmişi sakla seçeneğini açın."
+  ],
+  [
+   "Esc closes · Ctrl+Alt+V replaces your selection",
+   "Esc ile kapat · Control+Option+V ile seçili metni değiştir"
+  ],
+  [
+   "- The selected text is sent to the AI provider you choose in Settings (Anthropic, Google Gemini or OpenAI; with Ollama it stays on this PC). Their own terms and privacy policy apply.",
+   "- Seçili metin Ayarlar’da seçtiğiniz yapay zekâ sağlayıcısına (Anthropic, Google Gemini veya OpenAI) gönderilir. Ollama kullanıyorsanız metin bu bilgisayarda kalır. Sağlayıcının kendi koşulları ve gizlilik politikası geçerlidir."
+  ],
+  [
+   "- To read your selection, Orbit briefly copies it with Ctrl+C and then restores your clipboard. A clipboard manager may record that copy.",
+   "- Orbit, seçili metni okumak için Command+C ile kısa süreliğine kopyalar ve ardından panonun önceki içeriğini geri yükler. Bir pano yöneticisi bu kopyayı kaydedebilir."
+  ],
+  [
+   "- Your API key is stored encrypted on this PC and is only sent to the provider.",
+   "- API anahtarınız bu bilgisayarda şifreli olarak saklanır ve yalnızca sağlayıcıya gönderilir."
+  ],
+  [
+   "Open Settings from the tray icon to add your API key.",
+   "API anahtarınızı eklemek için menü çubuğundaki simgeden Ayarlar’ı açın."
+  ],
+  [
+   "The answer streams in next to your pointer. Press Ctrl+Alt+C to copy it, Ctrl+Alt+V to replace your selection, or Esc to close it.",
+   "Yanıt yazıldıkça imlecinizin yanında görünür. Kopyalamak için Control+Option+C, seçili metnin yerine yapıştırmak için Control+Option+V, kapatmak için Esc tuşlarına basın."
+  ],
+  [
+   "Press Ctrl+Alt+F under an answer to type a question about it, such as \"shorter\" or \"explain it simpler\", then press Enter. The new answer replaces the old one. Esc closes just the input.",
+   "Yanıtın altında Control+Option+F tuşlarına basıp “kısalt” veya “daha basit anlat” gibi bir istek yazın ve Enter’a basın. Yeni yanıt eskisinin yerini alır. Esc yalnızca giriş alanını kapatır."
+  ],
+  [
+   "While Popup follows pointer is on, the answer box moves with your pointer, so use its shortcuts instead of clicking: Ctrl+Alt+C copies and closes, Ctrl+Alt+F asks a follow-up. Turn the option off in Settings to keep the box where it appeared. A long answer stops following by itself so you can scroll it.",
+   "“Açılır pencere imleci izlesin” açıkken yanıt kutusu imlecinizle birlikte hareket eder. Bu yüzden kısayolları kullanın. Control+Option+C yanıtı kopyalayıp kutuyu kapatır. Control+Option+F ile devam sorusu sorabilirsiniz. Kutunun açıldığı yerde kalması için bu seçeneği Ayarlar’dan kapatın. Uzun yanıtları kaydırarak okuyabilmeniz için kutu kendiliğinden sabitlenir."
+  ],
+  [
+   "Ctrl+Alt+C copies the answer, Ctrl+Alt+V replaces your selection with it, Ctrl+Alt+D or Esc closes it, and Ctrl+Alt+S opens Settings after an error. Esc works at any time before the box closes by itself.",
+   "Control+Option+C yanıtı kopyalar, Control+Option+V seçili metnin yerine yapıştırır. Control+Option+D veya Esc kutuyu kapatır. Hata oluşursa Control+Option+S Ayarlar’ı açar. Kutu kendiliğinden kapanana kadar istediğiniz an Esc’ye basabilirsiniz."
+  ],
+  [
+   "Orbit lives in the tray",
+   "Orbit menü çubuğunda çalışır"
+  ],
+  [
+   "Orbit runs quietly in the background. Double-click its icon in the tray to open Settings, or right-click it for the menu: Open chat, Show tutorial, Quit Orbit and more. It checks for updates by itself and asks before restarting.",
+   "Orbit arka planda sessizce çalışır. Menüyü açmak için menü çubuğundaki simgesine tıklayın: Ayarlar, Sohbeti aç, Tanıtımı göster, Orbit’ten çık ve diğerleri. Orbit güncellemeleri otomatik olarak denetler ve yeni sürümün bağlantısını gösterir."
+  ],
+  [
+   "Open Settings, AI provider, and paste a key from Google Gemini, Anthropic or OpenAI. Or choose Ollama to run a model on your PC, with no key.",
+   "Ayarlar’da Yapay zekâ sağlayıcısı bölümünü açıp Google Gemini, Anthropic veya OpenAI anahtarınızı yapıştırın. Bilgisayarınızda anahtar gerektirmeyen bir model çalıştırmak için Ollama’yı seçin."
+  ],
+  [
+   "This address is not on this PC: the selected text goes over the network to that machine. Use only a server you trust.",
+   "Bu adres başka bir bilgisayara ait. Seçili metin ağ üzerinden o bilgisayara gönderilir. Yalnızca güvendiğiniz bir sunucu kullanın."
+  ],
+  [
+   "{n} saved on this PC",
+   "Bu bilgisayarda {n} kayıt var"
+  ],
+  [
+   "Select text first, then hold {key} and say \"make this shorter\" or \"translate it\". Orbit works on your selection, and Ctrl+Alt+V pastes the answer over it. Turn on Read voice answers aloud in Settings to hear the answer too.",
+   "Önce metni seçin, ardından {key} kısayolunu basılı tutup “bunu kısalt” veya “çevir” deyin. Orbit seçili metni işler. Control+Option+V yanıtı seçili metnin yerine yapıştırır. Yanıtı dinlemek için Ayarlar’da “Sesli komutların yanıtlarını sesli oku” seçeneğini açın."
+  ],
+  [
+   "Optional and off by default. Turn it on in Settings, then hold {key} and say a task, such as \"open Notepad\". Orbit shows a plan, you approve it once, then it uses your real mouse and keyboard. Every step sends a screenshot to Google Gemini. Esc stops it.",
+   "İsteğe bağlıdır ve varsayılan olarak kapalıdır. Ayarlar’dan açın, ardından {key} kısayolunu basılı tutup “TextEdit’i aç” gibi bir görev söyleyin. Orbit bir plan gösterir. Planı bir kez onayladığınızda farenizi ve klavyenizi doğrudan kullanır. Her adımda Google Gemini’ye bir ekran görüntüsü gönderilir. Esc ile durdurabilirsiniz."
+  ],
+  [
+   "Orbit needs the Accessibility permission",
+   "Orbit’in Erişilebilirlik iznine ihtiyacı var"
+  ],
+  [
+   "With it Orbit reads the text you select, only when you ask, and pastes the answer when you press the replace shortcut. Turn on Orbit in System Settings, Privacy & Security, Accessibility.",
+   "Bu izinle Orbit, yalnızca siz istediğinizde seçtiğiniz metni okur ve değiştirme kısayoluna bastığınızda yanıtı yapıştırır. Sistem Ayarları, Gizlilik ve Güvenlik, Erişilebilirlik bölümünden Orbit’i açın."
+  ],
+  [
+   "If Orbit is already on in the list, remove it with the minus button and add it again. macOS can ask for this after an update.",
+   "Orbit listede zaten açıksa eksi düğmesiyle kaldırıp yeniden ekleyin. macOS bunu bir güncellemeden sonra isteyebilir."
+  ],
+  [
+   "Orbit needs the Screen Recording permission. Turn on Orbit in System Settings, Privacy & Security, Screen Recording, then open Orbit again.",
+   "Orbit’in Ekran Kaydı iznine ihtiyacı var. Sistem Ayarları, Gizlilik ve Güvenlik, Ekran Kaydı bölümünden Orbit’i açın, ardından Orbit’i yeniden başlatın."
+  ],
+  [
+   "Open System Settings",
+   "Sistem Ayarları’nı aç"
+  ]
+ ],
+ "zh": [
+  [
+   "System follows Windows",
+   "“系统”跟随 macOS 的设置"
+  ],
+  [
+   "Start with Windows",
+   "登录时启动"
+  ],
+  [
+   "The key is encrypted by Windows and sent only to",
+   "密钥保存在你的钥匙串中，只发送给"
+  ],
+  [
+   "Read any selection aloud with a natural neural voice (Gemini or OpenAI), or a Windows voice.",
+   "用自然的神经网络语音（Gemini 或 OpenAI）或系统语音朗读任何选中的文本。"
+  ],
+  [
+   "Windows voices (offline)",
+   "系统语音（离线）"
+  ],
+  [
+   "Automatic (Windows default)",
+   "自动（系统默认）"
+  ],
+  [
+   "Privacy: with OpenAI voices, the text you read aloud is sent to OpenAI using your OpenAI key (add it under Provider). Windows voices keep everything on this PC.",
+   "隐私：使用 OpenAI 语音时，你朗读的文本会通过你的 OpenAI 密钥发送给 OpenAI（在“提供商”中添加密钥）。系统语音的所有内容都留在这台电脑上。"
+  ],
+  [
+   "Privacy: with Gemini voices, the text you read aloud is sent to Google using your Gemini key (add it under Provider). Windows voices keep everything on this PC.",
+   "隐私：使用 Gemini 语音时，你朗读的文本会通过你的 Gemini 密钥发送给 Google（在“提供商”中添加密钥）。系统语音的所有内容都留在这台电脑上。"
+  ],
+  [
+   "With Windows voices, text in another script, such as Russian, Arabic or Chinese, switches to a matching voice when one is installed. Press the shortcut again or Esc to stop.",
+   "使用系统语音时，其他文字（如俄文、阿拉伯文或中文）会在已安装对应语音时自动切换。再按一次快捷键或按 Esc 停止。"
+  ],
+  [
+   "Text recognition is not available. Add a language with text recognition in Windows Settings, Time & language.",
+   "这台电脑上无法使用文字识别。"
+  ],
+  [
+   "Microphone access is blocked. Check Windows Settings, Privacy, Microphone.",
+   "麦克风访问被阻止。请在“系统设置”的“隐私与安全性”、“麦克风”中打开 Orbit。"
+  ],
+  [
+   "No Windows voice available.",
+   "没有可用的系统语音。"
+  ],
+  [
+   "The key is optional. It is encrypted by Windows and sent only to this server. When you run an action, the selected text goes to the same server.",
+   "密钥是可选的。它保存在你的钥匙串中，只发送给这个服务器。运行操作时，所选文本也会发送给同一服务器。"
+  ],
+  [
+   "Asks GitHub for a newer version and downloads it in the background. Sends no data. You choose when to restart",
+   "向 GitHub 查询新版本并显示链接。不发送任何数据"
+  ],
+  [
+   "- Orbit checks GitHub for a newer version at startup and daily and downloads it in the background. It sends no data, asks before restarting, and you can turn it off in Settings.",
+   "- Orbit 会在启动时和每天检查 GitHub 上是否有新版本，并显示链接。它不发送任何数据，你也可以在设置中关闭此功能。"
+  ],
+  [
+   "Keys to press, for example Ctrl+Shift+T or Win+D",
+   "要按下的按键，例如 Command+Shift+T 或 Control+Up"
+  ],
+  [
+   "Enter keys such as Ctrl+Shift+T or Win+D.",
+   "请输入按键，例如 Command+Shift+T 或 Control+Up。"
+  ],
+  [
+   "Alt + Right-click",
+   "Option + 右键单击"
+  ],
+  [
+   "Ctrl + Right-click",
+   "Control + 右键单击"
+  ],
+  [
+   "Off by default. Stored only on this PC, deleted after 7 days",
+   "默认关闭。仅保存在这台电脑上，7 天后删除"
+  ],
+  [
+   "Bring your own key. It stays on this PC.",
+   "使用你自己的密钥。它只保存在这台电脑上。"
+  ],
+  [
+   "Ollama is not running, or not installed on this PC. Start it, or get it from ollama.com.",
+   "Ollama 未运行，或未安装在这台电脑上。请启动它，或从 ollama.com 获取。"
+  ],
+  [
+   "Runs on this PC through Ollama (127.0.0.1:11434). Nothing leaves your computer.",
+   "通过 Ollama 在这台电脑上运行（127.0.0.1:11434）。任何数据都不会离开你的电脑。"
+  ],
+  [
+   "History is opt-in and currently off. Turn on Keep history in General to save results on this PC.",
+   "历史记录需要手动开启，目前为关闭状态。在“常规”中打开“保留历史记录”即可在这台电脑上保存结果。"
+  ],
+  [
+   "Esc closes · Ctrl+Alt+V replaces your selection",
+   "按 Esc 关闭 · Control+Option+V 替换你的选择"
+  ],
+  [
+   "- The selected text is sent to the AI provider you choose in Settings (Anthropic, Google Gemini or OpenAI; with Ollama it stays on this PC). Their own terms and privacy policy apply.",
+   "- 选中的文本会发送给你在设置中选择的 AI 提供商（Anthropic、Google Gemini 或 OpenAI；使用 Ollama 时文本留在这台电脑上）。适用它们各自的条款和隐私政策。"
+  ],
+  [
+   "- To read your selection, Orbit briefly copies it with Ctrl+C and then restores your clipboard. A clipboard manager may record that copy.",
+   "- 为了读取你的选择，Orbit 会用 Command+C 短暂复制它，然后恢复你的剪贴板。剪贴板管理器可能会记录这次复制。"
+  ],
+  [
+   "- Your API key is stored encrypted on this PC and is only sent to the provider.",
+   "- 你的 API 密钥加密保存在这台电脑上，只会发送给提供商。"
+  ],
+  [
+   "Open Settings from the tray icon to add your API key.",
+   "从菜单栏图标打开设置以添加你的 API 密钥。"
+  ],
+  [
+   "The answer streams in next to your pointer. Press Ctrl+Alt+C to copy it, Ctrl+Alt+V to replace your selection, or Esc to close it.",
+   "回答会在你的指针旁逐步显示。按 Control+Option+C 复制，按 Control+Option+V 替换你的选择，或按 Esc 关闭。"
+  ],
+  [
+   "Press Ctrl+Alt+F under an answer to type a question about it, such as \"shorter\" or \"explain it simpler\", then press Enter. The new answer replaces the old one. Esc closes just the input.",
+   "在回答下按 Control+Option+F，输入关于它的问题，例如“更短一些”或“解释得更简单”，然后按 Enter。新回答会替换旧回答。Esc 只关闭输入框。"
+  ],
+  [
+   "While Popup follows pointer is on, the answer box moves with your pointer, so use its shortcuts instead of clicking: Ctrl+Alt+C copies and closes, Ctrl+Alt+F asks a follow-up. Turn the option off in Settings to keep the box where it appeared. A long answer stops following by itself so you can scroll it.",
+   "开启“弹窗跟随指针”时，回答框会随指针移动，所以请使用它的快捷键而不是单击：Control+Option+C 复制并关闭，Control+Option+F 追问。在设置中关闭此选项，回答框就会停留在出现的位置。较长的回答会自动停止跟随，方便你滚动阅读。"
+  ],
+  [
+   "Ctrl+Alt+C copies the answer, Ctrl+Alt+V replaces your selection with it, Ctrl+Alt+D or Esc closes it, and Ctrl+Alt+S opens Settings after an error. Esc works at any time before the box closes by itself.",
+   "Control+Option+C 复制回答，Control+Option+V 用它替换你的选择，Control+Option+D 或 Esc 关闭它，出错后 Control+Option+S 打开设置。在结果框自动关闭前，Esc 随时可用。"
+  ],
+  [
+   "Orbit lives in the tray",
+   "Orbit 在菜单栏中运行"
+  ],
+  [
+   "Orbit runs quietly in the background. Double-click its icon in the tray to open Settings, or right-click it for the menu: Open chat, Show tutorial, Quit Orbit and more. It checks for updates by itself and asks before restarting.",
+   "Orbit 在后台安静地运行。单击菜单栏中的图标打开菜单：设置、打开聊天、显示教程、退出 Orbit 等。它会自动检查更新，并显示新版本的链接。"
+  ],
+  [
+   "Open Settings, AI provider, and paste a key from Google Gemini, Anthropic or OpenAI. Or choose Ollama to run a model on your PC, with no key.",
+   "打开设置中的“AI 提供商”，粘贴来自 Google Gemini、Anthropic 或 OpenAI 的密钥。或者选择 Ollama，在你的电脑上运行模型，无需密钥。"
+  ],
+  [
+   "This address is not on this PC: the selected text goes over the network to that machine. Use only a server you trust.",
+   "此地址不在这台电脑上：选中的文本会通过网络发送到那台机器。请只使用你信任的服务器。"
+  ],
+  [
+   "{n} saved on this PC",
+   "已在这台电脑上保存 {n} 条"
+  ],
+  [
+   "Select text first, then hold {key} and say \"make this shorter\" or \"translate it\". Orbit works on your selection, and Ctrl+Alt+V pastes the answer over it. Turn on Read voice answers aloud in Settings to hear the answer too.",
+   "先选中文本，然后按住 {key} 并说“改短一点”或“翻译它”。Orbit 会处理你的选择，Control+Option+V 会用回答覆盖它。在设置中打开“朗读语音回答”还能听到回答。"
+  ],
+  [
+   "Optional and off by default. Turn it on in Settings, then hold {key} and say a task, such as \"open Notepad\". Orbit shows a plan, you approve it once, then it uses your real mouse and keyboard. Every step sends a screenshot to Google Gemini. Esc stops it.",
+   "可选且默认关闭。在设置中打开它，然后按住 {key} 并说出任务，例如“打开 TextEdit”。Orbit 会显示计划，你确认一次后，它就使用你真实的鼠标和键盘。每一步都会把截图发送给 Google Gemini。Esc 随时停止。"
+  ],
+  [
+   "Orbit needs the Accessibility permission",
+   "Orbit 需要“辅助功能”权限"
+  ],
+  [
+   "With it Orbit reads the text you select, only when you ask, and pastes the answer when you press the replace shortcut. Turn on Orbit in System Settings, Privacy & Security, Accessibility.",
+   "有了它，Orbit 仅在你要求时读取你选中的文本，并在你按下替换快捷键时粘贴回答。请在“系统设置”的“隐私与安全性”、“辅助功能”中打开 Orbit。"
+  ],
+  [
+   "If Orbit is already on in the list, remove it with the minus button and add it again. macOS can ask for this after an update.",
+   "如果 Orbit 在列表中已经打开，请用减号按钮将其移除，然后重新添加。macOS 在更新后可能会要求这样做。"
+  ],
+  [
+   "Orbit needs the Screen Recording permission. Turn on Orbit in System Settings, Privacy & Security, Screen Recording, then open Orbit again.",
+   "Orbit 需要“屏幕录制”权限。请在“系统设置”的“隐私与安全性”、“屏幕录制”中打开 Orbit，然后重新打开 Orbit。"
+  ],
+  [
+   "Open System Settings",
+   "打开系统设置"
+  ]
+ ]
+}

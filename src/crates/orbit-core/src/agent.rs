@@ -1,4 +1,5 @@
 //! Pure parts of the experimental computer-use agent. Ported from `agent/core.ts`.
+use crate::system::System;
 use regex::Regex;
 use serde_json::Value;
 use std::collections::HashSet;
@@ -107,15 +108,43 @@ const KEY_NAMES: [&str; 14] = [
 ];
 const MODS: [&str; 4] = ["ctrl", "alt", "shift", "win"];
 
+/// The Command shortcuts the agent may press on the Mac: edit, find, open, save, a new tab or window, move, Spotlight.
+/// A list of what is allowed, so quitting (Q), closing (W), logging out, locking, force quitting, emptying the Bin and
+/// whatever a later macOS adds stay the user's call. D is out too: it answers "Don't Save" in a save dialog.
+const MAC_CMD: [&str; 25] = [
+    "a", "b", "c", "f", "g", "i", "k", "l", "n", "o", "p", "r", "s", "t", "u", "v", "x", "z",
+    "enter", "space", "up", "down", "left", "right", "tab",
+];
+const MAC_CMD_SHIFT: [&str; 11] = [
+    "g", "n", "s", "t", "v", "z", "up", "down", "left", "right", "tab",
+];
+
 /// A key combo like "ctrl+t" or "enter", checked; None if it is not one the helper can press. Alt+F4 and every
-/// Windows-key combo except "win" and "win+d" are refused.
+/// Windows-key combo except "win" and "win+d" are refused; on the Mac, every Command combo outside its list.
+/// The Command key is "win" in the result, as everywhere below this function.
 pub fn normalize_combo(raw: &str) -> Option<String> {
+    normalize_combo_on(raw, System::HERE)
+}
+
+fn normalize_combo_on(raw: &str, system: System) -> Option<String> {
+    if system == System::Mac {
+        let combo = parse_combo(raw, system)?;
+        let (mods, key) = combo.rsplit_once('+').unwrap_or(("", &combo));
+        let mut mods: Vec<&str> = mods.split('+').filter(|m| !m.is_empty()).collect();
+        mods.sort_unstable();
+        let ok = match mods[..] {
+            ["win"] => MAC_CMD.contains(&key),
+            ["shift", "win"] => MAC_CMD_SHIFT.contains(&key),
+            _ => key != "win" && !mods.contains(&"win") && !(mods.contains(&"alt") && key == "f4"),
+        };
+        return ok.then_some(combo);
+    }
     let whole = raw.to_lowercase();
     let whole = whole.trim();
     if whole == "win" || whole == "win+d" {
         return Some(whole.to_string()); // Start menu and show desktop: how a task reaches an app that is not on screen
     }
-    let combo = parse_combo(raw)?;
+    let combo = parse_combo(raw, system)?;
     let (mods, key) = combo.rsplit_once('+').unwrap_or(("", &combo));
     if mods.split('+').any(|m| m == "win") || (mods.split('+').any(|m| m == "alt") && key == "f4") {
         return None; // closing windows and Windows-key shortcuts are never the agent's call
@@ -125,11 +154,12 @@ pub fn normalize_combo(raw: &str) -> Option<String> {
 
 /// A shortcut the user typed for a "Press keys" ring action (#106), such as "Ctrl+Shift+T" or "Win+D", in the
 /// helper's form ("ctrl+shift+t"). Unlike the agent's combos, any Windows-key shortcut and Alt+F4 are the user's call.
+/// On the Mac the user writes Command and Option; the result says "win" and "alt" there too.
 pub fn user_combo(raw: &str) -> Option<String> {
-    parse_combo(raw)
+    parse_combo(raw, System::HERE)
 }
 
-fn parse_combo(raw: &str) -> Option<String> {
+fn parse_combo(raw: &str, system: System) -> Option<String> {
     static FKEY: OnceLock<Regex> = OnceLock::new();
     let fkey = FKEY.get_or_init(|| Regex::new(r"^f([1-9]|1[0-2])$").unwrap());
     let alias = |p: &str| {
@@ -141,6 +171,8 @@ fn parse_combo(raw: &str) -> Option<String> {
             "return" => "enter",
             "pgup" => "pageup",
             "pgdn" => "pagedown",
+            "cmd" | "command" if system == System::Mac => "win",
+            "option" | "opt" if system == System::Mac => "alt",
             p => p,
         }
         .to_string()
@@ -391,7 +423,7 @@ pub fn describe(s: &Step) -> String {
         })
         .to_string(),
         AgentAction::Type { text } => format!("Type \"{}\"", cut(text)),
-        AgentAction::Key { combo } => format!("Press {combo}"),
+        AgentAction::Key { combo } => format!("Press {}", System::HERE.keys(combo)),
         AgentAction::Scroll { amount } => {
             format!("Scroll {}", if *amount > 0 { "down" } else { "up" })
         }
@@ -478,7 +510,65 @@ mod tests {
     }
 
     #[test]
+    fn the_mac_agent_never_quits_closes_or_logs_out() {
+        let on = |raw: &str| normalize_combo_on(raw, System::Mac);
+        for (raw, want) in [
+            ("cmd+c", "win+c"),
+            ("Command+V", "win+v"),
+            ("cmd+space", "win+space"),
+            ("shift+cmd+z", "shift+win+z"),
+            ("ctrl+a", "ctrl+a"),
+            ("option+left", "alt+left"),
+            ("enter", "enter"),
+        ] {
+            assert_eq!(on(raw).as_deref(), Some(want), "{raw}");
+        }
+        for bad in [
+            "cmd+q",
+            "win+q",
+            "super+q",
+            "meta+w",
+            "cmd+w",
+            "cmd+shift+w",
+            "cmd+option+w",
+            "cmd+shift+q",
+            "shift+cmd+q",
+            "cmd+option+shift+q",
+            "ctrl+cmd+q",
+            "cmd+option+esc",
+            "cmd+option+shift+esc",
+            "cmd+h",
+            "cmd+d",
+            "cmd+m",
+            "cmd+backspace",
+            "cmd+delete",
+            "cmd+shift+backspace",
+            "cmd+shift+delete",
+            "cmd+shift+3",
+            "cmd+ctrl+space",
+            "cmd+cmd+c",
+            "cmd+win+c",
+            "cmd",
+            "win",
+            "alt+f4",
+            "option+f4",
+        ] {
+            assert_eq!(on(bad), None, "{bad}");
+        }
+        // The user's own "Press keys" action may press them, and a PC keeps refusing the Mac's names.
+        assert_eq!(
+            parse_combo("Command+Option+Q", System::Mac).as_deref(),
+            Some("win+alt+q")
+        );
+        for system in [System::Windows, System::Linux] {
+            assert_eq!(normalize_combo_on("cmd+c", system), None);
+            assert_eq!(parse_combo("option+t", system), None);
+        }
+    }
+
+    #[test]
     fn combos_are_checked() {
+        let normalize_combo = |raw: &str| normalize_combo_on(raw, System::Windows);
         assert_eq!(normalize_combo("Ctrl+T").as_deref(), Some("ctrl+t"));
         assert_eq!(normalize_combo("enter").as_deref(), Some("enter"));
         assert_eq!(normalize_combo("win").as_deref(), Some("win"));

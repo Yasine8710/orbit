@@ -765,7 +765,9 @@
     chatShortcut: { el: $("chatShortcut"), last: "", pending: "", rec: false },
   };
   const cand = (k) => sc[k].pending || sc[k].last;
-  const PRETTY = { Control: "Ctrl", Super: "Win", Up: "↑", Down: "↓", Left: "←", Right: "→" };
+  const mac = window.orbit.mac;
+  const ARROWS = { Up: "↑", Down: "↓", Left: "←", Right: "→" };
+  const pretty = (part) => ARROWS[part] || window.orbit.keyName(part);
   function renderKeys(k) {
     const s = sc[k];
     s.el.textContent = "";
@@ -776,10 +778,10 @@
     }
     for (const part of s.last.split("+")) {
       const kb = document.createElement("kbd");
-      kb.textContent = PRETTY[part] || part;
+      kb.textContent = pretty(part);
       s.el.appendChild(kb);
     }
-    s.el.setAttribute("aria-label", s.last.split("+").map((p) => PRETTY[p] || p).join(" ") + ". Click to change.");
+    s.el.setAttribute("aria-label", s.last.split("+").map(pretty).join(" ") + ". Click to change.");
   }
 
   async function load() {
@@ -806,7 +808,7 @@
     $("selbtn").checked = d.settings.selectionButton;
     $("selbtn").setAttribute("aria-checked", String(d.settings.selectionButton));
     $("mousetrig").value = d.settings.mouseTrigger;
-    // The selection button and the mouse shortcut are Windows only for now.
+    // Linux has neither the selection button nor the mouse shortcut yet.
     for (const id of ["selbtn", "mousetrig"]) $(id).closest(".row").style.display = d.platform === "linux" ? "none" : "";
     $("holdms").value = d.settings.holdMs;
     $("holdrel").checked = d.settings.holdRelease;
@@ -878,8 +880,8 @@
     const KIND_FIELD = {
       prompt: ["", "What to do with the selected text"],
       website: ["https://example.com", "Website address"],
-      app: ["C:\\Program Files\\App\\app.exe", "Full path of the program"],
-      keys: ["Ctrl+Shift+T", "Keys to press, for example Ctrl+Shift+T or Win+D"],
+      app: [mac ? "/Applications/App.app" : "C:\\Program Files\\App\\app.exe", "Full path of the program"],
+      keys: [mac ? "Command+Shift+T" : "Ctrl+Shift+T", "Keys to press, for example Ctrl+Shift+T or Win+D"],
     };
     const kind = document.createElement("select");
     kind.className = "kind";
@@ -933,10 +935,10 @@
       if (!key && /^F([1-9]|1[0-2])$/.test(e.code)) key = e.code;
       if (!key) return;
       const mods = [];
-      if (e.ctrlKey) mods.push("Ctrl");
-      if (e.altKey) mods.push("Alt");
+      if (e.ctrlKey) mods.push(mac ? "Control" : "Ctrl");
+      if (e.altKey) mods.push(mac ? "Option" : "Alt");
       if (e.shiftKey) mods.push("Shift");
-      if (e.metaKey) mods.push("Win");
+      if (e.metaKey) mods.push(mac ? "Command" : "Win");
       prompt.value = mods.concat(key).join("+");
       stopRec();
       sync();

@@ -5,6 +5,7 @@ use orbit_core::agent::{
     describe, grid_to_screen, guard, stuck, AgentAction, Answer, Foreground, Rect, Step,
     MAX_REPEATS, MAX_STEPS,
 };
+use orbit_core::system::System;
 use std::collections::HashSet;
 use std::time::{Duration, Instant};
 use tokio_util::sync::CancellationToken;
@@ -76,7 +77,7 @@ fn history_line(a: &AgentAction) -> String {
         })
         .into(),
         AgentAction::Type { .. } => "typed text".into(),
-        AgentAction::Key { combo } => format!("pressed {combo}"),
+        AgentAction::Key { combo } => format!("pressed {}", System::HERE.keys(combo)),
         AgentAction::Scroll { amount } => (if *amount > 0 {
             "scrolled down"
         } else {

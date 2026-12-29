@@ -25,6 +25,11 @@ Tracked in epic #43 (label `linux`, milestone Linux 1.0). Same rule: one phase a
 | L4 Agent | #38 | Same three scripted tasks as Windows, on X11 and Wayland |
 | L5 Parity check and release | #39 to #42 | Accessibility checks, numbers within 10% of Windows, AppImage and .deb, release |
 
+## macOS
+
+Tracked in epic #180 (label `macos`). Same rule: each issue on its own branch and PR. Phases P0 to P5 with their exit criteria:
+`knowledge/plans/2026-12-29-macos-port.md`. Status: built, not yet run on a Mac; no exit criterion has passed yet.
+
 ## 8.1 Backlog rules
 
 - Features beyond parity go to `knowledge/backlog.md`. None are built before Phase 6 sign-off.

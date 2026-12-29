@@ -26,7 +26,12 @@
     pending.delete(id);
     if (r) r(value);
   };
+  // The Mac's keyboard names its keys differently. `__OS` comes from the prelude; without it the names stay as on a PC.
+  const mac = window.__OS === "macos";
   window.orbit = {
+    mac,
+    // A stored shortcut part ("Control", "Super") as this system's keyboard names it.
+    keyName: (part) => (mac ? { Alt: "Option", Super: "Command" } : { Control: "Ctrl", Super: "Win" })[part] || part,
     onState: on("menu-state"),
     onBadge: on("badge-show"),
     badgeOpen: () => send("badge-open"),
@@ -192,7 +197,7 @@
   });
 
   // Interface translation, as Orbit's preload did it: exact English text first, then "{x}" patterns.
-  // English (and anything unknown) is left exactly as written; on Linux it has a few entries for texts that name Windows.
+  // English (and anything unknown) is left exactly as written; on Linux and the Mac it has entries for texts that name Windows or its keys.
   const ui = window.__UI || { lang: "en", rtl: false, exact: [], patterns: [] };
   if (ui.lang !== "en" || ui.exact.length) {
     const exact = new Map(ui.exact);

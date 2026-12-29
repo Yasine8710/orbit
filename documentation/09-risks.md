@@ -34,3 +34,13 @@
 | R-20 | WebKitGTK renders, focuses or performs differently from WebView2 (transparency, fonts, microphone, speech, memory) | Medium | High | Side-by-side pictures against #24, the microphone permission handled in code, numbers within 10% (#40) |
 | R-21 | GNOME hides tray icons without the AppIndicator extension (on in Ubuntu, off in Fedora) | High | Medium | README steps; Settings also opens from a second launch and `orbit --ask` |
 | R-22 | Linux changes break Windows | Medium | High | `cfg` switch only, Windows tests and live check on every Linux PR |
+
+## macOS
+
+| ID | Risk | Likelihood | Impact | Mitigation |
+|---|---|---|---|---|
+| R-23 | Written without a Mac: it type-checks, and nothing has run | Certain | High | GitHub's Mac runners on every PR, a rented Mac before the beta; status stays `built` until then |
+| R-24 | An overlay takes the focus from the source app | Medium | High | Non-activating `NSPanel`, first thing to check in P0; fallback: reactivate the source app before copy and replace |
+| R-25 | Permissions are lost after an update, because an ad-hoc signature has no stable identity | High | Medium | The permission message says to remove Orbit from the list and add it again; a Developer ID fixes it (P5) |
+| R-26 | `getUserMedia` fails in WebKit on a custom scheme | Medium | Medium | Recorder page tested alone in P0; fallback: native recording |
+| R-27 | WebKit draws the pages differently from WebView2, and the system font is not as wide as Segoe UI | Medium | Medium | Screenshots from the runner compared with Windows |
