@@ -530,7 +530,9 @@ def revoked():
         wait("the ring", 10, ring)
         wait("Orbit's mouse tap", 5, orbit_taps)
         # Orbit and this script share one responsible process, so there is no permission of Orbit's own to take away.
-        subprocess.run(["sudo", "-n", "tccutil", "reset", "Accessibility"], timeout=20, check=True)
+        # Test Macs hold it twice, for the system and for the user.
+        for reset in (["sudo", "-n", "tccutil"], ["tccutil"]):
+            subprocess.run(reset + ["reset", "Accessibility"], timeout=20, check=True)
         # Asked in a new process: in a running one the answer stays "yes" after the permission is gone.
         ask = "import sys, ApplicationServices as AX; sys.exit(1 if AX.AXIsProcessTrusted() else 0)"
         wait("macOS taking the permission away", 10, lambda: run_ok(sys.executable, "-c", ask))

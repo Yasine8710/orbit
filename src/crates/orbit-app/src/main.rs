@@ -1998,6 +1998,7 @@ fn main() {
         e.set_activation_policy(ActivationPolicy::Accessory); // the menu bar icon only: no Dock icon, no app menu
         e.set_activate_ignoring_other_apps(false); // starting must not take the user out of their app
         sys::panel::no_app_nap();
+        sys::panel::no_autocorrect();
         e
     };
     let proxy = event_loop.create_proxy();

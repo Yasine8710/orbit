@@ -12,7 +12,8 @@ use objc2_app_kit::{
 };
 use objc2_core_graphics::{CGDisplayBounds, CGMainDisplayID};
 use objc2_foundation::{
-    MainThreadMarker, NSActivityOptions, NSObject, NSPoint, NSProcessInfo, NSRect, NSSize, NSString,
+    ns_string, MainThreadMarker, NSActivityOptions, NSDictionary, NSNumber, NSObject, NSPoint,
+    NSProcessInfo, NSRect, NSSize, NSString, NSUserDefaults,
 };
 use std::cell::RefCell;
 use std::collections::HashMap;
@@ -245,6 +246,17 @@ pub fn cover(ns_window: *mut c_void, x: i32, y: i32, w: u32, h: u32) {
 
 pub fn is_key(ns_window: *mut c_void) -> bool {
     window(ns_window).is_some_and(has_keyboard)
+}
+
+/// No autocorrect in Orbit's pages, as on Windows. While its bubble is open, macOS runs a loop of its own that holds back
+/// every shortcut of Orbit. Only for this run and only for Orbit: nothing is saved.
+pub fn no_autocorrect() {
+    let off = NSDictionary::from_slices(
+        &[ns_string!("WebAutomaticSpellingCorrectionEnabled")],
+        &[NSNumber::new_bool(false).as_ref() as &AnyObject],
+    );
+    // SAFETY: a dictionary from strings to property list values, as the call asks.
+    unsafe { NSUserDefaults::standardUserDefaults().registerDefaults(&off) }
 }
 
 /// Keeps App Nap away for as long as Orbit runs: a napping event tap would delay the user's mouse and keyboard.
