@@ -650,12 +650,12 @@ def first_launch():
         wait("the tour", 20, cover)
         time.sleep(2)
         shot("first-1-tour")
-        for i in range(20):
+        for i in range(40):  # it has 26 steps
             if not cover():
                 break
             press("return")
-            time.sleep(0.6)
-            if i in (1, 4):
+            time.sleep(0.4)
+            if i in (1, 4, 24):
                 shot("first-2-step-%d" % (i + 2))
         check(not cover(), "Enter did not finish the tour")
         wait("the end of the tour being saved", 5, lambda: os.path.exists(os.path.join(fresh, "tutorial-done")))

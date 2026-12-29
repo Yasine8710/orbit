@@ -89,6 +89,7 @@ mod live {
 
         assert!(input::press_key("win+q").is_err() && input::press_key("win+w").is_err());
         input::glide(400, 300);
+        std::thread::sleep(Duration::from_millis(300)); // macOS moves it a moment after the last event
         let (x, y) = screen::cursor();
         assert!(
             (x - 400.0).abs() < 2.0 && (y - 300.0).abs() < 2.0,

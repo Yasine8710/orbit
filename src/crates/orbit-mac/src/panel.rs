@@ -37,6 +37,8 @@ impl State {
 thread_local! {
     // By window address, on the main thread only. Not an instance variable: tao allocated the object for its own class.
     static STATES: RefCell<HashMap<usize, State>> = RefCell::default();
+    /// The class each panel had before, for `closed`.
+    static CLASSES: RefCell<HashMap<usize, &'static AnyClass>> = RefCell::default();
 }
 
 fn state(w: &NSWindow) -> State {
@@ -103,6 +105,7 @@ pub fn make_overlay(ns_window: *mut c_void) {
     // The object keeps the memory tao allocated: a bigger class would write past its end.
     let is_panel = panel.instance_size() <= object.class().instance_size();
     if is_panel {
+        CLASSES.with_borrow_mut(|c| c.insert(ns_window as usize, object.class()));
         // SAFETY: both classes are NSWindow subclasses, the size is checked, and nothing else runs on the main thread now.
         unsafe { ffi::object_setClass(ns_window.cast::<AnyObject>(), panel as *const AnyClass) };
     } else {
@@ -208,9 +211,19 @@ pub fn hide(ns_window: *mut c_void) {
     w.orderOut(None);
 }
 
-/// Hides a window that is about to be closed and forgets it.
+/// Hides a window that is about to be closed and forgets it. AppKit started observing the window under its first class and
+/// stops when the window is freed: under another class it finds no such observer, and that exception ends Orbit.
 pub fn closed(ns_window: *mut c_void) {
     hide(ns_window);
+    if let Some(v) = window(ns_window).and_then(|w| w.contentView()) {
+        for sub in v.subviews() {
+            sub.removeFromSuperview(); // the web view, which observes the window under the panel's class
+        }
+    }
+    if let Some(class) = CLASSES.with_borrow_mut(|c| c.remove(&(ns_window as usize))) {
+        // SAFETY: the window's own class, the one it was allocated for; the caller still owns the window.
+        unsafe { ffi::object_setClass(ns_window.cast::<AnyObject>(), class) };
+    }
     STATES.with_borrow_mut(|s| s.remove(&(ns_window as usize)));
 }
 
