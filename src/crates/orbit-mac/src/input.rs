@@ -216,6 +216,7 @@ pub fn press_key(combo: &str) -> Result<(), String> {
 pub fn press_combo(combo: &str) -> Result<(), String> {
     const NO: &str = "Not a key combination Orbit presses.";
     if matches!(combo, "win" | "cmd" | "command") {
+        keys::wait_released();
         press(&[CMD], 0x31);
         return Ok(());
     }
@@ -226,6 +227,7 @@ pub fn press_combo(combo: &str) -> Result<(), String> {
         }
         _ => named_vk(key).and_then(keys::code).ok_or(NO)?,
     };
+    keys::wait_released();
     press(&mods, code);
     Ok(())
 }

@@ -358,6 +358,32 @@ fn tap_thread() {
     }
 }
 
+/// Whether macOS lets Orbit filter events now. `AXIsProcessTrusted` alone stays true after the user removes Orbit from the
+/// Accessibility list; only starting a tap tells. This one asks for null events, which nothing sends.
+fn may_filter() -> bool {
+    // SAFETY: as in `listen`.
+    let probe = unsafe {
+        CGEvent::tap_create(
+            CGEventTapLocation::SessionEventTap,
+            CGEventTapPlacement::HeadInsertEventTap,
+            CGEventTapOptions::Default,
+            1 << CGEventType::Null.0,
+            Some(on_event),
+            std::ptr::null_mut(),
+        )
+    };
+    probe.is_some_and(|p| {
+        close(&p);
+        true
+    })
+}
+
+/// Off first: a tap invalidated while on holds the user's next event until it times out.
+fn close(port: &CFMachPort) {
+    CGEvent::tap_enable(port, false);
+    port.invalidate(); // removes its run loop source too
+}
+
 /// Runs the tap until nothing needs it. False when macOS would not start or keep it.
 fn listen() -> bool {
     let mask = [
@@ -388,7 +414,7 @@ fn listen() -> bool {
     let Some(port) = port else { return false };
     let source = CFMachPort::new_run_loop_source(None, Some(&port), 0);
     let (Some(source), Some(run_loop)) = (source, CFRunLoop::current()) else {
-        port.invalidate();
+        close(&port);
         return false;
     };
     // SAFETY: a constant string of CoreFoundation.
@@ -400,10 +426,11 @@ fn listen() -> bool {
     // A tap that outlives its permission blocks the whole mouse, so the permission is read again every second.
     while ok && mouse().needed() {
         ok = CFRunLoop::run_in_mode(mode, 1.0, false) != CFRunLoopRunResult::Finished
-            && accessibility_granted();
+            && accessibility_granted()
+            && may_filter();
     }
     TAP_ON.store(false, Ordering::SeqCst);
-    port.invalidate(); // removes its run loop source too
+    close(&port);
     PORT.with(|p| p.borrow_mut().take());
     KEPT.with(|k| k.borrow_mut().take());
     mouse().reset();
@@ -514,7 +541,7 @@ fn hold_timer(gen: u64, ms: u32) {
     }
     if let Some((x, y)) = m.hold {
         m.hold_fired = true;
-        drop(m);
+        // Still locked: a release at this very moment must be reported after the menu opened, or the menu would stay.
         send(MouseEv::QuickOpen(x, y));
     }
 }
