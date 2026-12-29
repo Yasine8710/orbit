@@ -116,6 +116,12 @@ pub struct Ollama {
     client: reqwest::Client,
 }
 
+const NOT_LOCAL: &str = if cfg!(target_os = "macos") {
+    "Ollama must run on this Mac (localhost only)."
+} else {
+    "Ollama must run on this PC (localhost only)."
+};
+
 /// Only this PC may be reached: text must never leave it through this provider.
 pub fn is_loopback_url(url: &str) -> bool {
     use orbit_core::destination::{host_of, is_loopback_host};
@@ -427,10 +433,7 @@ impl Provider for Ollama {
             ));
         }
         if !is_loopback_url(&self.base) {
-            return Err(ProviderError::new(
-                ErrorKind::Provider,
-                "Ollama must run on this PC (localhost only).",
-            ));
+            return Err(ProviderError::new(ErrorKind::Provider, NOT_LOCAL));
         }
         check_input(req)?;
         guarded(
@@ -672,6 +675,6 @@ mod tests {
             .complete(&req(), &CancellationToken::new(), None)
             .await
             .unwrap_err();
-        assert_eq!(e.message, "Ollama must run on this PC (localhost only).");
+        assert_eq!(e.message, NOT_LOCAL);
     }
 }
