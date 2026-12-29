@@ -1,0 +1,87 @@
+# The Mac checks on CircleCI, which has Macs in its free plan (30,000 credits a month; a Mac takes 200 a minute, so about 150
+# minutes). Only branches with "macos" in their name run, so other work never uses them up. Same scripts as .github/workflows/macos.yml.
+version: 2.1
+jobs:
+  mac:
+    macos:
+      xcode: 16.4.0 # macOS 15
+    resource_class: m4pro.medium
+    environment:
+      MACOSX_DEPLOYMENT_TARGET: "13.0"
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+    steps:
+      - checkout
+      - restore_cache:
+          keys:
+            - mac-v1-{{ checksum "src/Cargo.lock" }}
+            - mac-v1-
+      - run:
+          name: Rust
+          command: |
+            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal -c clippy,rustfmt
+            echo '. "$HOME/.cargo/env"' >> "$BASH_ENV"
+      - run:
+          name: Build and package
+          command: |
+            (cd src && cargo build --release --locked -p orbit-app)
+            /bin/bash scripts/mac-package.sh src/target/release/orbit out
+      - save_cache:
+          key: mac-v1-{{ checksum "src/Cargo.lock" }}
+          paths:
+            - ~/.cargo/registry
+            - src/target/release
+      - store_artifacts:
+          path: out
+      - run:
+          name: Permissions
+          command: /bin/bash scripts/mac-e2e/grant.sh
+      # Without a sound input only the microphone check fails.
+      - run:
+          name: Audio input
+          command: |
+            system_profiler SPAudioDataType | grep "Input Channels" || {
+              brew install --cask blackhole-2ch && sudo killall coreaudiod; sleep 5
+            } || true
+      # The result is kept for the last step, so the screenshots are stored and the unit tests run either way.
+      - run:
+          name: End to end
+          command: /bin/bash scripts/mac-e2e/run.sh out/Orbit-*.dmg e2e-results || touch e2e-failed
+          no_output_timeout: 10m
+      - store_artifacts:
+          path: e2e-results
+      - run:
+          name: fmt, clippy, tests
+          command: bash scripts/mac-check.sh
+          no_output_timeout: 10m
+      - run:
+          name: End to end result
+          command: |
+            tail -40 e2e-results/e2e.log
+            [ ! -e e2e-failed ]
+          when: always
+  linux:
+    machine:
+      image: ubuntu-2204:current
+    resource_class: medium
+    steps:
+      - checkout
+      - run:
+          name: System libraries
+          command: |
+            sudo apt-get update
+            sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev libxdo-dev
+      - run:
+          name: fmt, clippy, tests
+          command: |
+            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal -c clippy,rustfmt
+            bash scripts/linux-check.sh "$PWD"
+          no_output_timeout: 20m
+workflows:
+  mac-port:
+    jobs:
+      - mac:
+          filters: &mac-branches
+            branches:
+              only: /.*macos.*/
+      - linux:
+          filters: *mac-branches

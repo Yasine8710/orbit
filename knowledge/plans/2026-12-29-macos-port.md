@@ -32,6 +32,8 @@ Decided 2026-12-29: no tester is available, so the port is not held up waiting f
    installs BlackHole, a silent one. A script can press the shortcut,
    click the ring, check the frontmost app and the replaced text, and keep screenshots as artifacts. To prove in P0: that
    Orbit, started from that script, gets the same permissions.
+   The same scripts also run on CircleCI (`.circleci/config.yml`), whose free plan has Macs: about 150 minutes a month, branches with
+   `macos` in their name only. `scripts/mac-e2e/grant.sh` sets the permissions there.
 2. **A rented Mac, before the beta and the release.** Scaleway rents a Mac mini with remote desktop from 0.11 EUR an hour, 24 hours
    minimum (about 2.64 EUR before tax, 2026-12-29). It covers what runners cannot: the real permission prompts, the first
    run, the look and feel. The owner approves each rental.

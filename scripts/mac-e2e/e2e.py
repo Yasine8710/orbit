@@ -508,7 +508,7 @@ def second_start():
 def revoked():
     """Last, because no other check works after it: the ring is open and the permission goes away. A mouse tap left behind
     would then hold back every click of the user."""
-    if os.environ.get("GITHUB_ACTIONS") != "true":
+    if "true" not in (os.environ.get("GITHUB_ACTIONS"), os.environ.get("CIRCLECI")):
         raise Skipped("it takes Accessibility away from every app, so only on a throwaway runner")
     log = os.path.join(OUT, "copier.log")
     app, x, y, w, h = copy_only_window()
