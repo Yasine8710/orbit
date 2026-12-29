@@ -541,7 +541,7 @@ fn hold_timer(gen: u64, ms: u32) {
     }
     if let Some((x, y)) = m.hold {
         m.hold_fired = true;
-        drop(m);
+        // Still locked: a release at this very moment must be reported after the menu opened, or the menu would stay.
         send(MouseEv::QuickOpen(x, y));
     }
 }
