@@ -90,7 +90,7 @@ impl Capture {
         keys::send_paste();
         std::thread::sleep(PASTE_SETTLE);
         if let Some(s) = saved {
-            clipboard::restore_after(count, &s);
+            clipboard::restore_after(count, s);
         }
     }
 }
