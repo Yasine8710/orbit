@@ -130,6 +130,7 @@ pub fn make_overlay(ns_window: *mut c_void) {
     );
     w.setLevel(NSPopUpMenuWindowLevel);
     w.setHidesOnDeactivate(false); // a panel's default is to hide while its app is inactive, and Orbit mostly is
+    w.setCanHide(false); // "Hide Others" in another app hides Orbit too, and the ring would not come back
     w.setHasShadow(false); // the page draws its own
     w.setAnimationBehavior(NSWindowAnimationBehavior::None);
 }
