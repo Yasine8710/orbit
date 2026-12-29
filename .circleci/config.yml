@@ -42,6 +42,10 @@ jobs:
             system_profiler SPAudioDataType | grep "Input Channels" || {
               brew install --cask blackhole-2ch && sudo killall coreaudiod; sleep 5
             } || true
+      - run:
+          name: Computer control
+          command: (cd src && cargo run --release --locked -p orbit-mac --example live) || touch e2e-failed
+          no_output_timeout: 3m
       # The result is kept for the last step, so the screenshots are stored and the unit tests run either way.
       - run:
           name: End to end

@@ -42,7 +42,8 @@ printf '["127.0.0.1:%s"]' "$port" > "$work/data/approved-destinations.json"
 cat > "$work/data/settings.json" <<EOF
 {"shortcut": "Control+Alt+Space", "voiceShortcut": "Control+Alt+M", "chatShortcut": "Alt+Q", "voiceCommands": true,
  "uiLanguage": "en", "provider": "custom", "customUrl": "http://127.0.0.1:$port/v1", "model": "mock/fast-model",
- "popupAutoCloseSeconds": 60, "checkUpdates": false, "highlightPointer": false, "menuStyle": "ring"}
+ "popupAutoCloseSeconds": 60, "checkUpdates": false, "highlightPointer": false, "menuStyle": "ring",
+ "selectionButton": true, "ttsProvider": "system", "speakShortcut": "Control+Alt+R", "saveScreenshots": false}
 EOF
 
 /usr/bin/python3 "$here/../mock_openai_server.py" "$port" > "$out/mock.log" 2>&1 &

@@ -4,8 +4,10 @@ Checks: ring over TextEdit, Safari and a full-screen app, a click on an action, 
 front the whole time, the clipboard kept, hover, modifiers released late, Chat's keyboard, the microphone, a second start
 opening Settings, and the mouse after the Accessibility permission is taken away. Every wait has a deadline.
 Exits 1 if a check fails; screenshots land in the results dir."""
+import math
 import os
 import shutil
+import signal
 import subprocess
 import sys
 import threading
@@ -16,7 +18,8 @@ import urllib.request
 import ApplicationServices as AX
 import objc
 import Quartz as Q
-from AppKit import NSApplicationActivationPolicyAccessory, NSBitmapImageRep, NSRunningApplication
+from AppKit import (NSApplicationActivationPolicyAccessory, NSBitmapImageRep, NSPasteboard,
+                    NSRunningApplication)
 
 ORBIT, PID, PORT, WORK, OUT = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4], sys.argv[5]
 LOG = os.path.join(OUT, "orbit.log")
@@ -25,14 +28,18 @@ ANSWER = "Mock server says OK."  # what scripts/mock_openai_server.py always ans
 RING = (320, 364)  # orbit-core layout.rs: RING, RING + HINT_H
 RING_CENTRE, RING_RADIUS = 160, 90  # menu.html: the first action sits straight above the centre
 CARD_WIDTH = 448  # orbit-app main.rs: W
+BUTTON = (188, 48)  # layout.rs: BADGE_W, BADGE_H
+CHIP = (300, 76)  # speech.rs: W, H
+ACTIONS, SCREENSHOT, SCREEN_TEXT = 10, 8, 9  # the places on the ring: 8 built-in actions, then the two tools
 
 ORBIT_ID = "com.yasine8710.orbit"
-KEY = {"a": 0, "v": 9, "q": 12, "m": 46, "space": 49, "escape": 53}
+KEY = {"a": 0, "v": 9, "q": 12, "r": 15, "return": 36, "m": 46, "space": 49, "escape": 53}
 MODS = {
     "command": (55, Q.kCGEventFlagMaskCommand),
     "option": (58, Q.kCGEventFlagMaskAlternate),
     "control": (59, Q.kCGEventFlagMaskControl),
 }
+STARTED = []  # every Orbit this script started
 SRC = Q.CGEventSourceCreate(Q.kCGEventSourceStateHIDSystemState)
 
 
@@ -146,6 +153,16 @@ def click(x, y):
     mouse(Q.kCGEventLeftMouseUp, x, y)
 
 
+def drag(x0, y0, x1, y1):
+    move(x0, y0)
+    time.sleep(0.1)
+    mouse(Q.kCGEventLeftMouseDown, x0, y0)
+    for i in range(1, 21):
+        mouse(Q.kCGEventLeftMouseDragged, x0 + (x1 - x0) * i / 20, y0 + (y1 - y0) * i / 20)
+        time.sleep(0.02)
+    mouse(Q.kCGEventLeftMouseUp, x1, y1)
+
+
 # ---- what is on screen ----
 
 
@@ -167,8 +184,18 @@ def orbit_windows():
     return windows(PID)
 
 
+def sized(size):
+    return next((w for w in orbit_windows() if abs(w[2] - size[0]) <= 2 and abs(w[3] - size[1]) <= 2), None)
+
+
 def ring():
-    return next((w for w in orbit_windows() if abs(w[2] - RING[0]) <= 2 and abs(w[3] - RING[1]) <= 2), None)
+    return sized(RING)
+
+
+def cover():
+    """The window Orbit puts over the whole screen, for the tour and for picking an area."""
+    size = Q.CGDisplayBounds(Q.CGMainDisplayID()).size
+    return sized((size.width, size.height))
 
 
 def card():
@@ -517,6 +544,131 @@ def second_start():
     shot("settings")
 
 
+def text_window(file_name):
+    """A TextEdit document in front; the place of its only line: left, middle, right, in points."""
+    open_text(file_name)
+    window = attr(app_element("TextEdit"), "AXFocusedWindow")
+    x, y = wait("window position", 10, lambda: centre(window))
+    click(x, y)
+    w, h = next(w[2:4] for w in windows(int(run("pgrep", "-x", "TextEdit").split()[0])) if abs(w[0] + w[2] / 2 - x) <= 2)
+    left, top = x - w / 2, y - h / 2
+    return left + 6, top + 34, left + 296
+
+
+def pick(place):
+    """Opens the ring and clicks the action at that place, counted clockwise from the top."""
+    press("control", "option", "space")
+    x, y = wait("the ring", 10, ring)[:2]
+    time.sleep(1.5)
+    a = math.radians(360 * place / ACTIONS - 90)
+    click(x + RING_CENTRE + RING_RADIUS * math.cos(a), y + RING_CENTRE + RING_RADIUS * math.sin(a))
+
+
+def screenshot():
+    text_window("orbit-shot.txt")
+    start = os.path.getsize(LOG)
+    pick(SCREENSHOT)
+    wait("the area picker", 10, cover)
+    time.sleep(1)
+    drag(300, 200, 700, 450)
+    wait("the screenshot", 10, lambda: "action=screenshot save=false" in log_since(start))
+    wait("the area picker closing", 5, lambda: not cover())
+    data = NSPasteboard.generalPasteboard().dataForType_("public.png")
+    check(data is not None, "no picture on the clipboard")
+    with open(os.path.join(OUT, "screenshot-1-copied.png"), "wb") as f:
+        f.write(bytes(data))
+    rep = NSBitmapImageRep.imageRepWithData_(data)
+    k = Q.CGDisplayModeGetPixelWidth(Q.CGDisplayCopyDisplayMode(Q.CGMainDisplayID())) / Q.CGDisplayBounds(
+        Q.CGMainDisplayID()).size.width
+    size = (rep.pixelsWide(), rep.pixelsHigh())
+    check(abs(size[0] - 400 * k) <= 3 and abs(size[1] - 250 * k) <= 3, "the picture is %sx%s for a 400x250 area" % size)
+    shot("screenshot-2-note")
+    press("escape")
+
+
+def screen_text():
+    left, middle, right = text_window("orbit-read.txt")
+    start = os.path.getsize(LOG)
+    pick(SCREEN_TEXT)
+    wait("the area picker", 10, cover)
+    time.sleep(1)
+    drag(left - 3, middle - 12, right + 40, middle + 14)
+    wait("the text being read", 20, lambda: "action=ocr ok=true" in log_since(start))
+    check("action=ocr ok=true chars=%d\n" % len(SOURCE) in log_since(start), "macOS read other text: " + log_since(start))
+    wait("the ring for that text", 10, ring)
+    time.sleep(1)
+    shot("screentext-1-ring")
+    press("escape")
+    wait("Esc closing the ring", 5, lambda: not ring())
+
+
+def button():
+    """The floating button next to text selected with the mouse."""
+    left, middle, right = text_window("orbit-button.txt")
+    start = os.path.getsize(LOG)
+    with StaysInFront("com.apple.TextEdit"):
+        drag(left - 1, middle, right + 60, middle)
+        x, y = wait("the floating button", 5, lambda: sized(BUTTON))[:2]
+        time.sleep(0.7)
+        shot("button-1")
+        click(x + 75, y + BUTTON[1] / 2)  # its second half: Explain, for a sentence
+        wait("the answer", 30, lambda: "request done ok=true" in log_since(start))
+        wait("the card", 10, card)
+    wanted = "action=explain source=selection chars=%d\n" % len(SOURCE)
+    check(wanted in log_since(start), "not '%s': %s" % (wanted.strip(), log_since(start)))
+    press("escape")
+    wait("Esc closing the card", 5, lambda: not card())
+
+
+def read_aloud():
+    """With the voices of macOS. Nobody listens here: the check is that the page speaks to the end and reports no error."""
+    text_window("orbit-speak.txt")
+    press("command", "a")
+    start, said = os.path.getsize(LOG), set()
+    press("control", "option", "r")
+    wait("the text to read", 10, lambda: "action=speak source=selection chars=%d\n" % len(SOURCE) in log_since(start))
+    wait("the reading bubble", 10, lambda: sized(CHIP))
+    began = time.monotonic()
+    time.sleep(1)
+    shot("speak-1")
+    while sized(CHIP) and time.monotonic() - began < 30:
+        said.update(orbit_says())
+        time.sleep(0.1)
+    took = time.monotonic() - began
+    check("Reading aloud" in said and not any("voice available" in t or "Could not" in t for t in said),
+          "the bubble said %s" % sorted(said))
+    check(1.5 < took < 30, "reading one sentence took %.1f s" % took)
+
+
+def first_launch():
+    """What a new user sees: the tour, then the privacy notice. With an empty data folder."""
+    fresh = os.path.join(WORK, "fresh")
+    os.mkdir(fresh)
+    stop()
+    try:
+        start_orbit(dict(os.environ, ORBIT_RS_DATA=fresh))
+        wait("the tour", 20, cover)
+        time.sleep(2)
+        shot("first-1-tour")
+        for i in range(20):
+            if not cover():
+                break
+            press("return")
+            time.sleep(0.6)
+            if i in (1, 4):
+                shot("first-2-step-%d" % (i + 2))
+        check(not cover(), "Enter did not finish the tour")
+        wait("the end of the tour being saved", 5, lambda: os.path.exists(os.path.join(fresh, "tutorial-done")))
+        wait("the privacy notice", 10, lambda: any(w[2] >= 200 and w[3] >= 100 for w in orbit_windows()))
+        time.sleep(1)
+        shot("first-3-notice")
+        press("return")
+        wait("the notice being answered", 10, lambda: os.path.exists(os.path.join(fresh, "first-run-ack")))
+    finally:
+        stop()
+        restart()
+
+
 def revoked():
     """Last, because no other check works after it: the ring is open and the permission goes away. A mouse tap left behind
     would then hold back every click of the user."""
@@ -530,15 +682,17 @@ def revoked():
         wait("the ring", 10, ring)
         wait("Orbit's mouse tap", 5, orbit_taps)
         # Orbit and this script share one responsible process, so there is no permission of Orbit's own to take away.
-        # Test Macs hold it twice, for the system and for the user.
-        for reset in (["sudo", "-n", "tccutil"], ["tccutil"]):
-            subprocess.run(reset + ["reset", "Accessibility"], timeout=20, check=True)
+        # One switch in System Settings, two permissions underneath. Test Macs hold each for the system and for the user.
+        for service in ("Accessibility", "PostEvent"):
+            for tccutil in (["sudo", "-n", "tccutil"], ["tccutil"]):
+                subprocess.run(tccutil + ["reset", service], timeout=20, check=True)
         # Asked in a new process: in a running one the answer stays "yes" after the permission is gone.
         ask = "import sys, ApplicationServices as AX; sys.exit(1 if AX.AXIsProcessTrusted() else 0)"
         wait("macOS taking the permission away", 10, lambda: run_ok(sys.executable, "-c", ask))
         wait("Orbit's mouse tap gone", 5, lambda: not orbit_taps())
-        if not Q.CGPreflightPostEventAccess():
-            raise Skipped("the tap is gone; this script lost the right to click too, so a click was not tried")
+        if not run_ok(sys.executable, "-c", "import sys, Quartz as Q; sys.exit(0 if Q.CGPreflightPostEventAccess() else 1)"):
+            print("      the tap is gone; this script lost the right to click too, so no click was tried")
+            return
         before = os.path.getsize(log)
 
         def clicked():
@@ -564,13 +718,29 @@ def crashed():
 
 def restart():
     """A crash in one check must not hide the next ones."""
-    global PID
-    with open(LOG, "ab") as out:
-        app = subprocess.Popen([ORBIT], stdout=out, stderr=out)
-    PID = app.pid
+    start_orbit(os.environ)
     print("      Orbit started again, pid %d" % PID, flush=True)
     ready()
-    return app
+
+
+def start_orbit(env):
+    global PID
+    with open(LOG, "ab") as out:
+        app = subprocess.Popen([ORBIT], stdout=out, stderr=out, env=env)
+    PID = app.pid
+    STARTED.append(app)
+
+
+def stop():
+    """Orbit gone, whoever started it (run.sh, or this script)."""
+    if alive():
+        os.kill(PID, signal.SIGTERM)
+    for app in STARTED:
+        app.wait(10)
+    wait_gone = time.monotonic() + 10
+    while alive():
+        check(time.monotonic() < wait_gone, "Orbit does not stop")
+        time.sleep(0.1)
 
 
 def give_up():
@@ -594,8 +764,9 @@ def main():
             if not left:
                 raise
             time.sleep(0.5)
-    failed, skipped, again = [], [], None
-    for test in (starts, textedit, hover, safari, full_screen, held_keys, chat, microphone, second_start, revoked):
+    failed, skipped = [], []
+    for test in (starts, textedit, hover, safari, full_screen, held_keys, chat, microphone, screenshot, screen_text,
+                 button, read_aloud, second_start, first_launch, revoked):
         t, name = time.monotonic(), test.__name__
         if test is revoked:
             deadline = threading.Timer(120, give_up)
@@ -603,7 +774,7 @@ def main():
             deadline.start()
         try:
             if not alive():
-                again = restart()
+                restart()
             test()
             check(alive(), "Orbit stopped")
             note = crashed()
@@ -624,8 +795,7 @@ def main():
                 press("escape")
             except Exception:
                 traceback.print_exc()
-    if again:
-        again.terminate()
+    stop()
     print("mac-e2e: %s%s" % ("fail (%s)" % ", ".join(failed) if failed else "ok",
                              ", not checked: " + ", ".join(skipped) if skipped else ""), flush=True)
     sys.exit(1 if failed else 0)
