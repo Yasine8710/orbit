@@ -56,11 +56,11 @@ jobs:
       - run:
           name: Permissions
           command: /bin/bash scripts/mac-e2e/grant.sh
-      # Without a sound input only the microphone check fails.
+      # Without a sound input only the microphone check fails. WebKit on macOS 14 does not see the Mac's own virtual one.
       - run:
           name: Audio input
           command: |
-            system_profiler SPAudioDataType | grep "Input Channels" || {
+            [[ $(sw_vers -productVersion) != 14* ]] && system_profiler SPAudioDataType | grep "Input Channels" || {
               brew install --cask blackhole-2ch && sudo killall coreaudiod; sleep 5
             } || true
       # A failure is kept for the last step, so everything runs and the screenshots are stored either way.

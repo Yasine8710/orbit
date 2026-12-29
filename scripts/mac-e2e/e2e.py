@@ -207,9 +207,17 @@ def front(what="bundleid"):
     """Bundle id (or "pid") of the app in front, "" if none. NSWorkspace needs a run loop to stay current; lsappinfo does not."""
     try:
         asn = run("lsappinfo", "front").strip()
-        return run("lsappinfo", "info", "-only", what, asn).strip().split("=")[-1].strip('"')
+        found = run("lsappinfo", "info", "-only", what, asn).strip().split("=")[-1].strip('"')
     except subprocess.CalledProcessError:
-        return ""
+        found = ""
+    if found:
+        return found
+    # CircleCI's macOS 14 answers nothing there: ask the apps that have a normal window themselves.
+    for pid in dict.fromkeys(w["kCGWindowOwnerPID"] for w in on_screen() if w["kCGWindowLayer"] == 0):
+        if attr(AX.AXUIElementCreateApplication(pid), "AXFrontmost"):
+            app = NSRunningApplication.runningApplicationWithProcessIdentifier_(pid)
+            return str(pid) if what == "pid" else str(app and app.bundleIdentifier() or "")
+    return ""
 
 
 def attr(element, name):
@@ -530,6 +538,8 @@ def microphone():
     try:
         wait("a recording from the microphone", 15, lambda: "voice transcribe_ms=" in log_since(start))
     except Failed as e:
+        if "no device was found amongst 0 devices" in log_since(start):
+            raise Skipped("WebKit on macOS 14 takes only devices of Apple's own audio driver, and a virtual Mac has none")
         said.update(orbit_says())
         raise Failed("%s; permission: %s; Orbit said: %s. Granted and \"The microphone was not ready\" means WebKit never "
                      "started recording; no input device is in system.txt" % (e, microphone_permission(), sorted(said)))
@@ -601,10 +611,9 @@ def screen_text():
     click(x + RING_CENTRE, y + RING_CENTRE - RING_RADIUS)
     wait("the answer", 30, lambda: "request done ok=true" in log_since(start))
     wait("the card", 10, card)
-    time.sleep(0.5)
+    # The card quotes the text; the blinking caret next to it may be read as one more character.
+    wait("the right text in the card", 5, lambda: any(SOURCE in t for t in orbit_says()))
     shot("screentext-2-card")
-    said = orbit_says()  # the card quotes the text; the blinking caret next to it may be read as one more character
-    check(any(SOURCE in t for t in said), "macOS read other text: %s" % said)
     press("escape")
     wait("Esc closing the card", 5, lambda: not card())
 
