@@ -107,7 +107,7 @@ pub(crate) fn source() -> Option<CFRetained<CGEventSource>> {
     Some(s)
 }
 
-/// Tags the event as Orbit's and sends it with exactly these modifiers, whatever the user holds.
+/// Tags the event as Orbit's and sends it with these modifiers. macOS adds those the user holds: see `wait_released`.
 pub(crate) fn post(e: &CGEvent, flags: CGEventFlags) {
     CGEvent::set_flags(Some(e), flags);
     CGEvent::set_integer_value_field(Some(e), CGEventField::EventSourceUserData, TAG);
@@ -166,8 +166,23 @@ pub fn held(groups: &[&[u16]]) -> bool {
     !groups.is_empty() && groups.iter().all(|g| g.iter().any(|k| is_down(*k)))
 }
 
+/// Waits up to a second until the user lets go of the shortcut's modifiers: macOS adds physically held ones to every key sent,
+/// whatever its flags say, so Cmd+C would reach the app as Cmd+Option+C. Not for the main thread.
+pub(crate) fn wait_released() {
+    let mods = [0x10, 0x11, 0x12, 0x5b].into_iter().filter_map(modifier);
+    let mods = mods.fold(CGEventFlags(0), |all, m| all | m);
+    let t = Instant::now();
+    // The hardware's own state: keys Orbit sends do not count.
+    while CGEventSource::flags_state(CGEventSourceStateID::HIDSystemState).intersects(mods)
+        && t.elapsed() < Duration::from_secs(1)
+    {
+        std::thread::sleep(Duration::from_millis(10));
+    }
+}
+
 /// Sends Cmd+`letter`. The shortcut's own modifiers are released first, but only if still held.
 fn send_cmd(letter: char) {
+    wait_released();
     let held = CGEventSource::flags_state(STATE);
     for (flag, left, right) in [
         (CGEventFlags::MaskControl, CONTROL, 0x3e),
