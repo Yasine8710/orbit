@@ -28,7 +28,8 @@ stand-in for the C compiler; nothing was linked or run):
 Decided 2026-12-29: no tester is available, so the port is not held up waiting for one.
 
 1. **GitHub's Mac runners, every pull request.** The runner image already grants `/bin/bash` Accessibility and Screen Recording, has
-   microphone entries for the runner itself, logs a user in automatically and installs an audio device. A script can press the shortcut,
+   microphone entries for the runner itself and logs a user in automatically. It has no sound input, so the workflow
+   installs BlackHole, a silent one. A script can press the shortcut,
    click the ring, check the frontmost app and the replaced text, and keep screenshots as artifacts. To prove in P0: that
    Orbit, started from that script, gets the same permissions.
 2. **A rented Mac, before the beta and the release.** Scaleway rents a Mac mini with remote desktop from 0.11 EUR an hour, 24 hours

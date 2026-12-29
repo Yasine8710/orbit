@@ -35,10 +35,10 @@ codesign --verify --strict --verbose=2 "$app"
 
 dmg=$out/Orbit-$version-$arch.dmg
 # hdiutil fails now and then with "Resource busy" while the system still scans the new files.
-for try in 1 2 3; do
-    hdiutil create -quiet -ov -volname Orbit -srcfolder "$work/dmg" -format UDZO "$dmg" && break
-    [ $try != 3 ] || { echo "hdiutil create failed" >&2; exit 1; }
-    sleep 5
+for try in 1 2 3 4 5; do
+    hdiutil create -ov -volname Orbit -srcfolder "$work/dmg" -format UDZO "$dmg" && break
+    [ $try != 5 ] || { echo "hdiutil create failed" >&2; exit 1; }
+    sleep $((try * 5))
 done
 hdiutil verify -quiet "$dmg"
 cd "$out" && shasum -a 256 "$(basename "$dmg")" > SHA256SUMS
