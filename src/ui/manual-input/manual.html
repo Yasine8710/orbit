@@ -82,7 +82,7 @@
   t.addEventListener("input", grow);
   t.addEventListener("paste", () => { t.classList.remove("flash"); void t.offsetWidth; t.classList.add("flash"); });
   t.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); submit(); } // Shift+Enter keeps a new line
+    if (e.key === "Enter" && !e.shiftKey && !window.orbit.composing(e)) { e.preventDefault(); submit(); } // Shift+Enter keeps a new line
     if (e.key === "Escape") window.orbit.cancelManual();
   });
 </script>

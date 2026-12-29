@@ -434,10 +434,10 @@
   $("settings").onclick = () => window.orbit.chatSettings();
   input.addEventListener("input", grow);
   input.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); }
+    if (e.key === "Enter" && !e.shiftKey && !window.orbit.composing(e)) { e.preventDefault(); send(); }
   });
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && !e.isComposing) {
+    if (e.key === "Escape" && !window.orbit.composing(e)) {
       e.preventDefault();
       if (dict !== "idle") stopDict(); // the first Esc only cancels the recording
       else window.orbit.chatClose();
