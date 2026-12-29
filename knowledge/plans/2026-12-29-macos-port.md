@@ -20,8 +20,24 @@ stand-in for the C compiler; nothing was linked or run):
 | Need | Why | Who |
 |---|---|---|
 | GitHub Actions unlocked | Locked for billing (last seen 2026-12-23). A Mac build needs a Mac to link; Mac runners are free for public repos | Owner |
-| A person with a Mac | Focus, permissions, microphone and the look need a real desktop | Owner |
+| A Mac to test on | Nobody on the project has one: see Testing without a Mac | Runners first, rented Mac before the beta (owner decides) |
 | Apple Developer Program, 99 USD a year | Only for the public release (P5), not for the beta | Owner |
+
+## Testing without a Mac
+
+Decided 2026-12-29: no tester is available, so the port is not held up waiting for one.
+
+1. **GitHub's Mac runners, every pull request.** The runner image already grants `/bin/bash` Accessibility and Screen Recording, has
+   microphone entries for the runner itself, logs a user in automatically and installs an audio device. A script can press the shortcut,
+   click the ring, check the frontmost app and the replaced text, and keep screenshots as artifacts. To prove in P0: that
+   Orbit, started from that script, gets the same permissions.
+2. **A rented Mac, before the beta and the release.** Scaleway rents a Mac mini with remote desktop from 0.11 EUR an hour, 24 hours
+   minimum (about 2.64 EUR before tax, 2026-12-29). It covers what runners cannot: the real permission prompts, the first
+   run, the look and feel. The owner approves each rental.
+3. **Users, during the beta.** Real microphones, two screens, other keyboards and languages.
+
+Not an option: a macOS VM on the Windows PC. Apple's license allows macOS on Apple computers only.
+Anything not checked is listed as not checked in the release notes.
 
 ## Scope
 
@@ -82,7 +98,7 @@ Tracked in epic #180 (label `macos`). One issue, branch and pull request per lin
 - Spike app: shortcut opens a transparent ring at the pointer over TextEdit, Safari and a full-screen app; click an item; read
   the selection; paste a replacement.
 - Spike: microphone in the recorder page.
-- Exit: the tester's recording shows the source app keeps focus and the replaced text lands. Otherwise stop or rethink.
+- Exit: the runner's checks and screenshots show the source app keeps focus and the replaced text lands. Otherwise stop or rethink.
 
 **P1: Orbit starts**
 - `build.rs` target fix, `orbit-mac` skeleton, `sys` switch, Mac branches. Unfinished functions return "nothing there".
@@ -92,7 +108,7 @@ Tracked in epic #180 (label `macos`). One issue, branch and pull request per lin
 **P2: core flow, then beta**
 - Shortcut, ring, wheel, menu styles, selection, clipboard, card, replace, follow-up, paste box, permission screen, `mac.json`.
 - `scripts/mac-package.sh`: `Orbit.app` with `Info.plist`, `.dmg`, ad-hoc signature, checksum.
-- Exit: F-01 to F-42 and F-80 to F-88 checked by the tester.
+- Exit: F-01 to F-42 and F-80 to F-88 checked on a runner, then by hand on a rented Mac.
 - Beta as a pre-release, tag `rs-v<version>-mac-beta`, with the "Open Anyway" steps.
 
 **P3: voice and screen tools**
@@ -121,12 +137,14 @@ Tracked in epic #180 (label `macos`). One issue, branch and pull request per lin
 
 ## Not known until tested
 
-- Whether GitHub's Mac runners allow the permissions needed for automatic live checks. Assume no.
+- Whether Orbit inherits the permissions the Mac runner gives its shell.
 - WebKit's rendering of the ring and card compared with WebView2.
 - Real memory use and speed.
 
 ## Sources
 
+- Runner permissions: https://github.com/actions/runner-images/blob/main/images/macos/scripts/build/configure-tccdb-macos.sh
+- Rented Mac: https://www.scaleway.com/en/pricing/apple-silicon/ and https://www.scaleway.com/en/docs/apple-silicon/faq/
 - Runners: https://docs.github.com/en/billing/concepts/product-billing/github-actions
 - Developer Program: https://developer.apple.com/programs/
 - Opening an app that is not notarized: https://support.apple.com/en-us/102445
