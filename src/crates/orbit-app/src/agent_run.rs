@@ -13,6 +13,7 @@ use orbit_core::agent::{
 };
 use orbit_providers::{CancellationToken, ErrorKind, ProviderError};
 use serde_json::{json, Value};
+use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 use tao::event_loop::EventLoopWindowTarget;
@@ -71,6 +72,10 @@ impl App {
                 },
                 None,
             );
+        }
+        #[cfg(target_os = "macos")]
+        if self.lacks_accessibility(target) || self.lacks_screen(target, "Computer control") {
+            return;
         }
         println!("action=agent chars={}", task.chars().count()); // never the text
         let Some(key) = self.shared.store.key("gemini") else {
@@ -278,11 +283,12 @@ impl AgentDeps for RealDeps {
     async fn shoot(&mut self) -> Option<(Vec<u8>, Rect)> {
         tokio::task::spawn_blocking(|| {
             let full = shots::capture_primary()?;
+            let (w, h) = crate::platform::shot_size(&full);
             let bounds = Rect {
                 x: full.x as f64,
                 y: full.y as f64,
-                width: full.width as f64,
-                height: full.height as f64,
+                width: f64::from(w),
+                height: f64::from(h),
             };
             let png = full.shrink(1280).to_png()?;
             Some((png, bounds))
@@ -508,8 +514,62 @@ fn wait_for(limit: Duration, ok: impl Fn() -> bool) -> bool {
     ok()
 }
 
+/// Where macOS keeps apps; Safari lives in the last but one, Finder in the last.
+const MAC_APPS: [&str; 6] = [
+    "/Applications",
+    "/System/Applications",
+    "/Applications/Utilities",
+    "/System/Applications/Utilities",
+    "/System/Cryptexes/App/System/Applications",
+    "/System/Library/CoreServices",
+];
+
+/// The app called `want` among bundle paths: its exact name first, then one that contains it ("Chrome": Google Chrome).
+fn find_app(apps: &[PathBuf], want: &str) -> Option<PathBuf> {
+    let want = want.trim().to_lowercase();
+    let want = want.trim_end_matches(".app");
+    if want.is_empty() {
+        return None;
+    }
+    let named = |same: &dyn Fn(&str) -> bool| {
+        apps.iter()
+            .find(|p| {
+                p.extension().is_some_and(|e| e == "app")
+                    && p.file_stem()
+                        .is_some_and(|s| same(&s.to_string_lossy().to_lowercase()))
+            })
+            .cloned()
+    };
+    named(&|s| s == want).or_else(|| named(&|s| s.contains(want)))
+}
+
+/// Opens an app by its name in the Applications folders: no Start menu to type into, and Spotlight's shortcut can be changed.
+fn open_mac_app(name: &str) -> String {
+    let home = std::env::var_os("HOME").map(|h| PathBuf::from(h).join("Applications"));
+    let apps: Vec<PathBuf> = MAC_APPS
+        .iter()
+        .map(PathBuf::from)
+        .chain(home)
+        .filter_map(|d| std::fs::read_dir(d).ok())
+        .flat_map(|d| d.flatten().map(|e| e.path()))
+        .collect();
+    let Some(app) = find_app(&apps, name) else {
+        return "No app with that name was found.".into();
+    };
+    let before = front();
+    if !crate::sys::shell::run_app(&app.to_string_lossy()) {
+        return "The app did not open.".into();
+    }
+    // It may already be the front app, so no change is not a failure.
+    wait_for(Duration::from_secs(4), || front() != before);
+    String::new()
+}
+
 /// Opens an app the way a person does: Start, its name, Enter. "" when another app came to the front.
 fn open_app(name: &str) -> String {
+    if cfg!(target_os = "macos") {
+        return open_mac_app(name);
+    }
     if let Err(e) = input::press_key("win") {
         return e;
     }
@@ -539,7 +599,26 @@ fn same_picture(a: &[u8], b: &[u8]) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use super::same_picture;
+    use super::{find_app, same_picture};
+    use std::path::PathBuf;
+
+    #[test]
+    fn mac_apps_are_found_by_exact_name_first() {
+        let apps: Vec<PathBuf> = [
+            "/Applications/Notes Helper.app",
+            "/Applications/Google Chrome.app",
+            "/Applications/readme.txt",
+            "/System/Applications/Notes.app",
+        ]
+        .iter()
+        .map(PathBuf::from)
+        .collect();
+        assert_eq!(find_app(&apps, "notes"), Some(apps[3].clone()));
+        assert_eq!(find_app(&apps, " Notes.app "), Some(apps[3].clone()));
+        assert_eq!(find_app(&apps, "Chrome"), Some(apps[1].clone()));
+        assert_eq!(find_app(&apps, "readme"), None);
+        assert_eq!(find_app(&apps, " "), None);
+    }
 
     #[test]
     fn a_caret_blink_counts_as_settled_and_a_new_window_does_not() {

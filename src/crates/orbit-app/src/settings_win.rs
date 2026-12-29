@@ -3,7 +3,7 @@ use crate::overlay::Win;
 use crate::platform::BuildIn;
 use crate::Ev;
 use serde_json::Value;
-use tao::dpi::{LogicalSize, PhysicalPosition, PhysicalSize};
+use tao::dpi::LogicalSize;
 use tao::event_loop::{EventLoopProxy, EventLoopWindowTarget};
 use tao::window::{Window, WindowBuilder, WindowId};
 use wry::{WebContext, WebView, WebViewBuilder};
@@ -52,14 +52,14 @@ impl SettingsWin {
         let (cx, cy) = crate::sys::screen::cursor();
         let m = crate::sys::screen::monitor_at(cx, cy);
         // Grow with Windows text size like the page does, but never past the screen.
-        window.set_inner_size(PhysicalSize::new(
+        window.set_inner_size(crate::platform::size(
             (W * m.scale).min(m.work.w * 0.95).round() as u32,
             (H * m.scale).min(m.work.h * 0.95).round() as u32,
         ));
-        let size = window.outer_size();
-        window.set_outer_position(PhysicalPosition::new(
-            (m.work.x + (m.work.w - size.width as f64) / 2.0) as i32,
-            (m.work.y + (m.work.h - size.height as f64) / 2.0) as i32,
+        let (width, height) = crate::platform::outer_size(&window);
+        window.set_outer_position(crate::platform::position(
+            (m.work.x + (m.work.w - width) / 2.0) as i32,
+            (m.work.y + (m.work.h - height) / 2.0) as i32,
         ));
         let init = format!(
             "{}\n{}",
@@ -85,6 +85,8 @@ impl SettingsWin {
             .build_in(&window)
             .expect("settings webview");
         crate::platform::activate(&window);
+        #[cfg(target_os = "macos")]
+        let _ = view.focus(); // the page was built without the keyboard
         SettingsWin { window, view }
     }
 

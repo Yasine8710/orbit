@@ -73,8 +73,31 @@ pub struct RecorderWin {
     /// its page is gone.
     #[cfg(target_os = "linux")]
     _ctx: WebContext,
+    /// The window's NSWindow, a panel: see `listening`.
+    #[cfg(target_os = "macos")]
+    ns: *mut std::ffi::c_void,
     loaded: bool,
     pending: Vec<String>,
+}
+
+#[cfg(target_os = "macos")]
+impl RecorderWin {
+    /// WebKit opens the microphone only for a page that is on screen, so while recording the page is: one clear point in a
+    /// corner that takes no click and no keyboard.
+    fn listening(&self, on: bool) {
+        if on {
+            crate::sys::panel::show(self.ns);
+        } else {
+            crate::sys::panel::hide(self.ns);
+        }
+    }
+}
+
+#[cfg(target_os = "macos")]
+impl Drop for RecorderWin {
+    fn drop(&mut self) {
+        crate::sys::panel::closed(self.ns);
+    }
 }
 
 impl RecorderWin {
@@ -87,9 +110,20 @@ impl RecorderWin {
             .with_title("Orbit recorder")
             .with_visible(false)
             .with_decorations(false)
+            .with_transparent(cfg!(target_os = "macos"))
             .with_inner_size(tao::dpi::LogicalSize::new(1.0, 1.0))
             .build(target)
             .expect("recorder window");
+        #[cfg(target_os = "macos")]
+        let ns = {
+            use crate::sys::panel;
+            use tao::platform::macos::WindowExtMacOS;
+            let ns = window.ns_window();
+            panel::make_overlay(ns);
+            panel::set_frame(ns, 0, 0, 1, 1);
+            let _ = window.set_ignore_cursor_events(true);
+            ns
+        };
         let ipc = proxy.clone();
         #[cfg(target_os = "linux")]
         let (_, mut own) = (ctx, WebContext::new(None));
@@ -102,6 +136,8 @@ impl RecorderWin {
             use wry::WebViewBuilderExtWindows;
             builder.with_https_scheme(true)
         };
+        #[cfg(target_os = "macos")]
+        let builder = builder.with_transparent(true);
         let view = builder
             .with_custom_protocol("orbit".into(), |_id, _req| {
                 wry::http::Response::builder()
@@ -148,6 +184,8 @@ impl RecorderWin {
             view,
             #[cfg(target_os = "linux")]
             _ctx: own,
+            #[cfg(target_os = "macos")]
+            ns,
             loaded: false,
             pending: vec![],
         })
@@ -172,6 +210,14 @@ impl RecorderWin {
             self.pending.push(js);
         }
     }
+}
+
+/// macOS is asking the user about the microphone right now: rebuilding the page would drop the question.
+fn mic_question_open() -> bool {
+    #[cfg(target_os = "macos")]
+    return crate::sys::permissions::microphone_granted().is_none();
+    #[cfg(not(target_os = "macos"))]
+    false
 }
 
 fn mic_text(reason: &str) -> &'static str {
@@ -208,7 +254,11 @@ impl App {
     fn start_recording(&mut self, target: &EventLoopWindowTarget<Ev>, id: u64) {
         self.ensure_recorder(target);
         match self.voice.rec.as_mut() {
-            Some(r) => r.emit("voice-rec-start", &json!(id)),
+            Some(r) => {
+                #[cfg(target_os = "macos")]
+                r.listening(true);
+                r.emit("voice-rec-start", &json!(id));
+            }
             None => self.voice_fail(target, mic_text("error")), // the recorder page could not start this time
         }
     }
@@ -237,6 +287,10 @@ impl App {
         self.voice.hold_off_until = Some(Instant::now() + HOLD_OFF_MAX);
         if !self.voice.on {
             self.voice.rec = None; // dictation can run with Voice commands off: leave no microphone page behind
+        }
+        #[cfg(target_os = "macos")]
+        if let Some(r) = self.voice.rec.as_ref() {
+            r.listening(false);
         }
         #[cfg(target_os = "linux")]
         if let Some(r) = self.voice.rec.as_mut() {
@@ -429,6 +483,8 @@ impl App {
             if now >= at {
                 if my != self.voice.attempt || self.voice.phase != Phase::Starting {
                     self.voice.guard = None;
+                } else if mic_question_open() {
+                    self.voice.guard = Some((my, now + MIC_READY, stage));
                 } else if stage == 0 {
                     self.voice.rec = None;
                     self.ensure_recorder(target);
@@ -485,6 +541,11 @@ impl App {
             }
             "voice-rec-fail" if self.voice.phase != Phase::Idle => {
                 let reason = msg["a"][1].as_str().unwrap_or("error").to_string();
+                #[cfg(target_os = "macos")]
+                if crate::sys::permissions::microphone_granted() == Some(false) {
+                    use crate::sys::permissions::{open_settings, Pane};
+                    std::thread::spawn(|| open_settings(Pane::Microphone));
+                }
                 self.voice_fail(target, mic_text(&reason));
             }
             _ => {}

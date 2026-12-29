@@ -2462,6 +2462,7 @@ dependencies = [
  "orbit-agent",
  "orbit-core",
  "orbit-linux",
+ "orbit-mac",
  "orbit-providers",
  "orbit-win",
  "reqwest",

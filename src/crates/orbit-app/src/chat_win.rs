@@ -3,7 +3,7 @@ use crate::overlay::Win;
 use crate::platform::BuildIn;
 use crate::Ev;
 use serde_json::Value;
-use tao::dpi::{LogicalSize, PhysicalPosition, PhysicalSize};
+use tao::dpi::LogicalSize;
 use tao::event_loop::{EventLoopProxy, EventLoopWindowTarget};
 use tao::window::{Window, WindowBuilder, WindowId};
 use wry::{WebContext, WebView, WebViewBuilder};
@@ -92,8 +92,8 @@ impl ChatWin {
         let h = (ah * 0.8).floor().clamp(MIN_H, MAX_H);
         let (pw, ph) = ((w * m.scale).round(), (h * m.scale).round());
         self.window
-            .set_inner_size(PhysicalSize::new(pw as u32, ph as u32));
-        self.window.set_outer_position(PhysicalPosition::new(
+            .set_inner_size(crate::platform::size(pw as u32, ph as u32));
+        self.window.set_outer_position(crate::platform::position(
             (m.work.x + (m.work.w - pw) / 2.0).floor() as i32,
             (m.work.y + (m.work.h - ph) / 2.0).floor() as i32,
         ));
@@ -102,6 +102,8 @@ impl ChatWin {
     pub fn show(&self) {
         self.window.set_minimized(false);
         crate::platform::activate(&self.window);
+        #[cfg(target_os = "macos")]
+        let _ = self.view.focus(); // the page was built without the keyboard
     }
 
     pub fn hide(&self) {

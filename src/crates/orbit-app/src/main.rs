@@ -4,6 +4,8 @@ mod agent_run;
 mod chat_win;
 mod keymap;
 mod overlay;
+#[cfg(target_os = "macos")]
+mod permissions;
 mod pipeline;
 mod platform;
 mod screen_tool;
@@ -17,7 +19,7 @@ mod updater;
 mod voice;
 
 use global_hotkey::hotkey::HotKey;
-#[cfg(windows)]
+#[cfg(not(target_os = "linux"))]
 use global_hotkey::{GlobalHotKeyEvent, GlobalHotKeyManager, HotKeyState};
 use orbit_core::actions::{ring_actions, step, Action, TOOLS};
 use orbit_core::kind::{badge_action, classify_selection, order_action_ids};
@@ -32,6 +34,8 @@ use orbit_core::settings::{
 };
 #[cfg(target_os = "linux")]
 use orbit_linux as sys;
+#[cfg(target_os = "macos")]
+use orbit_mac as sys;
 use orbit_providers::CancellationToken;
 #[cfg(windows)]
 use orbit_win as sys;
@@ -273,7 +277,7 @@ impl Default for CardState {
 struct App {
     shared: Arc<Shared>,
     rt: tokio::runtime::Handle,
-    #[cfg(windows)]
+    #[cfg(not(target_os = "linux"))]
     mgr: GlobalHotKeyManager,
     hk: HashMap<u32, Target>,
     keys: HashMap<u32, HotKey>,
@@ -368,7 +372,7 @@ impl App {
 
     fn reg(&mut self, accel: &str, target: Target) -> Option<u32> {
         let hot = keymap::parse(accel)?;
-        #[cfg(windows)]
+        #[cfg(not(target_os = "linux"))]
         self.mgr.register(hot).ok()?;
         #[cfg(target_os = "linux")]
         {
@@ -382,7 +386,7 @@ impl App {
 
     fn unregister(&mut self, id: u32) {
         if let Some(h) = self.keys.remove(&id) {
-            #[cfg(windows)]
+            #[cfg(not(target_os = "linux"))]
             let _ = self.mgr.unregister(h);
             #[cfg(target_os = "linux")]
             sys::hotkeys::unregister(h.id(), self.hk.get(&id).is_some_and(|t| t.global()));
@@ -487,6 +491,10 @@ impl App {
             self.ring_hide();
         } else {
             self.badge_hide();
+            #[cfg(target_os = "macos")]
+            if self.first_without_accessibility(target) {
+                return;
+            }
             self.ring_show(target, RingSource::Capture);
             self.flash(target); // after the ring, so the brackets sit above it
         }
@@ -508,6 +516,10 @@ impl App {
             return self.stop_speaking();
         }
         if self.capturing || self.screen_tool {
+            return;
+        }
+        #[cfg(target_os = "macos")]
+        if self.first_without_accessibility(target) {
             return;
         }
         self.capturing = true;
@@ -1253,7 +1265,9 @@ impl App {
         self.release_escape(EscOwner::Popup);
     }
 
-    fn popup_key(&mut self, k: PopupKey) {
+    fn popup_key(&mut self, target: &EventLoopWindowTarget<Ev>, k: PopupKey) {
+        #[cfg(not(target_os = "macos"))]
+        let _ = target;
         match k {
             PopupKey::Copy => {
                 if !self.cs.last_text.is_empty() {
@@ -1264,6 +1278,11 @@ impl App {
             PopupKey::Replace => {
                 let text = self.cs.last_text.clone();
                 self.close_popup();
+                #[cfg(target_os = "macos")]
+                if !text.is_empty() && self.lacks_accessibility(target) {
+                    clipboard::set_text(&text); // the answer is not lost: the user can paste it
+                    return;
+                }
                 if !text.is_empty() {
                     let shared = self.shared.clone();
                     std::thread::spawn(move || {
@@ -1537,13 +1556,18 @@ impl App {
         let s = s * screen::text_scale(); // the page's CSS pixels grow with Windows text size
         let (w, h) = (area.w / s, area.h / s); // CSS px
                                                // Where the tray icon is, so the tour can point at it; a corner guess when it is not on this display.
+        let k = if cfg!(target_os = "macos") {
+            target.primary_monitor().map_or(1.0, |m| m.scale_factor()) // tray-icon counts pixels, `area` points
+        } else {
+            1.0
+        };
         let tray = self
             .tray
             .rect()
             .map(|r| {
                 (
-                    r.position.x + r.size.width as f64 / 2.0,
-                    r.position.y + r.size.height as f64 / 2.0,
+                    (r.position.x + r.size.width as f64 / 2.0) / k,
+                    (r.position.y + r.size.height as f64 / 2.0) / k,
                 )
             })
             .filter(|(x, y)| {
@@ -1606,6 +1630,11 @@ impl App {
                 sys::dialog::info(&title, &message, &detail);
                 shared.store.write_marker("first-run-ack");
             }
+            #[cfg(target_os = "macos")]
+            if !shared.store.marker_seen("accessibility-asked") {
+                permissions::introduce(lang);
+                shared.store.write_marker("accessibility-asked");
+            }
             let _ = shared.proxy.send_event(Ev::FirstRunDone);
         });
     }
@@ -1628,6 +1657,7 @@ impl App {
         let Some(c) = self.chat.as_mut() else { return };
         if c.is_open() {
             c.hide();
+            self.window_closed();
             return;
         }
         if !c.is_visible() {
@@ -1635,6 +1665,14 @@ impl App {
         }
         c.show();
         c.emit("chat-focus", &Value::Null);
+    }
+
+    /// Settings closed or Chat hid: on the Mac the app the user came from gets the keyboard back, as Windows does by itself.
+    fn window_closed(&self) {
+        #[cfg(target_os = "macos")]
+        if self.settings.is_none() && !self.chat.as_ref().is_some_and(|c| c.is_visible()) {
+            platform::return_focus();
+        }
     }
 
     fn chat_ipc(&mut self, target: &EventLoopWindowTarget<Ev>, msg: &Value) {
@@ -1674,6 +1712,7 @@ impl App {
                 if let Some(c) = self.chat.as_ref() {
                     c.hide();
                 }
+                self.window_closed();
             }
             "chat-settings" => {
                 let _ = self.proxy.send_event(Ev::OpenSettings);
@@ -1952,6 +1991,15 @@ fn main() {
         .build()
         .expect("runtime");
     let event_loop = EventLoopBuilder::<Ev>::with_user_event().build();
+    #[cfg(target_os = "macos")]
+    let event_loop = {
+        use tao::platform::macos::{ActivationPolicy, EventLoopExtMacOS};
+        let mut e = event_loop;
+        e.set_activation_policy(ActivationPolicy::Accessory); // the menu bar icon only: no Dock icon, no app menu
+        e.set_activate_ignoring_other_apps(false); // starting must not take the user out of their app
+        sys::panel::no_app_nap();
+        e
+    };
     let proxy = event_loop.create_proxy();
     let store = store::Store::new();
     let shared = Arc::new(Shared::new(proxy.clone(), store, Capture::new()));
@@ -2002,12 +2050,14 @@ fn main() {
     let settings_id = settings_item.id().clone();
     let chat_id = chat_item.id().clone();
     let tutorial_id = tutorial_item.id().clone();
-    let tray = tray_icon::TrayIconBuilder::new()
-        .with_tooltip("Orbit")
-        .with_icon(tray_icon())
-        .with_menu(Box::new(menu))
-        .build()
-        .expect("tray");
+    let tray = tray_icon::TrayIconBuilder::new().with_tooltip("Orbit");
+    #[cfg(not(target_os = "macos"))]
+    let tray = tray.with_icon(tray_icon());
+    #[cfg(target_os = "macos")]
+    let tray = tray.with_icon_templated(tray_icon()); // macOS colours it for the menu bar
+    let tray = tray.with_menu(Box::new(menu)).build().expect("tray");
+    #[cfg(target_os = "macos")]
+    let key_menu = key_menu(&quit).expect("key menu");
     let p = proxy.clone();
     tray_icon::menu::MenuEvent::set_event_handler(Some(move |e: tray_icon::menu::MenuEvent| {
         if e.id == update_id {
@@ -2036,7 +2086,7 @@ fn main() {
 
     // Hotkeys and ticks reach the loop as events.
     let p = proxy.clone();
-    #[cfg(windows)]
+    #[cfg(not(target_os = "linux"))]
     GlobalHotKeyEvent::set_event_handler(Some(move |e: GlobalHotKeyEvent| {
         if e.state == HotKeyState::Pressed {
             let _ = p.send_event(Ev::Hotkey(e.id));
@@ -2060,7 +2110,7 @@ fn main() {
     let mut app = App {
         shared: shared.clone(),
         rt: rt.handle().clone(),
-        #[cfg(windows)]
+        #[cfg(not(target_os = "linux"))]
         mgr: GlobalHotKeyManager::new().expect("hotkeys"),
         hk: HashMap::new(),
         keys: HashMap::new(),
@@ -2216,8 +2266,20 @@ fn main() {
                         c.hide(); // closing only hides the chat, so the conversation survives until Orbit quits
                     }
                 }
+                app.window_closed();
                 return;
             }
+            // A tray icon made before the loop runs is missing over full-screen apps (tray-icon #90): make it again here.
+            #[cfg(target_os = "macos")]
+            Event::NewEvents(tao::event::StartCause::Init) => {
+                key_menu.init_for_nsapp();
+                let _ = app.tray.set_visible(false);
+                let _ = app.tray.set_visible(true);
+                return;
+            }
+            // Opening Orbit again from Finder starts no second process: the running one is told.
+            #[cfg(target_os = "macos")]
+            Event::Reopen { .. } => Ev::OpenSettings,
             _ => return,
         };
         #[cfg(target_os = "linux")]
@@ -2315,7 +2377,20 @@ fn main() {
             Ev::Transcript(id, r) => app.transcript_done(target, id, r),
             Ev::VoiceEnable(on) => app.set_voice_enabled(target, on),
             Ev::PressVoice(_) => {}
-            Ev::ScreenTool(id, cap) => app.start_screen_tool(id, cap),
+            Ev::ScreenTool(id, cap) => {
+                #[cfg(target_os = "macos")]
+                if app.lacks_screen(
+                    target,
+                    if id == "ocr" {
+                        "Screen text"
+                    } else {
+                        "Screenshot"
+                    },
+                ) {
+                    return;
+                }
+                app.start_screen_tool(id, cap)
+            }
             Ev::ScreensGrabbed(id, cap, shots) => app.screens_grabbed(target, id, cap, shots),
             Ev::ScreenToolDone => app.screen_tool = false,
             Ev::AgentRender(v) => app.agent_render(target, v),
@@ -2329,6 +2404,7 @@ fn main() {
                 // Windows switched between light and dark: "System" follows it, and the tray glyph follows the taskbar.
                 let cfg = app.shared.store.load_settings();
                 app.apply_theme(&cfg);
+                #[cfg(not(target_os = "macos"))]
                 let _ = app.tray.set_icon(Some(tray_icon()));
             }
             Ev::UpdateCheck(r) => app.update_check(r),
@@ -2420,7 +2496,7 @@ fn main() {
                     }
                 }
                 Some(Target::Nav(n)) => app.nav(n),
-                Some(Target::Popup(k)) => app.popup_key(k),
+                Some(Target::Popup(k)) => app.popup_key(target, k),
                 Some(Target::Esc) => app.on_escape(),
                 None => {}
             },
@@ -2491,6 +2567,32 @@ fn main() {
             Ev::ClosePopup => app.close_popup(),
         }
     });
+}
+
+/// The Mac's app menu, never seen because Orbit has no Dock icon: without it Cmd+C, V, X, A and Z do nothing in Settings, Chat
+/// and the paste box. Quit has the tray item's id, so it ends Orbit the same way.
+#[cfg(target_os = "macos")]
+fn key_menu(quit: &tray_icon::menu::MenuItem) -> tray_icon::menu::Result<tray_icon::menu::Menu> {
+    use tray_icon::menu::{
+        accelerator::{Accelerator, Code, Modifiers},
+        Menu, MenuItem, PredefinedMenuItem as P, Submenu,
+    };
+    let cmd_q = Accelerator::new(Modifiers::META, Code::KeyQ);
+    let quit = MenuItem::with_id(quit.id().clone(), quit.text(), true, Some(cmd_q));
+    let app = Submenu::with_items("Orbit", true, &[&P::close_window(None), &quit])?;
+    let edit = Submenu::with_items(
+        "Edit",
+        true,
+        &[
+            &P::undo(None),
+            &P::redo(None),
+            &P::cut(None),
+            &P::copy(None),
+            &P::paste(None),
+            &P::select_all(None),
+        ],
+    )?;
+    Menu::with_items(&[&app, &edit])
 }
 
 /// The four menu pages take their colours from line.css, kept once for all of them.

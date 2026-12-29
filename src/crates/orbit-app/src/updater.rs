@@ -170,8 +170,8 @@ impl App {
                     rel.sha256 = None;
                     rel.download = orbit_core::update::linux_download(&rel, linux_package());
                 }
-                if crate::sys::paths::portable_data().is_some() {
-                    // The Windows installer cannot update a portable copy: only point to the release page.
+                if cfg!(target_os = "macos") || crate::sys::paths::portable_data().is_some() {
+                    // The Windows installer cannot update a portable copy or a Mac: only point to the release page.
                     rel.sha256 = None;
                     rel.download = rel.page.clone();
                 }
