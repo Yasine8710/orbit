@@ -287,6 +287,9 @@ impl App {
                 Some(at) if self.shared.store.history_remove(at) => json!({"ok": true}),
                 Some(_) => json!({"ok": false, "error": "Entry not found."}),
             },
+            "settings-copy" => {
+                json!({"ok": a[0].as_str().is_some_and(crate::sys::clipboard::set_text)})
+            }
             // Voice, updates and the tutorial arrive in later phases; the page still gets a well-formed answer.
             "tutorial-show" => {
                 let _ = self.proxy.send_event(Ev::ShowTutorial);
