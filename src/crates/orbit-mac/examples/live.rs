@@ -123,6 +123,11 @@ mod live {
             read.chars().count()
         );
         println!("ok    password    noticed, and never read");
+        // A focused password box keeps other apps from coming to the front on macOS 14: close the page.
+        input::press_combo("win+w").unwrap();
+        wait("the page closed", || {
+            (!uia.password_focused()).then_some(())
+        });
         println!("mac-live: ok");
     }
 }
