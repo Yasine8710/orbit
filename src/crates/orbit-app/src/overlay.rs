@@ -64,6 +64,10 @@ fn font_prelude() -> &'static str {
 
 /// Sets the interface language every window created from now on starts with.
 pub fn set_ui_lang(lang: orbit_core::i18n::UiLang) {
+    #[cfg(target_os = "macos")]
+    crate::sys::dialog::set_buttons(
+        ["Yes", "No", "OK"].map(|b| orbit_core::i18n::tr(lang, b, &[])),
+    );
     let table = orbit_core::i18n::table_json(lang);
     let mut js = format!(
         "window.__UI = Object.assign({{lang:\"{}\",rtl:{}}}, {});",

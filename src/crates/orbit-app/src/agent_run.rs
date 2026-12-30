@@ -524,6 +524,21 @@ const MAC_APPS: [&str; 6] = [
     "/System/Library/CoreServices",
 ];
 
+/// The entries of the folders, then those one folder deeper: /Applications/<Vendor>/App.app.
+fn apps_in(folders: &[PathBuf]) -> Vec<PathBuf> {
+    let list = |dirs: &[PathBuf]| -> Vec<PathBuf> {
+        let open = dirs.iter().filter_map(|d| std::fs::read_dir(d).ok());
+        open.flat_map(|d| d.flatten().map(|e| e.path())).collect()
+    };
+    let mut apps = list(folders);
+    let (_, inner): (Vec<_>, Vec<_>) = apps
+        .iter()
+        .cloned()
+        .partition(|p| p.extension().is_some_and(|e| e == "app"));
+    apps.extend(list(&inner));
+    apps
+}
+
 /// The app called `want` among bundle paths: its exact name first, then one with it as a word ("Chrome": Google Chrome).
 fn find_app(apps: &[PathBuf], want: &str) -> Option<PathBuf> {
     let want = want.trim().to_lowercase();
@@ -542,20 +557,16 @@ fn find_app(apps: &[PathBuf], want: &str) -> Option<PathBuf> {
     };
     // Whole words only: "code" is Visual Studio Code, never Xcode.
     let word = format!(" {want} ");
-    named(&|s| s == want).or_else(|| named(&|s| format!(" {s} ").contains(&word)))
+    // A vendor's folder often holds an uninstaller too: that one only by its exact name.
+    named(&|s| s == want)
+        .or_else(|| named(&|s| !s.contains("uninstall") && format!(" {s} ").contains(&word)))
 }
 
 /// Opens an app by its name in the Applications folders: no Start menu to type into, and Spotlight's shortcut can be changed.
 fn open_mac_app(name: &str) -> String {
     let home = std::env::var_os("HOME").map(|h| PathBuf::from(h).join("Applications"));
-    let apps: Vec<PathBuf> = MAC_APPS
-        .iter()
-        .map(PathBuf::from)
-        .chain(home)
-        .filter_map(|d| std::fs::read_dir(d).ok())
-        .flat_map(|d| d.flatten().map(|e| e.path()))
-        .collect();
-    let Some(app) = find_app(&apps, name) else {
+    let folders: Vec<PathBuf> = MAC_APPS.iter().map(PathBuf::from).chain(home).collect();
+    let Some(app) = find_app(&apps_in(&folders), name) else {
         return "No app with that name was found.".into();
     };
     let before = front();
@@ -601,7 +612,7 @@ fn same_picture(a: &[u8], b: &[u8]) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use super::{find_app, same_picture};
+    use super::{apps_in, find_app, same_picture};
     use std::path::PathBuf;
 
     #[test]
@@ -623,6 +634,24 @@ mod tests {
         assert_eq!(find_app(&apps, "Code"), Some(apps[3].clone()));
         assert_eq!(find_app(&apps, "readme"), None);
         assert_eq!(find_app(&apps, " "), None);
+    }
+
+    #[test]
+    fn mac_apps_are_found_in_a_vendor_folder_but_not_their_uninstaller() {
+        let root = std::env::temp_dir().join(format!("orbit-apps-{}", std::process::id()));
+        let vendor = root.join("Vendor Paint 2026");
+        for app in ["Uninstall Vendor Paint.app", "Vendor Paint.app/Inner.app"] {
+            std::fs::create_dir_all(vendor.join(app)).unwrap();
+        }
+        let apps = apps_in(std::slice::from_ref(&root));
+        std::fs::remove_dir_all(&root).unwrap();
+        assert_eq!(
+            find_app(&apps, "paint"),
+            Some(vendor.join("Vendor Paint.app"))
+        );
+        let uninstaller = vendor.join("Uninstall Vendor Paint.app");
+        assert_eq!(find_app(&apps, "uninstall vendor paint"), Some(uninstaller));
+        assert_eq!(find_app(&apps, "inner"), None); // apps inside an app are its own parts
     }
 
     #[test]
