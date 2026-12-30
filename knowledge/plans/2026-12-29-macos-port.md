@@ -1,6 +1,7 @@
 # Orbit on macOS: plan (2026-12-29)
 
-Status: approved by the owner on 2026-12-29. Next: P0. Not announced; the public announcement is a separate owner decision.
+Status: approved by the owner on 2026-12-29. P0 passed on 2026-12-30: go. Not announced; the public
+announcement is a separate owner decision.
 
 ## Verdict
 
@@ -14,6 +15,24 @@ stand-in for the C compiler; nothing was linked or run):
 - `orbit-app`: 65 errors once `build.rs` is skipped. 56 are the missing `sys` crate, 9 are missing Mac branches in
   `overlay.rs` and `platform.rs`. More can appear after these are fixed.
 - `build.rs` tests the host with `cfg(windows)`; it must test the target (`CARGO_CFG_TARGET_OS`) to cross-check from Windows.
+
+## P0 results (2026-12-30, CircleCI, Apple Silicon, one 1920x1080 display at 1x)
+
+One `.dmg` is tested on macOS 14, 15 and 26 by `scripts/mac-e2e` (16 checks) and `orbit-mac/examples/live.rs`.
+
+- **Focus: a non-activating panel works.** In TextEdit, Safari and a full-screen app the source app keeps the focus while the ring is
+  open, the first click counts and the replaced text lands. No fallback needed.
+- **Microphone: the page, not native recording.** WebKit records in the hidden recorder page on macOS 15 and 26. Not checked on macOS 14:
+  its WebKit skips the test Mac's virtual microphone.
+- **Default shortcut: kept.** Control+Option+Space opened the ring on every version, with one keyboard language set up.
+- Also passed: Chat, held keys, screenshot, screen text, the four menu styles, the floating button, read aloud, first launch, second start,
+  permission removed while the ring is open, and reading, clicking and typing for computer control.
+
+Found only by running it, and fixed: every shortcut stopped while the autocorrect bubble was open in Chat; Orbit crashed when the
+area picker or the tour closed.
+
+Not checked anywhere yet: a real person's first run (download warning, permission prompts), Retina and two displays, a real microphone,
+several keyboard languages, Intel, a whole computer-control task with Gemini, updating from one version to the next.
 
 ## Before starting
 

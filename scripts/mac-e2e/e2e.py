@@ -373,7 +373,13 @@ def open_text(file_name):
     path = os.path.join(WORK, file_name)
     with open(path, "w") as f:
         f.write(SOURCE)
-    run("open", "-a", "TextEdit", path)
+    for _ in range(3):  # macOS 14 now and then opens the file behind the app in front
+        run("open", "-a", "TextEdit", path)
+        end = time.monotonic() + 5
+        while front() != "com.apple.TextEdit" and time.monotonic() < end:
+            time.sleep(0.2)
+        if front() == "com.apple.TextEdit":
+            break
     wait(file_name + " open", 30, lambda: file_name.split(".")[0] in str(
         attr(attr(app_element("TextEdit"), "AXFocusedWindow"), "AXTitle")))
 
