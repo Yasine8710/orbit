@@ -16,7 +16,7 @@ Orbit stays what it is: a quiet glass instrument at the cursor. Select text anyw
 | G-6 | Safe upgrade: an Orbit user keeps settings, actions and history (see [06](06-data-and-compatibility.md)) |
 | G-7 | Same privacy posture: no telemetry, no account, keys encrypted, nothing sent before the user picks an action |
 | G-8 | Linux (added 2026-12-14, epic #43): the same features, layout, look, accessibility and performance as on Windows, on X11 and Wayland desktops |
-| G-9 | macOS (added 2026-12-29, epic #180): the same features, layout, look, accessibility and performance as on Windows, on macOS 13 or later, Apple Silicon first. Built, not yet run on a Mac |
+| G-9 | macOS (added 2026-12-29, epic #180): the same features, layout, look, accessibility and performance as on Windows, on macOS 13 or later, Apple Silicon first. Its main flows ran on macOS 14, 15 and 26 (CircleCI's Apple Silicon Macs, 2026-12-30); not checked: Intel, macOS 13, a person's first run |
 
 ## 1.3 Non-goals
 

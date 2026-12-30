@@ -330,30 +330,51 @@ fn place(vk: u16) -> Option<u16> {
     found.map(|(_, _, place)| *place).or_else(|| code(vk))
 }
 
+const LETTERS: &str = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+/// The keys that are not letters on a US keyboard but may be on another: name in a shortcut, name in a page, virtual-key code.
+const OTHERS: [(&str, &str, u16); 11] = [
+    ("`", "Backquote", 0xc0),
+    ("-", "Minus", 0xbd),
+    ("=", "Equal", 0xbb),
+    ("[", "BracketLeft", 0xdb),
+    ("]", "BracketRight", 0xdd),
+    ("\\", "Backslash", 0xdc),
+    (";", "Semicolon", 0xba),
+    ("'", "Quote", 0xde),
+    (",", "Comma", 0xbc),
+    (".", "Period", 0xbe),
+    ("/", "Slash", 0xbf),
+];
+
 /// The name of the US key at the place of this shortcut key: "A" for "Q" on a French keyboard.
 pub fn us_key(key: &str) -> &str {
-    const LETTERS: &str = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-    const OTHERS: [(&str, u16); 11] = [
-        ("`", 0xc0),
-        ("-", 0xbd),
-        ("=", 0xbb),
-        ("[", 0xdb),
-        ("]", 0xdd),
-        ("\\", 0xdc),
-        (";", 0xba),
-        ("'", 0xde),
-        (",", 0xbc),
-        (".", 0xbe),
-        ("/", 0xbf),
-    ];
     let [letter @ b'A'..=b'Z'] = key.as_bytes() else {
         return key;
     };
     let here = place(u16::from(*letter));
     let letters = (0..26).map(|i| (&LETTERS[i..=i], 0x41 + i as u16));
-    let mut all = letters.chain(OTHERS);
+    let mut all = letters.chain(OTHERS.map(|(name, _, vk)| (name, vk)));
     all.find(|(_, vk)| code(*vk) == here)
         .map_or(key, |(name, _)| name)
+}
+
+/// The letter of the key a page calls `dom` ("KeyA" is the US A, whatever is printed on it), alone or with Command held.
+/// None if the key types no letter. The inverse of `place`, so a recorded shortcut is always the key that was pressed.
+pub fn letter_of(dom: &str, cmd: bool) -> Option<char> {
+    let vk = match dom.strip_prefix("Key").map(str::as_bytes) {
+        Some([b @ b'A'..=b'Z']) => u16::from(*b),
+        _ => OTHERS.iter().find(|(_, name, _)| *name == dom)?.2,
+    };
+    let last = SHORTCUTS.lock().unwrap_or_else(|p| p.into_inner());
+    if last.is_empty() {
+        return char::from_u32(vk.into()).filter(char::is_ascii_uppercase); // no layout could be read: the US one
+    }
+    let here = code(vk)?;
+    let found = last
+        .iter()
+        .find(|(c, m, place)| c.is_ascii_alphabetic() && *m == cmd && *place == here);
+    found.map(|(c, _, _)| c.to_ascii_uppercase())
 }
 
 static ON_LAYOUT: OnceLock<Box<dyn Fn() + Send + Sync>> = OnceLock::new();
@@ -479,9 +500,21 @@ mod tests {
             ("Q", ";", "Space")
         );
         // A French keyboard: Q at the US A, M at the US semicolon.
-        *SHORTCUTS.lock().unwrap() = vec![('q', false, 0x00), ('m', false, 0x29)];
+        assert_eq!(letter_of("KeyQ", false), Some('Q'));
+        *SHORTCUTS.lock().unwrap() =
+            vec![('q', false, 0x00), ('m', false, 0x29), ('a', true, 0x00)];
         assert_eq!((us_key("Q"), us_key("M"), us_key("B")), ("A", ";", "B"));
         assert_eq!(place(0x51), Some(0x00));
+        // What the recorder in Settings stores for a pressed key. The US M types a comma there, which is no letter.
+        for (dom, cmd, want) in [
+            ("KeyA", false, Some('Q')),
+            ("Semicolon", false, Some('M')),
+            ("KeyM", false, None),
+            ("KeyA", true, Some('A')),
+            ("Digit1", false, None),
+        ] {
+            assert_eq!(letter_of(dom, cmd), want, "{dom}");
+        }
         SHORTCUTS.lock().unwrap().clear();
     }
 

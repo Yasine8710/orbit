@@ -1690,9 +1690,12 @@ impl App {
     }
 
     /// Settings closed or Chat hid: on the Mac the app the user came from gets the keyboard back, as Windows does by itself.
+    /// Settings may still be open behind that app when Chat hides.
     fn window_closed(&self) {
         #[cfg(target_os = "macos")]
-        if self.settings.is_none() && !self.chat.as_ref().is_some_and(|c| c.is_visible()) {
+        if !self.chat.as_ref().is_some_and(|c| c.is_visible())
+            && (self.settings.is_none() || platform::opened_from_other_app())
+        {
             platform::return_focus();
         }
     }

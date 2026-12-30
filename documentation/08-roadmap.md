@@ -28,7 +28,8 @@ Tracked in epic #43 (label `linux`, milestone Linux 1.0). Same rule: one phase a
 ## macOS
 
 Tracked in epic #180 (label `macos`). Same rule: each issue on its own branch and PR. Phases P0 to P5 with their exit criteria:
-`knowledge/plans/2026-12-29-macos-port.md`. Status: built, not yet run on a Mac; no exit criterion has passed yet.
+`knowledge/plans/2026-12-29-macos-port.md`. Status: P0 passed on 2026-12-30. P1 to P4 are built
+and their main flows ran on test Macs; their exit criteria still need the checks listed as open in the plan. P5 has not started.
 
 ## 8.1 Backlog rules
 
