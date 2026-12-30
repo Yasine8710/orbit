@@ -60,7 +60,7 @@ Baseline: Orbit 0.0.18. Status values: `todo`, `wip`, `done`, `verified` (done a
 |---|---|---|---|
 | F-50 | Read aloud | `Ctrl+Alt+R`; again or Esc to stop. Speech chip follows the pointer | done |
 | F-51 | Translate and read | `Ctrl+Alt+T` | done |
-| F-52 | TTS engines | Gemini, OpenAI, Windows system voices. Voice id, speed 0.5-2, preview | done |
+| F-52 | TTS engines | Gemini, Windows system voices (OpenAI voices removed, see 01-vision-and-scope). Voice id, speed 0.5-2, preview | done |
 | F-53 | Voice commands | Off by default. Hold `Ctrl+Alt+M`, speak, release. Gemini speech to text with the Gemini key. Selection read only if the request refers to it (English, French, Spanish, German, Arabic phrasing) | done |
 | F-54 | Mic chip and recorder | Level meter chip. Mic open only while keys are held. Audio never recorded or stored | done |
 | F-55 | Read voice answers aloud | Off by default. All of a short answer, else first paragraphs up to about 800 characters | done |
@@ -241,7 +241,7 @@ Notes on the X11 column (Ubuntu 24.04, GNOME 46 on X11, live runs on 2026-12-15)
   replace in place in the first five; everything in F-01 to F-14, F-20 to F-24, F-36, F-40, F-41, F-60, F-61, F-80 to F-86.
 - Voice, dictation, read aloud (F-50 to F-54) and computer control (F-70 to F-75) ran end to end with a virtual microphone, recorded
   sound output and a local stand-in for Gemini. Not run against the real Gemini, Anthropic or OpenAI services: that code is the same on both systems.
-- Covered by tests only: F-25 beyond French, F-30 to F-32, the Gemini and OpenAI voices of F-52, F-55, the 7-day cleanup of F-81.
+- Covered by tests only: F-25 beyond French, F-30 to F-32, the Gemini voices of F-52, F-55, the 7-day cleanup of F-81.
 - Not checked: more than one monitor, KDE on X11, a real graphics card (the test desktop draws in software).
 - F-03: a selected password is not read in Firefox or Chrome. Chrome and Electron apps publish it to every X11 program, so Orbit
   reads those only with Ctrl+C, which they refuse in a password box.

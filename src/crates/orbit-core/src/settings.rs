@@ -82,7 +82,6 @@ pub fn default_model(provider: ProviderId) -> &'static str {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum TtsProvider {
-    Openai,
     Gemini,
     System,
 }
@@ -814,10 +813,15 @@ pub fn validate_settings(input: &Value) -> Result<Settings, String> {
         Some(v) => serde_json::from_value(v.clone())
             .map_err(|_| "Rewrite tone must be Default, Formal, Casual or Short.".to_string())?,
     };
-    let tts_provider = o
-        .get("ttsProvider")
-        .and_then(|v| serde_json::from_value(v.clone()).ok())
-        .unwrap_or(d.tts_provider);
+    // OpenAI shuts its voices down on 2027-01-06: files that still name them get the system voice.
+    let (tts_provider, voice) = if o.get("ttsProvider") == Some(&json!("openai")) {
+        (TtsProvider::System, String::new())
+    } else {
+        let saved = o
+            .get("ttsProvider")
+            .and_then(|v| serde_json::from_value(v.clone()).ok());
+        (saved.unwrap_or(d.tts_provider), voice)
+    };
     let popup_font_size = match o.get("popupFontSize") {
         None => d.popup_font_size,
         Some(v) => match v
@@ -1121,6 +1125,25 @@ mod tests {
         v["agentControl"] = json!(1);
         let s = validate_settings(&v).unwrap();
         assert!(!s.voice_commands && !s.agent_control);
+    }
+
+    #[test]
+    fn the_retired_openai_voice_becomes_the_system_voice() {
+        let mut v = valid();
+        v["ttsProvider"] = json!("openai");
+        v["voice"] = json!("marin");
+        let s = validate_settings(&v).unwrap();
+        assert_eq!(
+            (s.tts_provider, s.voice.as_str()),
+            (TtsProvider::System, "")
+        );
+        v["ttsProvider"] = json!("gemini");
+        v["voice"] = json!("Puck");
+        let s = validate_settings(&v).unwrap();
+        assert_eq!(
+            (s.tts_provider, s.voice.as_str()),
+            (TtsProvider::Gemini, "Puck")
+        );
     }
 
     #[test]

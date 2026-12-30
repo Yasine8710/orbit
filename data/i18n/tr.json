@@ -233,8 +233,8 @@
    "Ollama üzerinden bu bilgisayarda çalışır (127.0.0.1:11434). Bilgisayarınızdan dışarı veri gönderilmez."
   ],
   [
-   "Read any selection aloud with a natural neural voice (Gemini or OpenAI), or a Windows voice.",
-   "Seçili metni doğal bir yapay zekâ sesiyle (Gemini veya OpenAI) ya da bir Windows sesiyle dinleyin."
+   "Read any selection aloud with a natural neural voice (Gemini), or a Windows voice.",
+   "Seçili metni doğal bir yapay zekâ sesiyle (Gemini) ya da bir Windows sesiyle dinleyin."
   ],
   [
    "Read aloud",
@@ -257,10 +257,6 @@
    "Google Gemini sesleri"
   ],
   [
-   "OpenAI neural voices",
-   "OpenAI yapay zekâ sesleri"
-  ],
-  [
    "Windows voices (offline)",
    "Windows sesleri (çevrimdışı)"
   ],
@@ -279,10 +275,6 @@
   [
    "Test voice",
    "Sesi sına"
-  ],
-  [
-   "Privacy: with OpenAI voices, the text you read aloud is sent to OpenAI using your OpenAI key (add it under Provider). Windows voices keep everything on this PC.",
-   "Gizlilik: OpenAI seslerini kullandığınızda sesli okunacak metin, OpenAI anahtarınızla OpenAI’a gönderilir. Anahtarınızı Sağlayıcı bölümünden ekleyin. Windows seslerinde tüm veriler bu bilgisayarda kalır."
   ],
   [
    "Privacy: with Gemini voices, the text you read aloud is sent to Google using your Gemini key (add it under Provider). Windows voices keep everything on this PC.",
@@ -827,10 +819,6 @@
    "Gemini anahtarı yok. Ayarlar’dan ekleyin."
   ],
   [
-   "No OpenAI key. Add one in Settings.",
-   "OpenAI anahtarı yok. Ayarlar’dan ekleyin."
-  ],
-  [
    "Voice request timed out.",
    "Ses isteği zaman aşımına uğradı."
   ],
@@ -839,24 +827,12 @@
    "Gemini anahtarı reddedildi."
   ],
   [
-   "OpenAI key rejected.",
-   "OpenAI anahtarı reddedildi."
-  ],
-  [
    "Gemini rate limit reached.",
    "Gemini istek sınırına ulaşıldı."
   ],
   [
-   "OpenAI rate limit reached.",
-   "OpenAI istek sınırına ulaşıldı."
-  ],
-  [
    "Empty audio from Gemini.",
    "Gemini’den ses gelmedi."
-  ],
-  [
-   "Empty audio from OpenAI.",
-   "OpenAI’dan ses gelmedi."
   ],
   [
    "Settings...",

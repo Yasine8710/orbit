@@ -161,7 +161,7 @@ You can change them in Settings.
 <br>
 
 - Orbit briefly copies your selection to read it, then restores your clipboard. A clipboard manager may record that copy.
-- Online read-aloud voices send the spoken text to Google or OpenAI. The Windows voices work offline.
+- Online read-aloud voices send the spoken text to Google. The Windows voices work offline.
 - History is off by default. If you turn it on, results stay on your PC for 7 days.
 - Computer control refuses to type in password fields.
 

@@ -13,8 +13,8 @@
    "The key is kept in your keyring and sent only to"
   ],
   [
-   "Read any selection aloud with a natural neural voice (Gemini or OpenAI), or a Windows voice.",
-   "Read any selection aloud with a natural neural voice (Gemini or OpenAI), or a system voice."
+   "Read any selection aloud with a natural neural voice (Gemini), or a Windows voice.",
+   "Read any selection aloud with a natural neural voice (Gemini), or a system voice."
   ],
   [
    "Windows voices (offline)",
@@ -23,10 +23,6 @@
   [
    "Automatic (Windows default)",
    "Automatic (system default)"
-  ],
-  [
-   "Privacy: with OpenAI voices, the text you read aloud is sent to OpenAI using your OpenAI key (add it under Provider). Windows voices keep everything on this PC.",
-   "Privacy: with OpenAI voices, the text you read aloud is sent to OpenAI using your OpenAI key (add it under Provider). System voices keep everything on this PC."
   ],
   [
    "Privacy: with Gemini voices, the text you read aloud is sent to Google using your Gemini key (add it under Provider). Windows voices keep everything on this PC.",
@@ -75,8 +71,8 @@
    "La clé est gardée dans votre trousseau et envoyée uniquement à"
   ],
   [
-   "Read any selection aloud with a natural neural voice (Gemini or OpenAI), or a Windows voice.",
-   "Lisez n'importe quelle sélection à voix haute avec une voix neuronale naturelle (Gemini ou OpenAI) ou une voix du système."
+   "Read any selection aloud with a natural neural voice (Gemini), or a Windows voice.",
+   "Lisez n'importe quelle sélection à voix haute avec une voix neuronale naturelle (Gemini) ou une voix du système."
   ],
   [
    "Windows voices (offline)",
@@ -85,10 +81,6 @@
   [
    "Automatic (Windows default)",
    "Automatique (défaut du système)"
-  ],
-  [
-   "Privacy: with OpenAI voices, the text you read aloud is sent to OpenAI using your OpenAI key (add it under Provider). Windows voices keep everything on this PC.",
-   "Confidentialité : avec les voix OpenAI, le texte lu à voix haute est envoyé à OpenAI avec votre clé OpenAI (ajoutez-la sous Fournisseur). Les voix du système gardent tout sur ce PC."
   ],
   [
    "Privacy: with Gemini voices, the text you read aloud is sent to Google using your Gemini key (add it under Provider). Windows voices keep everything on this PC.",
@@ -137,8 +129,8 @@
    "La clave se guarda en tu llavero y solo se envía a"
   ],
   [
-   "Read any selection aloud with a natural neural voice (Gemini or OpenAI), or a Windows voice.",
-   "Lee en voz alta cualquier selección con una voz neuronal natural (Gemini u OpenAI) o una voz del sistema."
+   "Read any selection aloud with a natural neural voice (Gemini), or a Windows voice.",
+   "Lee en voz alta cualquier selección con una voz neuronal natural (Gemini) o una voz del sistema."
   ],
   [
    "Windows voices (offline)",
@@ -147,10 +139,6 @@
   [
    "Automatic (Windows default)",
    "Automática (predeterminada del sistema)"
-  ],
-  [
-   "Privacy: with OpenAI voices, the text you read aloud is sent to OpenAI using your OpenAI key (add it under Provider). Windows voices keep everything on this PC.",
-   "Privacidad: con las voces de OpenAI, el texto que se lee en voz alta se envía a OpenAI con tu clave de OpenAI (añádela en Proveedor). Las voces del sistema lo mantienen todo en este PC."
   ],
   [
    "Privacy: with Gemini voices, the text you read aloud is sent to Google using your Gemini key (add it under Provider). Windows voices keep everything on this PC.",
@@ -199,8 +187,8 @@
    "Der Schlüssel liegt in Ihrem Schlüsselbund und wird nur gesendet an"
   ],
   [
-   "Read any selection aloud with a natural neural voice (Gemini or OpenAI), or a Windows voice.",
-   "Lassen Sie sich jede Markierung mit einer natürlichen neuronalen Stimme (Gemini oder OpenAI) oder einer Systemstimme vorlesen."
+   "Read any selection aloud with a natural neural voice (Gemini), or a Windows voice.",
+   "Lassen Sie sich jede Markierung mit einer natürlichen neuronalen Stimme (Gemini) oder einer Systemstimme vorlesen."
   ],
   [
    "Windows voices (offline)",
@@ -209,10 +197,6 @@
   [
    "Automatic (Windows default)",
    "Automatisch (Systemstandard)"
-  ],
-  [
-   "Privacy: with OpenAI voices, the text you read aloud is sent to OpenAI using your OpenAI key (add it under Provider). Windows voices keep everything on this PC.",
-   "Datenschutz: Bei OpenAI-Stimmen wird der vorgelesene Text mit Ihrem OpenAI-Schlüssel an OpenAI gesendet (unter Anbieter hinzufügen). Systemstimmen behalten alles auf diesem PC."
   ],
   [
    "Privacy: with Gemini voices, the text you read aloud is sent to Google using your Gemini key (add it under Provider). Windows voices keep everything on this PC.",
@@ -261,8 +245,8 @@
    "يُحفظ المفتاح في سلسلة مفاتيحك ولا يُرسل إلا إلى"
   ],
   [
-   "Read any selection aloud with a natural neural voice (Gemini or OpenAI), or a Windows voice.",
-   "اقرأ أي نص محدد بصوت عصبي طبيعي (Gemini أو OpenAI) أو بصوت النظام."
+   "Read any selection aloud with a natural neural voice (Gemini), or a Windows voice.",
+   "اقرأ أي نص محدد بصوت عصبي طبيعي (Gemini) أو بصوت النظام."
   ],
   [
    "Windows voices (offline)",
@@ -271,10 +255,6 @@
   [
    "Automatic (Windows default)",
    "تلقائي (افتراضي النظام)"
-  ],
-  [
-   "Privacy: with OpenAI voices, the text you read aloud is sent to OpenAI using your OpenAI key (add it under Provider). Windows voices keep everything on this PC.",
-   "الخصوصية: مع أصوات OpenAI يُرسل النص المقروء إلى OpenAI بمفتاحك (أضفه ضمن المزوّد). أصوات النظام تُبقي كل شيء على هذا الجهاز."
   ],
   [
    "Privacy: with Gemini voices, the text you read aloud is sent to Google using your Gemini key (add it under Provider). Windows voices keep everything on this PC.",
@@ -323,8 +303,8 @@
    "کلید در دسته‌کلید (keyring) شما نگه‌داری می‌شود و فقط به"
   ],
   [
-   "Read any selection aloud with a natural neural voice (Gemini or OpenAI), or a Windows voice.",
-   "هر متن انتخاب‌شده را با صدای طبیعی عصبی (Gemini یا OpenAI) یا صدای سیستم بخوانید."
+   "Read any selection aloud with a natural neural voice (Gemini), or a Windows voice.",
+   "هر متن انتخاب‌شده را با صدای طبیعی عصبی (Gemini) یا صدای سیستم بخوانید."
   ],
   [
    "Windows voices (offline)",
@@ -333,10 +313,6 @@
   [
    "Automatic (Windows default)",
    "خودکار (پیش‌فرض سیستم)"
-  ],
-  [
-   "Privacy: with OpenAI voices, the text you read aloud is sent to OpenAI using your OpenAI key (add it under Provider). Windows voices keep everything on this PC.",
-   "حریم خصوصی: با صداهای OpenAI، متن خوانده‌شده با کلید OpenAI شما به OpenAI ارسال می‌شود (آن را در بخش سرویس‌دهنده وارد کنید). صداهای سیستم همه چیز را روی این رایانه نگه می‌دارند."
   ],
   [
    "Privacy: with Gemini voices, the text you read aloud is sent to Google using your Gemini key (add it under Provider). Windows voices keep everything on this PC.",
@@ -385,8 +361,8 @@
    "Anahtarınız anahtarlıkta saklanır. Anahtarın gönderildiği tek sağlayıcı:"
   ],
   [
-   "Read any selection aloud with a natural neural voice (Gemini or OpenAI), or a Windows voice.",
-   "Seçili metni doğal bir yapay zekâ sesiyle (Gemini veya OpenAI) ya da bir sistem sesiyle dinleyin."
+   "Read any selection aloud with a natural neural voice (Gemini), or a Windows voice.",
+   "Seçili metni doğal bir yapay zekâ sesiyle (Gemini) ya da bir sistem sesiyle dinleyin."
   ],
   [
    "Windows voices (offline)",
@@ -395,10 +371,6 @@
   [
    "Automatic (Windows default)",
    "Otomatik (sistem varsayılanı)"
-  ],
-  [
-   "Privacy: with OpenAI voices, the text you read aloud is sent to OpenAI using your OpenAI key (add it under Provider). Windows voices keep everything on this PC.",
-   "Gizlilik: OpenAI seslerini kullandığınızda sesli okunacak metin, OpenAI anahtarınızla OpenAI’a gönderilir. Anahtarınızı Sağlayıcı bölümünden ekleyin. sistem seslerinde tüm veriler bu bilgisayarda kalır."
   ],
   [
    "Privacy: with Gemini voices, the text you read aloud is sent to Google using your Gemini key (add it under Provider). Windows voices keep everything on this PC.",
@@ -447,8 +419,8 @@
    "密钥保存在你的密钥环中，只发送给"
   ],
   [
-   "Read any selection aloud with a natural neural voice (Gemini or OpenAI), or a Windows voice.",
-   "用自然的神经网络语音（Gemini 或 OpenAI）或系统语音朗读任何选中的文本。"
+   "Read any selection aloud with a natural neural voice (Gemini), or a Windows voice.",
+   "用自然的神经网络语音（Gemini）或系统语音朗读任何选中的文本。"
   ],
   [
    "Windows voices (offline)",
@@ -457,10 +429,6 @@
   [
    "Automatic (Windows default)",
    "自动（系统默认）"
-  ],
-  [
-   "Privacy: with OpenAI voices, the text you read aloud is sent to OpenAI using your OpenAI key (add it under Provider). Windows voices keep everything on this PC.",
-   "隐私：使用 OpenAI 语音时，你朗读的文本会通过你的 OpenAI 密钥发送给 OpenAI（在“提供商”中添加密钥）。系统语音的所有内容都留在这台电脑上。"
   ],
   [
    "Privacy: with Gemini voices, the text you read aloud is sent to Google using your Gemini key (add it under Provider). Windows voices keep everything on this PC.",

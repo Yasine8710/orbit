@@ -7,10 +7,8 @@ use crate::{App, EscOwner, Ev};
 use base64::{engine::general_purpose::STANDARD as B64, Engine};
 use orbit_core::settings::TtsProvider;
 use orbit_core::speech_text::{chunk_text, detect_lang, next_piece, PIECE_MAX};
-use orbit_providers::tts::{
-    stream_gemini, synthesize_openai, GEMINI_BASE, OPENAI_CHUNK_MAX, OPENAI_URL,
-};
-use orbit_providers::{shared_client, CancellationToken, ErrorKind};
+use orbit_providers::tts::{stream_gemini, GEMINI_BASE};
+use orbit_providers::{shared_client, CancellationToken};
 use serde_json::{json, Value};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -22,9 +20,6 @@ const H: f64 = 76.0;
 const ERROR_MS: u64 = 2500;
 /// The bubble says Done this long before it goes away.
 const DONE_MS: u64 = 700;
-
-/// One clip being made.
-type Clip = tokio::task::JoinHandle<Result<Vec<u8>, orbit_providers::ProviderError>>;
 
 #[derive(Default)]
 pub struct SpeechState {
@@ -129,11 +124,7 @@ impl App {
         rate: f64,
     ) -> bool {
         let engine = self.shared.store.load_settings().tts_provider;
-        let limits: Vec<usize> = match engine {
-            TtsProvider::Openai => vec![OPENAI_CHUNK_MAX],
-            TtsProvider::Gemini | TtsProvider::System => vec![],
-        };
-        let chunks = chunk_text(text, &limits);
+        let chunks = chunk_text(text, &[]);
         if chunks.is_empty() {
             return false;
         }
@@ -143,19 +134,14 @@ impl App {
             // A cloud voice needs a moment for the first sound; say so instead of showing "Reading aloud" over silence.
             self.chip_emit(json!({"mode": "status", "label": "Preparing voice", "audio": true}));
             let (shared, voice, ctl) = (self.shared.clone(), voice.to_string(), ctl.clone());
-            if engine == TtsProvider::Gemini {
-                let (_, rx) = watch::channel((text.to_string(), true));
-                self.rt
-                    .spawn(play_gemini(shared, job, rx, voice, rate, ctl));
-            } else {
-                self.rt
-                    .spawn(play_openai(shared, job, chunks, voice, rate, ctl));
-            }
+            let (_, rx) = watch::channel((text.to_string(), true));
+            self.rt
+                .spawn(play_gemini(shared, job, rx, voice, rate, ctl));
         }
         true
     }
 
-    /// Reads text aloud: OpenAI or Gemini neural voices, Windows voices if chosen in Settings. Never logs the text.
+    /// Reads text aloud: Gemini neural voices, Windows voices if chosen in Settings. Never logs the text.
     pub(crate) fn speak(
         &mut self,
         target: &EventLoopWindowTarget<Ev>,
@@ -376,70 +362,6 @@ async fn play_gemini(
         send(
             "speech-play",
             json!({"mode": "error", "error": "Nothing to read."}),
-        );
-    }
-}
-
-/// Fetches audio chunk by chunk (the key never reaches a page) and queues it for playback.
-async fn play_openai(
-    shared: Arc<Shared>,
-    job: u64,
-    chunks: Vec<String>,
-    voice: String,
-    rate: f64,
-    ctl: CancellationToken,
-) {
-    let send = |channel: &'static str, p: Value| {
-        if !ctl.is_cancelled() {
-            let _ = shared.proxy.send_event(Ev::Speech(job, channel, p));
-        }
-    };
-    let key = shared.store.key("openai");
-    // Two clips are always in flight: the next one is made while the current one plays, so there is no gap between them.
-    let mut jobs: Vec<Option<Clip>> = (0..chunks.len()).map(|_| None).collect();
-    let start = |i: usize, jobs: &mut [Option<Clip>]| {
-        if i >= chunks.len() || jobs[i].is_some() {
-            return;
-        }
-        let (text, key, voice, ctl) = (chunks[i].clone(), key.clone(), voice.clone(), ctl.clone());
-        jobs[i] = Some(tokio::spawn(async move {
-            synthesize_openai(
-                shared_client(),
-                OPENAI_URL,
-                &text,
-                key.as_deref(),
-                &voice,
-                &ctl,
-            )
-            .await
-        }));
-    };
-    start(0, &mut jobs);
-    start(1, &mut jobs);
-    for i in 0..chunks.len() {
-        let Some(h) = jobs[i].take() else { return };
-        let data = match h.await {
-            Ok(Ok(d)) => d,
-            Ok(Err(e)) => {
-                if ctl.is_cancelled() || e.kind == ErrorKind::Cancelled {
-                    return;
-                }
-                return send("speech-play", json!({"mode": "error", "error": e.message}));
-            }
-            Err(_) => {
-                return send(
-                    "speech-play",
-                    json!({"mode": "error", "error": "Could not read aloud."}),
-                )
-            }
-        };
-        start(i + 2, &mut jobs);
-        if i == 0 {
-            send("speech-play", json!({"mode": "audio", "rate": rate}));
-        }
-        send(
-            "speech-audio",
-            json!({"data": B64.encode(&data), "last": i == chunks.len() - 1, "text": chunks[i]}),
         );
     }
 }
