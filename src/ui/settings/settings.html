@@ -765,7 +765,9 @@
     chatShortcut: { el: $("chatShortcut"), last: "", pending: "", rec: false },
   };
   const cand = (k) => sc[k].pending || sc[k].last;
-  const PRETTY = { Control: "Ctrl", Super: "Win", Up: "↑", Down: "↓", Left: "←", Right: "→" };
+  const mac = window.orbit.mac;
+  const ARROWS = { Up: "↑", Down: "↓", Left: "←", Right: "→" };
+  const pretty = (part) => ARROWS[part] || window.orbit.keyName(part);
   function renderKeys(k) {
     const s = sc[k];
     s.el.textContent = "";
@@ -776,10 +778,10 @@
     }
     for (const part of s.last.split("+")) {
       const kb = document.createElement("kbd");
-      kb.textContent = PRETTY[part] || part;
+      kb.textContent = pretty(part);
       s.el.appendChild(kb);
     }
-    s.el.setAttribute("aria-label", s.last.split("+").map((p) => PRETTY[p] || p).join(" ") + ". Click to change.");
+    s.el.setAttribute("aria-label", s.last.split("+").map(pretty).join(" ") + ". Click to change.");
   }
 
   async function load() {
@@ -806,7 +808,7 @@
     $("selbtn").checked = d.settings.selectionButton;
     $("selbtn").setAttribute("aria-checked", String(d.settings.selectionButton));
     $("mousetrig").value = d.settings.mouseTrigger;
-    // The selection button and the mouse shortcut are Windows only for now.
+    // Linux has neither the selection button nor the mouse shortcut yet.
     for (const id of ["selbtn", "mousetrig"]) $(id).closest(".row").style.display = d.platform === "linux" ? "none" : "";
     $("holdms").value = d.settings.holdMs;
     $("holdrel").checked = d.settings.holdRelease;
@@ -853,7 +855,8 @@
     del.textContent = "Delete";
     const prompt = document.createElement("textarea");
     prompt.maxLength = 500;
-    prompt.value = a.prompt;
+    // Stored as "win" and "alt" on every system.
+    prompt.value = mac && a.kind === "keys" ? a.prompt.replace(/\bwin\b/, "command").replace(/\balt\b/, "option") : a.prompt;
     prompt.setAttribute("aria-label", "What to do with the selected text");
     const rt = document.createElement("div");
     rt.className = "rt";
@@ -878,8 +881,8 @@
     const KIND_FIELD = {
       prompt: ["", "What to do with the selected text"],
       website: ["https://example.com", "Website address"],
-      app: ["C:\\Program Files\\App\\app.exe", "Full path of the program"],
-      keys: ["Ctrl+Shift+T", "Keys to press, for example Ctrl+Shift+T or Win+D"],
+      app: [mac ? "/Applications/App.app" : "C:\\Program Files\\App\\app.exe", "Full path of the program"],
+      keys: [mac ? "Command+Shift+T" : "Ctrl+Shift+T", "Keys to press, for example Ctrl+Shift+T or Win+D"],
     };
     const kind = document.createElement("select");
     kind.className = "kind";
@@ -933,10 +936,10 @@
       if (!key && /^F([1-9]|1[0-2])$/.test(e.code)) key = e.code;
       if (!key) return;
       const mods = [];
-      if (e.ctrlKey) mods.push("Ctrl");
-      if (e.altKey) mods.push("Alt");
+      if (e.ctrlKey) mods.push(mac ? "Control" : "Ctrl");
+      if (e.altKey) mods.push(mac ? "Option" : "Alt");
       if (e.shiftKey) mods.push("Shift");
-      if (e.metaKey) mods.push("Win");
+      if (e.metaKey) mods.push(mac ? "Command" : "Win");
       prompt.value = mods.concat(key).join("+");
       stopRec();
       sync();
@@ -1363,7 +1366,14 @@
       const copy = document.createElement("button");
       copy.type = "button"; copy.className = "link"; copy.textContent = "Copy output";
       copy.setAttribute("aria-label", "Copy output of " + e.action);
-      copy.onclick = async () => { try { await navigator.clipboard.writeText(e.output); say("Copied", true); } catch { say("Could not copy", false); } };
+      copy.onclick = async () => {
+        try {
+          // WebKit has no navigator.clipboard here: a page made from a string is not a secure context.
+          if (!mac) await navigator.clipboard.writeText(e.output);
+          else if (!(await window.orbit.copyText(e.output)).ok) throw 0;
+          say("Copied", true);
+        } catch { say("Could not copy", false); }
+      };
       const del = document.createElement("button");
       del.type = "button"; del.className = "link"; del.textContent = "Delete";
       del.setAttribute("aria-label", "Delete entry " + e.action);
@@ -1385,8 +1395,20 @@
   histTab.addEventListener("click", loadHist);
   histTab.addEventListener("keydown", (e) => { if (e.key === "ArrowDown" || e.key === "ArrowUp") setTimeout(() => { if (histTab.getAttribute("aria-selected") === "true") loadHist(); }); });
   $("histsearch").oninput = renderHist;
+  // On the Mac the web view has no confirm box and answers "Cancel" by itself: the button asks, and a second click deletes.
+  let askTimer = 0;
+  function sureToClear() {
+    const b = $("histclearall"), text = "Delete all saved history?";
+    if (!mac) return confirm(text);
+    clearTimeout(askTimer);
+    const asked = b.dataset.asked === "1";
+    const back = () => { b.dataset.asked = ""; b.textContent = "Clear all"; };
+    if (asked) back();
+    else { b.dataset.asked = "1"; b.textContent = text; askTimer = setTimeout(back, 4000); }
+    return asked;
+  }
   $("histclearall").onclick = async () => {
-    if (!confirm("Delete all saved history?")) return;
+    if (!sureToClear()) return;
     await window.orbit.clearHistory();
     showHist(0);
     await loadHist();
@@ -1413,7 +1435,7 @@
       s.pending = "";
       renderKeys(k);
     };
-    s.el.addEventListener("click", () => { s.rec = !s.rec; renderKeys(k); });
+    s.el.addEventListener("click", () => { s.el.focus(); s.rec = !s.rec; renderKeys(k); }); // WebKit on the Mac gives a clicked button no focus, so no keys
     s.el.addEventListener("blur", stop);
     s.el.addEventListener("keydown", (e) => {
       if (!s.rec) return;

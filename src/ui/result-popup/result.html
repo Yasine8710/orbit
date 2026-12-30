@@ -32,11 +32,11 @@
 
   header { display: flex; align-items: center; gap: 8px; min-height: 28px; cursor: grab; }
   header button { cursor: pointer; }
-  body.grabbing, body.grabbing * { cursor: grabbing !important; user-select: none; }
+  body.grabbing, body.grabbing * { cursor: grabbing !important; -webkit-user-select: none; user-select: none; }
   #grip { position: absolute; right: 3px; bottom: 3px; width: 14px; height: 14px; z-index: 3; cursor: nwse-resize; color: var(--ink-2); opacity: 0.55; touch-action: none; }
   #grip:hover { opacity: 1; }
   #grip svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; }
-  body.sizing, body.sizing * { cursor: nwse-resize !important; user-select: none; }
+  body.sizing, body.sizing * { cursor: nwse-resize !important; -webkit-user-select: none; user-select: none; }
   .mark { width: 16px; height: 16px; flex: none; color: var(--accent); }
   .mark circle.ring { fill: none; stroke: currentColor; stroke-width: 1.7; }
   .mark circle.bead { fill: currentColor; }
@@ -258,6 +258,7 @@
     if (s.kind === "confirm") return "Send your text to " + where(s) + "?";
     return s.kind === "result" ? s.text : s.message;
   }
+  const CHORD = window.orbit.mac ? "  Control+Option+" : "  Ctrl+Alt+";
   window.orbit.onPopup((s) => {
     const card = $("card"), body = $("body");
     kind = s.kind;
@@ -299,8 +300,8 @@
     $("ask").value = "";
     $("settings").hidden = !(s.kind === "error" && s.fix === "settings");
     $("copy").classList.remove("done");
-    $("copy").dataset.tip = $("t-copy").textContent + "  Ctrl+Alt+C"; // words from hidden text, so the interface language applies
-    $("followup").dataset.tip = $("t-fu").textContent + "  Ctrl+Alt+F";
+    $("copy").dataset.tip = $("t-copy").textContent + CHORD + "C"; // words from hidden text, so the interface language applies
+    $("followup").dataset.tip = $("t-fu").textContent + CHORD + "F";
     $("copyicon").hidden = false;
     $("doneicon").hidden = true;
     body.setAttribute("role", s.kind === "error" ? "alert" : "status");
@@ -336,7 +337,7 @@
     requestAnimationFrame(() => { fit(); requestAnimationFrame(hint); });
   });
   $("ask").addEventListener("keydown", (e) => {
-    if (e.key !== "Enter" || e.isComposing) return;
+    if (e.key !== "Enter" || window.orbit.composing(e)) return;
     const q = $("ask").value.trim();
     if (q) { asked = q; window.orbit.popupFollowUp(q); }
   });

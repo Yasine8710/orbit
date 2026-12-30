@@ -53,9 +53,27 @@ impl LinuxPackage {
 
 /// The link to this package's file in the release, or the release page when the release does not carry it.
 pub fn linux_download(r: &Release, package: Option<LinuxPackage>) -> String {
-    package
-        .map(|p| format!("/{}", p.file(&r.version, std::env::consts::ARCH)))
-        .and_then(|end| r.files.iter().find(|u| u.ends_with(&end)))
+    package.map_or(r.page.clone(), |p| {
+        asset(r, &p.file(&r.version, std::env::consts::ARCH))
+    })
+}
+
+/// The file name `scripts/mac-package.sh` gives the disk image. `arch` is Rust's name (`aarch64`, `x86_64`).
+pub fn mac_file(version: &str, arch: &str) -> String {
+    let arch = if arch == "aarch64" { "arm64" } else { arch };
+    format!("Orbit-{version}-{arch}.dmg")
+}
+
+/// The link to this Mac's disk image in the release, or the release page when the release does not carry it.
+pub fn mac_download(r: &Release) -> String {
+    asset(r, &mac_file(&r.version, std::env::consts::ARCH))
+}
+
+fn asset(r: &Release, file: &str) -> String {
+    let end = format!("/{file}");
+    r.files
+        .iter()
+        .find(|u| u.ends_with(&end))
         .unwrap_or(&r.page)
         .clone()
 }
@@ -309,6 +327,27 @@ mod tests {
             "a link outside the repo is never offered"
         );
         assert_eq!(linux_download(&r, None), r.page);
+    }
+
+    #[test]
+    fn the_mac_links_its_own_disk_image() {
+        assert_eq!(mac_file("1.1.0", "aarch64"), "Orbit-1.1.0-arm64.dmg");
+        assert_eq!(mac_file("1.1.0", "x86_64"), "Orbit-1.1.0-x86_64.dmg");
+        let mut o = release("rs-v1.1.0", false, None);
+        let r = parse_release(&o).unwrap();
+        assert_eq!(mac_download(&r), r.page, "a release without a Mac file");
+        let name = mac_file("1.1.0", std::env::consts::ARCH);
+        let url = format!("{REPO}releases/download/rs-v1.1.0/{name}");
+        o["assets"]
+            .as_array_mut()
+            .unwrap()
+            .push(json!({"name": name, "browser_download_url": url}));
+        assert_eq!(mac_download(&parse_release(&o).unwrap()), url);
+    }
+
+    #[test]
+    fn a_mac_beta_tag_is_never_offered() {
+        assert!(parse_release(&release("rs-v1.1.0-mac-beta", false, None)).is_none());
     }
 
     #[test]

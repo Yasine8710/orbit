@@ -6,12 +6,13 @@
 - Parity beats taste. Same features, shortcuts, defaults, prompts, strings, layout and timings. Any intended difference goes in documentation/01-vision-and-scope.md first.
 - Stack: Rust workspace. Windows APIs through the `windows` crate. UI is WebView2 reusing Orbit's HTML/CSS (ADR-004, accepted). Output must be identical to Orbit 0.0.18: do not restyle; copy the UI files and change only the bridge.
 - Pure logic lives in crates with no Windows or UI dependency (`orbit-core`), so it can be tested on any machine. Same rule Orbit followed with `*-core.ts`.
-- Never commit API keys. Secrets go to Windows DPAPI on Windows and the Secret Service (GNOME Keyring, KWallet) on Linux.
+- Never commit API keys. Secrets go to Windows DPAPI on Windows, the Secret Service (GNOME Keyring, KWallet) on Linux and the Keychain on macOS.
 - Never log selected text, transcripts, screenshots or keys.
 - Replace-in-place only on an explicit user action (`Ctrl+Alt+V`). The card has no Replace button.
 - Every overlay window must be non-activating. The source app keeps focus.
 - Linux (epic #43, label `linux`): same features, layout, look, accessibility and performance as Windows. `orbit-linux` mirrors `orbit-win` function by function; `orbit-app` picks one with `cfg`. A Linux change must not change Windows behaviour: run the Windows checks too. Linux PRs are live-checked in the Ubuntu VM on X11 and, from Phase 3, on Wayland.
-- No `unsafe` outside `orbit-win`, `orbit-linux` and `orbit-ui-*` crates, and every `unsafe` block carries a one-line safety comment.
+- macOS (epic #180, label `macos`): same rule as Linux. `orbit-mac` mirrors `orbit-win` function by function; `orbit-app` picks one with `cfg`. A Mac change must not change Windows or Linux behaviour: run their checks too. Coordinates are points from the top left of the main display. Nobody on the project has a Mac: type-check from Windows, test on CircleCI's Macs (`.circleci/config.yml`; branches with `macos` in their name, about 10 runs a month are free), and never write that something works on a Mac before it ran on one. Not announced: README and website say nothing about it until the owner decides.
+- No `unsafe` outside `orbit-win`, `orbit-linux`, `orbit-mac` and `orbit-ui-*` crates, and every `unsafe` block carries a one-line safety comment.
 - `cargo fmt`, `cargo clippy -- -D warnings` and `cargo test` must pass before any commit.
 - Layout: src/ knowledge/ data/ tests/ results/ METADATA/ scripts/ documentation/. No extra report files.
 - Commits: one line, past tense, no co-author trailer: `<Action>: <What> (<Metrics>). <Details>.`

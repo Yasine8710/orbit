@@ -1,0 +1,116 @@
+# The Mac checks on CircleCI, which has Macs in its free plan (30,000 credits a month; a Mac takes 200 a minute, so about 150
+# minutes). Only branches with "macos" in their name run, so other work never uses them up. Same scripts as .github/workflows/macos.yml.
+version: 2.1
+jobs:
+  mac-build:
+    macos:
+      xcode: 16.4.0 # macOS 15
+    resource_class: m4pro.medium
+    environment:
+      MACOSX_DEPLOYMENT_TARGET: "13.0"
+    steps:
+      - checkout
+      - restore_cache:
+          keys:
+            - mac-v1-{{ checksum "src/Cargo.lock" }}
+            - mac-v1-
+      - run:
+          name: Rust
+          command: |
+            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal -c clippy,rustfmt
+            echo '. "$HOME/.cargo/env"' >> "$BASH_ENV"
+      - run:
+          name: Build and package
+          command: |
+            (cd src && cargo build --release --locked -p orbit-app && cargo build --release --locked -p orbit-mac --example live)
+            /bin/bash scripts/mac-package.sh src/target/release/orbit out
+            cp src/target/release/examples/live live
+      - save_cache:
+          key: mac-v1-{{ checksum "src/Cargo.lock" }}
+          paths:
+            - ~/.cargo/registry
+            - src/target/release
+      - store_artifacts:
+          path: out
+      - persist_to_workspace:
+          root: .
+          paths: [out, live]
+      - run:
+          name: fmt, clippy, tests
+          command: bash scripts/mac-check.sh
+          no_output_timeout: 10m
+  # The same .dmg on every macOS CircleCI has.
+  mac-e2e:
+    parameters:
+      xcode:
+        type: string
+    macos:
+      xcode: << parameters.xcode >>
+    resource_class: m4pro.medium
+    environment:
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+    steps:
+      - checkout
+      - attach_workspace:
+          at: .
+      - run:
+          name: Permissions
+          command: /bin/bash scripts/mac-e2e/grant.sh
+      # Without a sound input only the microphone check fails. WebKit on macOS 14 does not see the Mac's own virtual one.
+      - run:
+          name: Audio input
+          command: |
+            [[ $(sw_vers -productVersion) != 14* ]] && system_profiler SPAudioDataType | grep "Input Channels" || {
+              brew install --cask blackhole-2ch && sudo killall coreaudiod; sleep 5
+            } || true
+      # A failure is kept for the last step, so everything runs and the screenshots are stored either way.
+      - run:
+          name: Computer control
+          command: ./live || touch e2e-failed
+          no_output_timeout: 3m
+      - run:
+          name: End to end
+          command: /bin/bash scripts/mac-e2e/run.sh out/Orbit-*.dmg e2e-results || touch e2e-failed
+          no_output_timeout: 10m
+      - store_artifacts:
+          path: e2e-results
+      - run:
+          name: Result
+          command: |
+            tail -40 e2e-results/e2e.log
+            [ ! -e e2e-failed ]
+          when: always
+  linux:
+    machine:
+      image: ubuntu-2204:current
+    resource_class: medium
+    steps:
+      - checkout
+      - run:
+          name: System libraries
+          command: |
+            export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a # else it stops at a question about restarting services
+            sudo -E apt-get update
+            sudo -E apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev libxdo-dev
+      - run:
+          name: fmt, clippy, tests
+          command: |
+            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal -c clippy,rustfmt
+            bash scripts/linux-check.sh "$PWD"
+          no_output_timeout: 20m
+workflows:
+  mac-port:
+    jobs:
+      - mac-build:
+          filters: &mac-branches
+            branches:
+              only: /.*macos.*/
+      - mac-e2e:
+          name: mac-e2e-<< matrix.xcode >>
+          matrix:
+            parameters:
+              xcode: ["15.4.0", "16.4.0", "27.3"] # macOS 14, 15, 26
+          requires: [mac-build]
+          filters: *mac-branches
+      - linux:
+          filters: *mac-branches

@@ -170,6 +170,11 @@ impl App {
                     rel.sha256 = None;
                     rel.download = orbit_core::update::linux_download(&rel, linux_package());
                 }
+                if cfg!(target_os = "macos") {
+                    // macOS ties permissions to the app in place, so the user puts the new one there: point to its disk image.
+                    rel.sha256 = None;
+                    rel.download = orbit_core::update::mac_download(&rel);
+                }
                 if crate::sys::paths::portable_data().is_some() {
                     // The Windows installer cannot update a portable copy: only point to the release page.
                     rel.sha256 = None;

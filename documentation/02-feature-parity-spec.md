@@ -261,3 +261,20 @@ Notes on the Wayland column (Ubuntu 24.04, GNOME 46 on Wayland, live runs on 202
   system voice, push to talk, Screenshot (F-60). A password box in Chrome gives the paste box, as on Windows.
 - F-70 to F-75 (computer control) are `todo`: its mouse and keys use XTest, which reaches X11 apps only.
 - Not checked: KDE and other Wayland desktops, Screen text (F-61) OCR on Wayland, fractional scaling, more than one monitor.
+
+## 2.9 macOS status
+
+macOS target (G-9): every row the same as on Windows. Work on macOS does not change the Windows or Linux status above.
+Everything below is `built`: written and type-checked for Apple Silicon from Windows, not yet run on a Mac. A row becomes `done`
+only after it ran on a Mac: GitHub's runners first, then a rented Mac (plan: `knowledge/plans/2026-12-29-macos-port.md`).
+
+| ID | Feature | macOS | Phase |
+|---|---|---|---|
+| F-01 to F-14 | Menu bar app, shortcut, capture, menus, card, copy, replace, paste box | built | P2 |
+| F-20 to F-25 | Actions, prompts, languages | built | P2 |
+| F-30 to F-36 | Providers and keys (Keychain) | built | P2 |
+| F-40 to F-42 | Chat | built | P2 |
+| F-50 to F-56 | Read aloud and voice | built | P3 |
+| F-60, F-61 | Screenshot, Screen text | built | P3 |
+| F-70 to F-75 | Computer control | built | P4 |
+| F-80 to F-88 | Settings, history, tutorial, languages, themes, login item, update notice, logs | built | P2 |

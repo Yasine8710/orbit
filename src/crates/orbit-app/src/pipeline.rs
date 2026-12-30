@@ -419,6 +419,14 @@ pub async fn run_pick(
             ),
         };
         println!("action=custom kind={:?} ok={ok}", c.kind); // never the address or path
+        #[cfg(target_os = "macos")]
+        let message = if matches!(c.kind, ActionKind::Keys)
+            && !crate::sys::permissions::accessibility_granted()
+        {
+            orbit_core::permission_text::ACCESSIBILITY_TITLE
+        } else {
+            message
+        };
         if !ok {
             let (action, message, provider) = (id, message.into(), String::new());
             shared.send(Ev::ShowPopup(

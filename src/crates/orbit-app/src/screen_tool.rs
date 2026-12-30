@@ -71,6 +71,7 @@ impl App {
         let mut wins = vec![];
         for (i, shot) in shots.into_iter().enumerate() {
             let s = shot.scale;
+            let (sw, sh) = crate::platform::shot_size(&shot);
             let mut w = Overlay::new(
                 target,
                 self.proxy.clone(),
@@ -79,7 +80,7 @@ impl App {
                 html,
                 (shot.width as f64 / s, shot.height as f64 / s),
             );
-            w.cover(shot.x, shot.y, shot.width, shot.height);
+            w.cover(shot.x, shot.y, sw, sh);
             w.show();
             wins.push((w, shot));
         }

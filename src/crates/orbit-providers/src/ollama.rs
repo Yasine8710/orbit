@@ -47,6 +47,17 @@ fn programs() -> Vec<std::path::PathBuf> {
     if let Some(local) = std::env::var_os("LOCALAPPDATA").filter(|_| cfg!(windows)) {
         out.push(std::path::Path::new(&local).join(r"Programs\Ollama\ollama.exe"));
     }
+    if cfg!(target_os = "macos") {
+        // An app started from Finder does not get the shell's PATH: Homebrew's folders and Ollama's own app are not on it.
+        out.extend(
+            [
+                "/opt/homebrew/bin/ollama",
+                "/usr/local/bin/ollama",
+                "/Applications/Ollama.app/Contents/Resources/ollama",
+            ]
+            .map(Into::into),
+        );
+    }
     out
 }
 
@@ -115,6 +126,12 @@ pub struct Ollama {
     pub keep_alive: String,
     client: reqwest::Client,
 }
+
+const NOT_LOCAL: &str = if cfg!(target_os = "macos") {
+    "Ollama must run on this Mac (localhost only)."
+} else {
+    "Ollama must run on this PC (localhost only)."
+};
 
 /// Only this PC may be reached: text must never leave it through this provider.
 pub fn is_loopback_url(url: &str) -> bool {
@@ -427,10 +444,7 @@ impl Provider for Ollama {
             ));
         }
         if !is_loopback_url(&self.base) {
-            return Err(ProviderError::new(
-                ErrorKind::Provider,
-                "Ollama must run on this PC (localhost only).",
-            ));
+            return Err(ProviderError::new(ErrorKind::Provider, NOT_LOCAL));
         }
         check_input(req)?;
         guarded(
@@ -672,6 +686,6 @@ mod tests {
             .complete(&req(), &CancellationToken::new(), None)
             .await
             .unwrap_err();
-        assert_eq!(e.message, "Ollama must run on this PC (localhost only).");
+        assert_eq!(e.message, NOT_LOCAL);
     }
 }

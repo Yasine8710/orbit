@@ -16,11 +16,12 @@ Orbit stays what it is: a quiet glass instrument at the cursor. Select text anyw
 | G-6 | Safe upgrade: an Orbit user keeps settings, actions and history (see [06](06-data-and-compatibility.md)) |
 | G-7 | Same privacy posture: no telemetry, no account, keys encrypted, nothing sent before the user picks an action |
 | G-8 | Linux (added 2026-12-14, epic #43): the same features, layout, look, accessibility and performance as on Windows, on X11 and Wayland desktops |
+| G-9 | macOS (added 2026-12-29, epic #180): the same features, layout, look, accessibility and performance as on Windows, on macOS 13 or later, Apple Silicon first. Built, not yet run on a Mac |
 
 ## 1.3 Non-goals
 
 - New features. The rewrite adds none until parity sign-off. New ideas go to a backlog list in `knowledge/`.
-- macOS. Windows 10 and 11 x64, and Linux x64 (G-8).
+- Systems other than Windows 10 and 11 x64, Linux (G-8) and macOS (G-9). No Mac App Store: its sandbox conflicts with reading and typing in other apps.
 - A plugin system, a server component or any hosted backend.
 - Rewriting the website. It stays in the Orbit repo (Astro, Vercel).
 - Moving the release repo again: the public `Yasine8710/orbit` (formerly `orbit-releases`) holds this source, the owner's README and the installers of both builds. The Electron source stays private in `Yasine8710/orbit-electron`.
@@ -87,6 +88,12 @@ Orbit stays what it is: a quiet glass instrument at the cursor. Select text anyw
 | Linux: in a terminal, Orbit reads the selection without Ctrl+C and replaces with Ctrl+Shift+V | Ctrl+C would stop the running program |
 | Linux on Wayland (GNOME): Orbit's shortcuts are GNOME custom shortcuts; GNOME asks once before the first screenshot; its remote-control sign shows for a moment when Orbit sends Ctrl+C or Ctrl+V; while the ring or a card is open Orbit holds the keyboard, and the first key typed into the app is passed on; after a click into another app the ring and card keys stop until Orbit is opened again | Wayland lets apps grab keys, see the pointer and send keys only through the desktop's own channels |
 | Linux: a default shortcut the desktop already uses moves to its fallback at start and is saved (Ubuntu opens a terminal with `Ctrl+Alt+T`, so Translate and read aloud becomes `Ctrl+Alt+Shift+T`); a key the user chose is kept and Settings says it is taken, as on Windows | Issue #119. Without it Orbit opened Settings at every start on Ubuntu, for a key the user never picked |
+| macOS: 45 interface strings that name Windows, a PC, its keys or its updater are worded for the Mac in all eight languages ("Open at login", "kept in your Keychain", "Control+Option+V"...), from `data/i18n/mac.json`; five of them are the permission messages, which only macOS needs | Same settings and messages, worded for the system it runs on. Settings files keep one form (`Control+Alt+Space`); only what is shown changes |
+| macOS: copy and paste use Command, and a "Press keys" action takes Command and Option | Those are the Mac's own keys; Control+C copies nothing there |
+| macOS: Orbit asks for the Accessibility, Screen Recording and Microphone permissions, and says which one is missing | macOS gives no app the selection, the keyboard or the screen without them |
+| macOS: computer control may press only a fixed list of Command shortcuts (edit, find, open, save, new tab, Spotlight). Quit, close, log out, lock, force quit and delete are refused | On Windows nearly every Windows-key combo is refused; on the Mac the same key also copies and pastes, so what is allowed is listed instead |
+| macOS: the update notice links the disk image instead of installing | Same as on Linux |
+| macOS: Screen text uses the Vision framework on the device; text is drawn in the system's own font; no Mica | Segoe UI cannot be shipped, and Mica is a Windows 11 effect |
 | The answer card moves by dragging its header and resizes from a corner grip; the size is remembered, a double-click on the grip fits it to the text again (#141, #142) | Asked for by users: a long answer needs a bigger box without scaling the whole menu |
 
 Anything else that differs is a bug.

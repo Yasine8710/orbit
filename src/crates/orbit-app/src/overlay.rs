@@ -1,5 +1,8 @@
-//! An overlay window: a frameless, transparent, topmost, non-activating host for one page (WebView2 on Windows, WebKitGTK on Linux).
+//! An overlay window: a frameless, transparent, topmost, non-activating host for one page (WebView2 on Windows, WebKitGTK on
+//! Linux, WKWebView in a panel on macOS).
 use crate::platform::BuildIn;
+#[cfg(target_os = "macos")]
+use crate::sys::panel;
 use crate::Ev;
 use base64::Engine;
 #[cfg(target_os = "linux")]
@@ -7,8 +10,12 @@ use gtk::prelude::GtkWindowExt;
 use serde_json::Value;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, OnceLock};
-use tao::dpi::{LogicalSize, PhysicalPosition, PhysicalSize};
+use tao::dpi::LogicalSize;
+#[cfg(not(target_os = "macos"))]
+use tao::dpi::{PhysicalPosition, PhysicalSize};
 use tao::event_loop::{EventLoopProxy, EventLoopWindowTarget};
+#[cfg(target_os = "macos")]
+use tao::platform::macos::WindowExtMacOS;
 #[cfg(target_os = "linux")]
 use tao::platform::unix::{WindowBuilderExtUnix, WindowExtUnix};
 #[cfg(windows)]
@@ -64,6 +71,7 @@ pub fn set_ui_lang(lang: orbit_core::i18n::UiLang) {
         lang.is_rtl(),
         table
     );
+    js.push_str(&format!("\nwindow.__OS = \"{}\";", std::env::consts::OS)); // the Mac's pages show its key names
     if lang == orbit_core::i18n::UiLang::Fa {
         js.push('\n');
         js.push_str(font_prelude());
@@ -98,6 +106,9 @@ pub struct Overlay {
     pub view: WebView,
     #[cfg(windows)]
     hwnd: HWND,
+    /// tao's NSWindow, a non-activating panel since `new`.
+    #[cfg(target_os = "macos")]
+    ns: *mut std::ffi::c_void,
     loaded: Arc<AtomicBool>,
     pending: Vec<String>,
     pub visible: bool,
@@ -119,9 +130,10 @@ impl Overlay {
             .with_always_on_top(true)
             // GTK ignores resize() on a non-resizable window, so the card could grow but never shrink back to its text.
             .with_resizable(cfg!(target_os = "linux"))
-            .with_skip_taskbar(true)
             .with_focused(false)
             .with_visible(false);
+        #[cfg(not(target_os = "macos"))]
+        let window = window.with_skip_taskbar(true);
         #[cfg(windows)]
         let window = window.with_undecorated_shadow(false);
         // A focusable window created without focus gets accept-focus back from tao after its first draw.
@@ -133,6 +145,10 @@ impl Overlay {
             .expect("overlay window");
         #[cfg(windows)]
         let hwnd = HWND(window.hwnd() as _);
+        #[cfg(target_os = "macos")]
+        let ns = window.ns_window();
+        #[cfg(target_os = "macos")]
+        panel::make_overlay(ns); // before the web view, which looks at its window when it is added
         #[cfg(target_os = "linux")]
         {
             // Never take the keyboard from the app the user is in, not even when first shown.
@@ -156,6 +172,7 @@ impl Overlay {
         let load = proxy;
         let view = WebViewBuilder::new_with_web_context(ctx)
             .with_transparent(true)
+            .with_accept_first_mouse(true) // macOS only: the first click counts, Orbit is never the active app
             .with_initialization_script(bridge_script())
             .with_ipc_handler(move |req| {
                 let _ = ipc.send_event(Ev::Ipc(which, req.into_body()));
@@ -172,11 +189,15 @@ impl Overlay {
             .with_html(html)
             .build_in(&window)
             .expect("webview");
+        #[cfg(target_os = "macos")]
+        panel::track_pointer(ns);
         Overlay {
             window,
             view,
             #[cfg(windows)]
             hwnd,
+            #[cfg(target_os = "macos")]
+            ns,
             loaded: Arc::new(AtomicBool::new(false)),
             pending: vec![],
             visible: false,
@@ -227,6 +248,11 @@ impl Overlay {
         self.window.gtk_window().set_accept_focus(!on);
     }
 
+    #[cfg(target_os = "macos")]
+    fn set_noactivate(&self, on: bool) {
+        panel::set_focusable(self.ns, !on);
+    }
+
     #[cfg(windows)]
     fn set_noactivate(&self, on: bool) {
         // SAFETY: hwnd belongs to this process's live window. tao resets extended styles, so they are applied right before every show.
@@ -264,6 +290,8 @@ impl Overlay {
             );
             let _ = ShowWindow(self.hwnd, SW_SHOWNOACTIVATE);
         }
+        #[cfg(target_os = "macos")]
+        panel::show(self.ns);
         self.visible = true;
     }
 
@@ -297,17 +325,28 @@ impl Overlay {
             );
             let _ = ShowWindow(self.hwnd, SW_SHOW);
         }
-        crate::platform::activate(&self.window);
-        let _ = self.view.focus();
+        self.take_keyboard();
         self.visible = true;
     }
 
+    fn take_keyboard(&self) {
+        // Not `activate`: on the Mac the panel gets the keyboard while the source app stays the active one.
+        #[cfg(target_os = "macos")]
+        panel::show_focused(self.ns);
+        #[cfg(not(target_os = "macos"))]
+        crate::platform::activate(&self.window);
+        let _ = self.view.focus();
+    }
+
     pub fn hide(&mut self) {
+        #[cfg(target_os = "macos")]
+        panel::hide(self.ns);
         #[cfg(windows)]
         // SAFETY: Win32 call on this process's own window.
         unsafe {
             let _ = ShowWindow(self.hwnd, SW_HIDE);
         }
+        #[cfg(not(target_os = "macos"))]
         self.window.set_visible(false);
         self.visible = false;
     }
@@ -316,21 +355,33 @@ impl Overlay {
     pub fn set_focusable(&self, on: bool) {
         self.set_noactivate(!on);
         if on {
-            crate::platform::activate(&self.window);
-            let _ = self.view.focus();
+            self.take_keyboard();
         }
     }
 
     pub fn is_focused(&self) -> bool {
+        #[cfg(target_os = "macos")]
+        return panel::is_key(self.ns);
+        #[cfg(not(target_os = "macos"))]
         crate::platform::is_focused(&self.window)
     }
 
-    /// Moves and resizes in physical pixels, only when something changed, so following never flickers.
     /// Page zoom: the menu size setting scales the whole page, pointer coordinates included.
     pub fn zoom(&self, factor: f64) {
         let _ = self.view.zoom(factor);
     }
 
+    /// Moves and resizes in physical pixels (points on the Mac), only when something changed, so following never flickers.
+    #[cfg(target_os = "macos")]
+    pub fn set_bounds(&self, x: i32, y: i32, w: u32, h: u32) {
+        // Not through tao: it moves and resizes later, in two steps, and still measures the view that wry replaced.
+        if self.bounds() != (x, y, w, h) {
+            panel::set_frame(self.ns, x, y, w, h);
+        }
+    }
+
+    /// Moves and resizes in physical pixels (points on the Mac), only when something changed, so following never flickers.
+    #[cfg(not(target_os = "macos"))]
     pub fn set_bounds(&self, x: i32, y: i32, w: u32, h: u32) {
         let pos = self.window.outer_position().ok();
         let size = self.window.inner_size();
@@ -342,8 +393,11 @@ impl Overlay {
         }
     }
 
-    /// Covers a whole display (bounds in physical pixels), panels included.
+    /// Covers a whole display (bounds as in `set_bounds`), panels included.
     pub fn cover(&self, x: i32, y: i32, w: u32, h: u32) {
+        #[cfg(target_os = "macos")]
+        panel::cover(self.ns, x, y, w, h);
+        #[cfg(not(target_os = "macos"))]
         self.set_bounds(x, y, w, h);
         // Linux window managers keep normal windows out of the panels; only a fullscreen window covers them.
         #[cfg(target_os = "linux")]
@@ -364,13 +418,25 @@ impl Overlay {
     }
 
     pub fn height(&self) -> u32 {
-        self.window.inner_size().height
+        self.bounds().3
     }
 
-    /// Top-left corner and size in physical pixels.
+    /// Top-left corner and size in physical pixels (points on the Mac).
     pub fn bounds(&self) -> (i32, i32, u32, u32) {
-        let p = self.window.outer_position().unwrap_or_default();
-        let s = self.window.inner_size();
-        (p.x, p.y, s.width, s.height)
+        #[cfg(target_os = "macos")]
+        return panel::frame(self.ns);
+        #[cfg(not(target_os = "macos"))]
+        {
+            let p = self.window.outer_position().unwrap_or_default();
+            let s = self.window.inner_size();
+            (p.x, p.y, s.width, s.height)
+        }
+    }
+}
+
+#[cfg(target_os = "macos")]
+impl Drop for Overlay {
+    fn drop(&mut self) {
+        panel::closed(self.ns); // tao closes the window a moment later
     }
 }

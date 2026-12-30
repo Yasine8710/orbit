@@ -1,6 +1,7 @@
 # Orbit on macOS: plan (2026-12-29)
 
-Status: approved by the owner on 2026-12-29. Next: P0. Not announced; the public announcement is a separate owner decision.
+Status: approved by the owner on 2026-12-29. P0 passed on 2026-12-30: go. Not announced; the public
+announcement is a separate owner decision.
 
 ## Verdict
 
@@ -15,6 +16,24 @@ stand-in for the C compiler; nothing was linked or run):
   `overlay.rs` and `platform.rs`. More can appear after these are fixed.
 - `build.rs` tests the host with `cfg(windows)`; it must test the target (`CARGO_CFG_TARGET_OS`) to cross-check from Windows.
 
+## P0 results (2026-12-30, CircleCI, Apple Silicon, one 1920x1080 display at 1x)
+
+One `.dmg` is tested on macOS 14, 15 and 26 by `scripts/mac-e2e` (16 checks) and `orbit-mac/examples/live.rs`.
+
+- **Focus: a non-activating panel works.** In TextEdit, Safari and a full-screen app the source app keeps the focus while the ring is
+  open, the first click counts and the replaced text lands. No fallback needed.
+- **Microphone: the page, not native recording.** WebKit records in the hidden recorder page on macOS 15 and 26. Not checked on macOS 14:
+  its WebKit skips the test Mac's virtual microphone.
+- **Default shortcut: kept.** Control+Option+Space opened the ring on every version, with one keyboard language set up.
+- Also passed: Chat, held keys, screenshot, screen text, the four menu styles, the floating button, read aloud, first launch, second start,
+  permission removed while the ring is open, and reading, clicking and typing for computer control.
+
+Found only by running it, and fixed: every shortcut stopped while the autocorrect bubble was open in Chat; Orbit crashed when the
+area picker or the tour closed.
+
+Not checked anywhere yet: a real person's first run (download warning, permission prompts), Retina and two displays, a real microphone,
+several keyboard languages, Intel, a whole computer-control task with Gemini, updating from one version to the next.
+
 ## Before starting
 
 | Need | Why | Who |
@@ -28,9 +47,12 @@ stand-in for the C compiler; nothing was linked or run):
 Decided 2026-12-29: no tester is available, so the port is not held up waiting for one.
 
 1. **GitHub's Mac runners, every pull request.** The runner image already grants `/bin/bash` Accessibility and Screen Recording, has
-   microphone entries for the runner itself, logs a user in automatically and installs an audio device. A script can press the shortcut,
+   microphone entries for the runner itself and logs a user in automatically. It has no sound input, so the workflow
+   installs BlackHole, a silent one. A script can press the shortcut,
    click the ring, check the frontmost app and the replaced text, and keep screenshots as artifacts. To prove in P0: that
    Orbit, started from that script, gets the same permissions.
+   The same scripts also run on CircleCI (`.circleci/config.yml`), whose free plan has Macs: about 150 minutes a month, branches with
+   `macos` in their name only. `scripts/mac-e2e/grant.sh` sets the permissions there.
 2. **A rented Mac, before the beta and the release.** Scaleway rents a Mac mini with remote desktop from 0.11 EUR an hour, 24 hours
    minimum (about 2.64 EUR before tax, 2026-12-29). It covers what runners cannot: the real permission prompts, the first
    run, the look and feel. The owner approves each rental.

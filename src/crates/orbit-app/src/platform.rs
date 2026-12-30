@@ -1,22 +1,25 @@
-//! The few window calls that differ between Windows (WebView2, Win32) and Linux (WebKitGTK, GTK). Everything else is shared.
+//! The few window calls that differ between Windows (WebView2, Win32), Linux (WebKitGTK, GTK) and macOS (WKWebView, AppKit).
+//! Everything else is shared.
+use tao::dpi::{Position, Size};
 use tao::window::Window;
 use wry::{WebView, WebViewBuilder};
 
 /// Where the hidden recorder page is served from. It must be a secure context for `getUserMedia`: WebView2 needs the https
-/// form of the custom scheme; WebKitGTK serves `orbit://` and wry registers the scheme as secure.
+/// form of the custom scheme; WebKitGTK serves `orbit://` and wry registers the scheme as secure; WKWebView trusts any scheme
+/// the app itself serves.
 #[cfg(windows)]
 pub const RECORDER_ORIGIN: &str = "https://orbit.localhost/";
-#[cfg(target_os = "linux")]
+#[cfg(not(windows))]
 pub const RECORDER_ORIGIN: &str = "orbit://localhost/";
 
 /// Script added after the bridge in every page: Linux pages get system voices through Speech Dispatcher.
-#[cfg(windows)]
+#[cfg(not(target_os = "linux"))]
 pub const BRIDGE_EXTRA: &str = "";
 #[cfg(target_os = "linux")]
 pub const BRIDGE_EXTRA: &str = include_str!("../../../ui/bridge-linux-speech.js");
 
 pub trait BuildIn {
-    /// Builds the web view into the window: WebView2 with Orbit's browser switches, or WebKitGTK in tao's GTK box.
+    /// Builds the web view into the window: WebView2 with Orbit's browser switches, WebKitGTK in tao's GTK box, or WKWebView.
     fn build_in(self, window: &Window) -> wry::Result<WebView>;
 }
 
@@ -44,6 +47,57 @@ impl BuildIn for WebViewBuilder<'_> {
         }
         Ok(view)
     }
+
+    #[cfg(target_os = "macos")]
+    fn build_in(self, window: &Window) -> wry::Result<WebView> {
+        // Not focused: wry would make Orbit the active app for every page it builds, hidden ones too. `activate` does it for
+        // Settings and Chat only.
+        self.with_focused(false)
+            .with_background_throttling(wry::BackgroundThrottlingPolicy::Disabled)
+            .build(window)
+    }
+}
+
+/// A place and a size in the units of `sys::screen`: physical pixels, or points on the Mac, where tao would divide pixels by
+/// the scale of the display the window is on now, not of the one it goes to.
+#[cfg(not(target_os = "macos"))]
+pub fn position(x: i32, y: i32) -> Position {
+    tao::dpi::PhysicalPosition::new(x, y).into()
+}
+#[cfg(target_os = "macos")]
+pub fn position(x: i32, y: i32) -> Position {
+    tao::dpi::LogicalPosition::new(x, y).into()
+}
+#[cfg(not(target_os = "macos"))]
+pub fn size(w: u32, h: u32) -> Size {
+    tao::dpi::PhysicalSize::new(w, h).into()
+}
+#[cfg(target_os = "macos")]
+pub fn size(w: u32, h: u32) -> Size {
+    tao::dpi::LogicalSize::new(w, h).into()
+}
+
+/// The outer size of a window, in the same units.
+pub fn outer_size(window: &Window) -> (f64, f64) {
+    let s = window.outer_size();
+    #[cfg(target_os = "macos")]
+    let s = s.to_logical::<f64>(window.scale_factor());
+    #[cfg(not(target_os = "macos"))]
+    let s = s.cast::<f64>();
+    (s.width, s.height)
+}
+
+/// The size of the display in a picture, in the same units. A Mac picture has `scale` pixels per point.
+pub fn shot_size(shot: &crate::sys::shots::Shot) -> (u32, u32) {
+    let k = if cfg!(target_os = "macos") {
+        shot.scale
+    } else {
+        1.0
+    };
+    (
+        (f64::from(shot.width) / k).round() as u32,
+        (f64::from(shot.height) / k).round() as u32,
+    )
 }
 
 #[cfg(target_os = "linux")]
@@ -77,12 +131,43 @@ pub fn set_view_theme(view: &WebView, window: &Window, theme: wry::Theme) {
             tao::window::Theme::Light
         }));
     }
+    #[cfg(target_os = "macos")]
+    {
+        // WKWebView follows the app's appearance, which tao sets for all windows at once; None follows the system.
+        let _ = view;
+        window.set_theme(match theme {
+            wry::Theme::Dark => Some(tao::window::Theme::Dark),
+            wry::Theme::Light => Some(tao::window::Theme::Light),
+            _ => None,
+        });
+    }
+}
+
+/// The app that was in front before Settings or Chat opened.
+#[cfg(target_os = "macos")]
+static BEFORE: std::sync::atomic::AtomicIsize = std::sync::atomic::AtomicIsize::new(0);
+
+/// After Orbit's last normal window closed: macOS leaves an app without windows active, and typing would go nowhere.
+#[cfg(target_os = "macos")]
+pub fn return_focus() {
+    use crate::sys::keys;
+    let before = BEFORE.load(std::sync::atomic::Ordering::SeqCst);
+    if before != 0 && keys::foreground_is_self() {
+        std::thread::spawn(move || keys::restore_foreground(before)); // it may wait for the other app
+    }
 }
 
 /// Shows a window and gives it the keyboard.
 pub fn activate(window: &Window) {
+    #[cfg(target_os = "macos")]
+    if !crate::sys::keys::foreground_is_self() {
+        BEFORE.store(
+            crate::sys::keys::grab_foreground(),
+            std::sync::atomic::Ordering::SeqCst,
+        );
+    }
     window.set_visible(true);
-    #[cfg(windows)]
+    #[cfg(not(target_os = "linux"))]
     window.set_focus();
     #[cfg(target_os = "linux")]
     {
@@ -152,4 +237,6 @@ pub fn style_window(window: &Window, dark: bool, mica: bool) {
             tao::window::Theme::Light
         }));
     }
+    #[cfg(target_os = "macos")]
+    let _ = (window, dark, mica); // the title bar follows the app's appearance (`set_view_theme`)
 }
