@@ -19,7 +19,7 @@ import urllib.request
 import ApplicationServices as AX
 import objc
 import Quartz as Q
-from AppKit import (NSApplicationActivationPolicyAccessory, NSBitmapImageRep, NSPasteboard,
+from AppKit import (NSApplicationActivationPolicyAccessory, NSBitmapImageRep, NSDate, NSPasteboard, NSRunLoop,
                     NSRunningApplication)
 
 ORBIT, PID, PORT, WORK, OUT = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4], sys.argv[5]
@@ -689,6 +689,73 @@ def read_aloud():
     check(1.5 < took < 30, "reading one sentence took %.1f s" % took)
 
 
+class Keyboards:
+    """The keyboard languages of macOS (Text Input Sources, which pyobjc does not wrap)."""
+
+    def __init__(self):
+        box = objc.loadBundle("HIToolbox", {}, "/System/Library/Frameworks/Carbon.framework/Frameworks/HIToolbox.framework")
+        objc.loadBundleFunctions(box, self.__dict__, [
+            ("TISCreateInputSourceList", b"@@B"), ("TISGetInputSourceProperty", b"@@@"), ("TISEnableInputSource", b"i@"),
+            ("TISDisableInputSource", b"i@"), ("TISSelectInputSource", b"i@"), ("TISCopyCurrentKeyboardInputSource", b"@")])
+
+    def find(self, name):
+        found = self.TISCreateInputSourceList({"TISPropertyInputSourceID": "com.apple.keylayout." + name}, True)
+        check(found, "macOS has no keyboard " + name)
+        return found[0]
+
+    def current(self):
+        # A process sees a change made by another one only through its run loop.
+        NSRunLoop.currentRunLoop().runUntilDate_(NSDate.dateWithTimeIntervalSinceNow_(0.3))
+        return self.TISGetInputSourceProperty(self.TISCopyCurrentKeyboardInputSource(), "TISPropertyInputSourceID").split(".")[-1]
+
+    def select(self, name):
+        check(self.TISSelectInputSource(self.find(name)) == 0, "macOS refused the keyboard " + name)
+        wait("the keyboard " + name, 5, lambda: self.current() == name)
+
+
+def languages():
+    """Two keyboard languages, as many people have. macOS then uses Control+Option+Space itself, for the next language, and on a
+    French keyboard the letter Q is where A is on a US one."""
+    text_window("orbit-languages.txt")
+    boards = Keyboards()
+    first, wrong = boards.current(), []
+    check(boards.TISEnableInputSource(boards.find("French")) == 0, "macOS refused a second keyboard")
+    time.sleep(1)
+    try:
+        for name in (first, "French"):
+            boards.select(name)
+            press("control", "option", "space")
+            time.sleep(1.5)
+            if not ring():
+                wrong.append("no ring with the keyboard " + name)
+            if boards.current() != name:
+                wrong.append("the ring's shortcut also changed the keyboard from %s to %s" % (name, boards.current()))
+            shot("languages-" + name)
+            if ring():
+                press("escape")
+                wait("Esc closing the ring", 5, lambda: not ring())
+        boards.select("French")
+        press("option", "a")  # the key a French keyboard calls Q
+        time.sleep(3)
+        if front() == ORBIT_ID:
+            press("option", "a")
+            wait("Chat closing", 5, lambda: front() != ORBIT_ID)
+        else:
+            wrong.append("Option+Q does nothing on a French keyboard")
+        # Does macOS really switch here? Without Orbit the same keys must do it, or this check proves nothing.
+        stop()
+        boards.select(first)
+        press("control", "option", "space")
+        time.sleep(1)
+        print("      without Orbit, Control+Option+Space goes from %s to %s" % (first, boards.current()), flush=True)
+    finally:
+        boards.select(first)
+        boards.TISDisableInputSource(boards.find("French"))
+        stop()
+        restart()
+    check(not wrong, "; ".join(wrong))
+
+
 def first_launch():
     """What a new user sees: the tour, then the privacy notice. With an empty data folder."""
     fresh = os.path.join(WORK, "fresh")
@@ -815,8 +882,10 @@ def main():
             time.sleep(0.5)
     failed, skipped = [], []
     for test in (starts, textedit, hover, safari, full_screen, held_keys, chat, microphone, screenshot, screen_text,
-                 styles, button, read_aloud, second_start, first_launch, revoked):
+                 styles, button, read_aloud, second_start, languages, first_launch, revoked):
         t, name = time.monotonic(), test.__name__
+        if os.environ.get("ONLY") and name not in os.environ["ONLY"].split():  # to try one check: ONLY="chat styles"
+            continue
         if test is revoked:
             deadline = threading.Timer(120, give_up)
             deadline.daemon = True
