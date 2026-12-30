@@ -766,6 +766,8 @@
   };
   const cand = (k) => sc[k].pending || sc[k].last;
   const mac = window.orbit.mac;
+  // The letter on the key, which `code` does not tell on a French keyboard. Mac shortcuts go by it (orbit-mac keys.rs).
+  const macLetter = (e) => mac && e.keyCode >= 65 && e.keyCode <= 90 ? String.fromCharCode(e.keyCode) : "";
   const ARROWS = { Up: "↑", Down: "↓", Left: "←", Right: "→" };
   const pretty = (part) => ARROWS[part] || window.orbit.keyName(part);
   function renderKeys(k) {
@@ -930,7 +932,7 @@
       if (bare && (e.key === "Tab" || e.key === "Escape")) { stopRec(); return; } // never trap focus; Esc cancels
       e.preventDefault();
       if (["Control", "Alt", "Shift", "Meta", "OS"].includes(e.key)) return;
-      let key = REC_NAMED[e.code];
+      let key = macLetter(e) || REC_NAMED[e.code];
       if (!key && /^Key[A-Z]$/.test(e.code)) key = e.code.slice(3);
       if (!key && /^Digit[0-9]$/.test(e.code)) key = e.code.slice(5);
       if (!key && /^F([1-9]|1[0-2])$/.test(e.code)) key = e.code;
@@ -1444,7 +1446,7 @@
       e.preventDefault();
       if (e.key === "Escape") { stop(); return; }
       if (["Control", "Alt", "Shift", "Meta"].includes(e.key)) return;
-      let key = NAMED[e.code];
+      let key = macLetter(e) || NAMED[e.code];
       if (!key && /^Key[A-Z]$/.test(e.code)) key = e.code.slice(3);
       if (!key && /^Digit[0-9]$/.test(e.code)) key = e.code.slice(5);
       if (!key && /^F([1-9]|1\d|2[0-4])$/.test(e.code)) key = e.code;

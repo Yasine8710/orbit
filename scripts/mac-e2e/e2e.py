@@ -4,6 +4,7 @@ Checks: ring over TextEdit, Safari and a full-screen app, a click on an action, 
 front the whole time, the clipboard kept, hover, modifiers released late, Chat's keyboard, the microphone, a second start
 opening Settings, and the mouse after the Accessibility permission is taken away. Every wait has a deadline.
 Exits 1 if a check fails; screenshots land in the results dir."""
+import ctypes
 import json
 import math
 import os
@@ -720,6 +721,11 @@ def languages():
     boards = Keyboards()
     first, wrong = boards.current(), []
     check(boards.TISEnableInputSource(boards.find("French")) == 0, "macOS refused a second keyboard")
+    # "Select the next source in the Input menu". macOS turns it on when a person adds a second language in System Settings.
+    sky = ctypes.CDLL("/System/Library/PrivateFrameworks/SkyLight.framework/SkyLight")
+    sky.CGSIsSymbolicHotKeyEnabled.restype = ctypes.c_bool
+    was = sky.CGSIsSymbolicHotKeyEnabled(61)
+    sky.CGSSetSymbolicHotKeyEnabled(61, ctypes.c_bool(True))
     time.sleep(1)
     try:
         for name in (first, "French"):
@@ -747,8 +753,10 @@ def languages():
         boards.select(first)
         press("control", "option", "space")
         time.sleep(1)
-        print("      without Orbit, Control+Option+Space goes from %s to %s" % (first, boards.current()), flush=True)
+        print("      without Orbit, Control+Option+Space goes from %s to %s (switched on before: %s, now: %s)" % (
+            first, boards.current(), was, sky.CGSIsSymbolicHotKeyEnabled(61)), flush=True)
     finally:
+        sky.CGSSetSymbolicHotKeyEnabled(61, ctypes.c_bool(was))
         boards.select(first)
         boards.TISDisableInputSource(boards.find("French"))
         stop()
