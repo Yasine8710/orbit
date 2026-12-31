@@ -56,6 +56,8 @@ use tokio::sync::watch;
 use wry::WebContext;
 
 pub enum Ev {
+    #[cfg(target_os = "macos")]
+    KeyboardChanged,
     Tick,
     Wheel(i32),
     RingClick,
@@ -382,6 +384,26 @@ impl App {
         self.keys.insert(hot.id(), hot);
         self.hk.insert(hot.id(), target);
         Some(hot.id())
+    }
+
+    /// The user picked another keyboard: macOS registers a key by its place, and the letters may have moved.
+    #[cfg(target_os = "macos")]
+    fn rebind(&mut self) {
+        if !sys::keys::layout_changed() {
+            return;
+        }
+        let mut old = vec![];
+        for (role, (accel, id)) in std::mem::take(&mut self.bound) {
+            if let Some(target) = self.hk.get(&id).copied() {
+                self.unregister(id); // all of them first: two letters may trade places
+                old.push((role, accel, target));
+            }
+        }
+        for (role, accel, target) in old {
+            if let Some(id) = self.reg(&accel, target) {
+                self.bound.insert(role, (accel, id));
+            }
+        }
     }
 
     fn unregister(&mut self, id: u32) {
@@ -1668,9 +1690,12 @@ impl App {
     }
 
     /// Settings closed or Chat hid: on the Mac the app the user came from gets the keyboard back, as Windows does by itself.
+    /// Settings may still be open behind that app when Chat hides.
     fn window_closed(&self) {
         #[cfg(target_os = "macos")]
-        if self.settings.is_none() && !self.chat.as_ref().is_some_and(|c| c.is_visible()) {
+        if !self.chat.as_ref().is_some_and(|c| c.is_visible())
+            && (self.settings.is_none() || platform::opened_from_other_app())
+        {
             platform::return_focus();
         }
     }
@@ -1999,6 +2024,7 @@ fn main() {
         e.set_activate_ignoring_other_apps(false); // starting must not take the user out of their app
         sys::panel::no_app_nap();
         sys::panel::no_autocorrect();
+        sys::keys::layout_changed(); // before the first shortcut is registered
         e
     };
     let proxy = event_loop.create_proxy();
@@ -2085,6 +2111,13 @@ fn main() {
         }
     }));
 
+    #[cfg(target_os = "macos")]
+    {
+        let p = proxy.clone();
+        sys::keys::on_layout_change(move || {
+            let _ = p.send_event(Ev::KeyboardChanged);
+        });
+    }
     // Hotkeys and ticks reach the loop as events.
     let p = proxy.clone();
     #[cfg(not(target_os = "linux"))]
@@ -2299,6 +2332,8 @@ fn main() {
                 sys::wheel::stop();
                 *flow = ControlFlow::Exit;
             }
+            #[cfg(target_os = "macos")]
+            Ev::KeyboardChanged => app.rebind(),
             Ev::OpenSettings => app.open_settings(target),
             Ev::ToggleChat => app.toggle_chat(target),
             // First launch: the tour opens immediately; the privacy notice follows it (its dialog would sit under the overlay).

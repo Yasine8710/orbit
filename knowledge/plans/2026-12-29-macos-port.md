@@ -18,13 +18,15 @@ stand-in for the C compiler; nothing was linked or run):
 
 ## P0 results (2026-12-30, CircleCI, Apple Silicon, one 1920x1080 display at 1x)
 
-One `.dmg` is tested on macOS 14, 15 and 26 by `scripts/mac-e2e` (16 checks) and `orbit-mac/examples/live.rs`.
+One `.dmg` is tested on macOS 14, 15 and 26 by `scripts/mac-e2e` (17 checks) and `orbit-mac/examples/live.rs`.
 
 - **Focus: a non-activating panel works.** In TextEdit, Safari and a full-screen app the source app keeps the focus while the ring is
   open, the first click counts and the replaced text lands. No fallback needed.
 - **Microphone: the page, not native recording.** WebKit records in the hidden recorder page on macOS 15 and 26. Not checked on macOS 14:
   its WebKit skips the test Mac's virtual microphone.
-- **Default shortcut: kept.** Control+Option+Space opened the ring on every version, with one keyboard language set up.
+- **Default shortcut: kept.** With two keyboard languages macOS uses Control+Option+Space for the next language. While Orbit runs, Orbit
+  gets it: the ring opens and the language stays. Control+Space still goes to the previous language.
+- **Letters follow the keyboard layout** (#187): on a French keyboard Option+Q is the key labelled Q, also after switching while Orbit runs.
 - Also passed: Chat, held keys, screenshot, screen text, the four menu styles, the floating button, read aloud, first launch, second start,
   permission removed while the ring is open, and reading, clicking and typing for computer control.
 
@@ -32,7 +34,7 @@ Found only by running it, and fixed: every shortcut stopped while the autocorrec
 area picker or the tour closed.
 
 Not checked anywhere yet: a real person's first run (download warning, permission prompts), Retina and two displays, a real microphone,
-several keyboard languages, Intel, a whole computer-control task with Gemini, updating from one version to the next.
+a non-Latin keyboard, Intel, a whole computer-control task with Gemini, updating from one version to the next.
 
 ## Before starting
 

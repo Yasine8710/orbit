@@ -1,19 +1,20 @@
 //! Key sending and key state through CGEvent. Shortcut specs from `orbit-core` hold Windows virtual-key codes; they are mapped here to
-//! Mac key codes. Reading a key uses its fixed place on the keyboard, as `global-hotkey` does when it registers the shortcut;
-//! sending a letter looks it up in the current keyboard layout, or Cmd+C would be another key on Dvorak.
+//! Mac key codes. macOS and `global-hotkey` count keys by their place on a US keyboard, so letters are looked up in the current
+//! keyboard layout: Q is where A is on a French keyboard, and Cmd+C would be another key on Dvorak.
 use block2::RcBlock;
 use objc2::rc::autoreleasepool;
 use objc2_app_kit::{NSApplicationActivationOptions, NSRunningApplication, NSWorkspace};
 use objc2_application_services::AXUIElement;
 use objc2_core_foundation::{
-    kCFRunLoopCommonModes, CFBoolean, CFData, CFRetained, CFRunLoop, CFString, CFType,
+    kCFRunLoopCommonModes, CFBoolean, CFData, CFDictionary, CFNotificationCenter,
+    CFNotificationName, CFNotificationSuspensionBehavior, CFRetained, CFRunLoop, CFString, CFType,
 };
 use objc2_core_graphics::{
     CGEvent, CGEventField, CGEventFlags, CGEventSource, CGEventSourceStateID, CGEventTapLocation,
 };
-use std::ffi::c_ulong;
+use std::ffi::{c_ulong, c_void};
 use std::ptr::NonNull;
-use std::sync::{mpsc, Mutex};
+use std::sync::{mpsc, Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
 /// Marks every event Orbit sends ("ORBT"), so its own event tap lets them pass.
@@ -157,7 +158,7 @@ pub fn is_down(vk: u16) -> bool {
     if let Some(flag) = modifier(vk) {
         return CGEventSource::flags_state(STATE).contains(flag);
     }
-    code(vk).is_some_and(|c| CGEventSource::key_state(STATE, c))
+    place(vk).is_some_and(|c| CGEventSource::key_state(STATE, c))
 }
 
 /// True only if every key group has at least one key down. A group is a list of alternatives
@@ -306,6 +307,112 @@ pub(crate) fn letter_code(c: char, cmd: bool) -> u16 {
         .unwrap_or(0)
 }
 
+/// The layout the shortcuts were registered with. Apart from the one above, so that no change of layout is missed.
+static SHORTCUTS: Mutex<Layout> = Mutex::new(Vec::new());
+
+/// Reads the layout for the shortcuts. True if letters moved: register them again. Main thread only.
+pub fn layout_changed() -> bool {
+    let now = read_layout();
+    let mut last = SHORTCUTS.lock().unwrap_or_else(|p| p.into_inner());
+    let changed = !now.is_empty() && *last != now;
+    if changed {
+        *last = now;
+    }
+    changed
+}
+
+/// The Mac key code of a shortcut's key: letters by the layout, the others by their US place.
+fn place(vk: u16) -> Option<u16> {
+    let letter = u8::try_from(vk).ok().filter(u8::is_ascii_uppercase);
+    let c = letter.map(|b| char::from(b.to_ascii_lowercase()));
+    let last = SHORTCUTS.lock().unwrap_or_else(|p| p.into_inner());
+    let found = last.iter().find(|(k, cmd, _)| Some(*k) == c && !cmd);
+    found.map(|(_, _, place)| *place).or_else(|| code(vk))
+}
+
+const LETTERS: &str = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+/// The keys that are not letters on a US keyboard but may be on another: name in a shortcut, name in a page, virtual-key code.
+const OTHERS: [(&str, &str, u16); 11] = [
+    ("`", "Backquote", 0xc0),
+    ("-", "Minus", 0xbd),
+    ("=", "Equal", 0xbb),
+    ("[", "BracketLeft", 0xdb),
+    ("]", "BracketRight", 0xdd),
+    ("\\", "Backslash", 0xdc),
+    (";", "Semicolon", 0xba),
+    ("'", "Quote", 0xde),
+    (",", "Comma", 0xbc),
+    (".", "Period", 0xbe),
+    ("/", "Slash", 0xbf),
+];
+
+/// The name of the US key at the place of this shortcut key: "A" for "Q" on a French keyboard.
+pub fn us_key(key: &str) -> &str {
+    let [letter @ b'A'..=b'Z'] = key.as_bytes() else {
+        return key;
+    };
+    let here = place(u16::from(*letter));
+    let letters = (0..26).map(|i| (&LETTERS[i..=i], 0x41 + i as u16));
+    let mut all = letters.chain(OTHERS.map(|(name, _, vk)| (name, vk)));
+    all.find(|(_, vk)| code(*vk) == here)
+        .map_or(key, |(name, _)| name)
+}
+
+/// The letter of the key a page calls `dom` ("KeyA" is the US A, whatever is printed on it), alone or with Command held.
+/// None if the key types no letter. The inverse of `place`, so a recorded shortcut is always the key that was pressed.
+pub fn letter_of(dom: &str, cmd: bool) -> Option<char> {
+    let vk = match dom.strip_prefix("Key").map(str::as_bytes) {
+        Some([b @ b'A'..=b'Z']) => u16::from(*b),
+        _ => OTHERS.iter().find(|(_, name, _)| *name == dom)?.2,
+    };
+    let last = SHORTCUTS.lock().unwrap_or_else(|p| p.into_inner());
+    if last.is_empty() {
+        return char::from_u32(vk.into()).filter(char::is_ascii_uppercase); // no layout could be read: the US one
+    }
+    let here = code(vk)?;
+    let found = last
+        .iter()
+        .find(|(c, m, place)| c.is_ascii_alphabetic() && *m == cmd && *place == here);
+    found.map(|(c, _, _)| c.to_ascii_uppercase())
+}
+
+static ON_LAYOUT: OnceLock<Box<dyn Fn() + Send + Sync>> = OnceLock::new();
+
+/// Runs `f` on the main thread each time the user picks another keyboard. Call once, on the main thread.
+pub fn on_layout_change(f: impl Fn() + Send + Sync + 'static) {
+    unsafe extern "C-unwind" fn changed(
+        _: *mut CFNotificationCenter,
+        _: *mut c_void,
+        _: *const CFNotificationName,
+        _: *const c_void,
+        _: *const CFDictionary,
+    ) {
+        if let Some(f) = ON_LAYOUT.get() {
+            f();
+        }
+    }
+    if ON_LAYOUT.set(Box::new(f)).is_err() {
+        return;
+    }
+    let Some(center) = CFNotificationCenter::distributed_center() else {
+        return;
+    };
+    let name =
+        CFString::from_static_str("com.apple.Carbon.TISNotifySelectedKeyboardInputSourceChanged");
+    // At once: by default an app that is not in front, as Orbit nearly always is, gets it only when it comes to the front.
+    // SAFETY: `changed` has the callback's signature and uses none of its pointers; no observer or object is passed.
+    unsafe {
+        center.add_observer(
+            std::ptr::null(),
+            Some(changed),
+            Some(&name),
+            std::ptr::null(),
+            CFNotificationSuspensionBehavior::DeliverImmediately,
+        );
+    }
+}
+
 /// Runs `f` on the main thread soon, without waiting for it.
 pub(crate) fn on_main(f: impl Fn() + Send + 'static) {
     let Some(main) = CFRunLoop::main() else {
@@ -384,6 +491,31 @@ mod tests {
     #[test]
     fn an_unmapped_key_is_up() {
         assert!(!held(&[&[0xFE]]));
+    }
+
+    #[test]
+    fn a_shortcut_letter_is_registered_where_the_layout_has_it() {
+        assert_eq!(
+            (us_key("Q"), us_key(";"), us_key("Space")),
+            ("Q", ";", "Space")
+        );
+        // A French keyboard: Q at the US A, M at the US semicolon.
+        assert_eq!(letter_of("KeyQ", false), Some('Q'));
+        *SHORTCUTS.lock().unwrap() =
+            vec![('q', false, 0x00), ('m', false, 0x29), ('a', true, 0x00)];
+        assert_eq!((us_key("Q"), us_key("M"), us_key("B")), ("A", ";", "B"));
+        assert_eq!(place(0x51), Some(0x00));
+        // What the recorder in Settings stores for a pressed key. The US M types a comma there, which is no letter.
+        for (dom, cmd, want) in [
+            ("KeyA", false, Some('Q')),
+            ("Semicolon", false, Some('M')),
+            ("KeyM", false, None),
+            ("KeyA", true, Some('A')),
+            ("Digit1", false, None),
+        ] {
+            assert_eq!(letter_of(dom, cmd), want, "{dom}");
+        }
+        SHORTCUTS.lock().unwrap().clear();
     }
 
     #[test]

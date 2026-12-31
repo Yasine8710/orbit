@@ -56,7 +56,7 @@ No trait sits between them. `tao`, `wry`, `tray-icon` and `global-hotkey` alread
 
 ## 3.2.2 macOS
 
-`orbit-mac` is the third twin, picked the same way (`#[cfg(target_os = "macos")] use orbit_mac as sys;`). Built, not yet run on a Mac.
+`orbit-mac` is the third twin, picked the same way (`#[cfg(target_os = "macos")] use orbit_mac as sys;`). It ran on macOS 14, 15 and 26 (CircleCI's Apple Silicon Macs, 2026-12-30).
 
 | orbit-win | orbit-mac |
 |---|---|
