@@ -142,9 +142,6 @@
       const t = ctx.currentTime;
       const seg = [...segs].reverse().find((g) => g.start <= t);
       if (seg) showWord(seg, place(seg, t, seg.end));
-    } else if (playing && audio.duration) {
-      const seg = segs[segs.length - 1];
-      showWord(seg, atChar(seg, audio.currentTime / audio.duration * seg.len));
     } else if (!sawBoundary && sysStart) {
       const seg = segs[segs.length - 1];
       showWord(seg, Math.floor((performance.now() / 1000 - sysStart) * WPS * audioRate));
@@ -182,30 +179,10 @@
     window.orbit.speechDone(res);
   }
 
-  // Neural voices: the main process sends mp3 chunks; they play in order through a hidden <audio>.
-  const audio = new Audio();
-  let queue = [], playing = false, lastIn = false, audioRate = 1, audioGen = 0;
+  let audioRate = 1, audioGen = 0;
   function stopAudio() {
-    audio.pause();
-    if (audio.src) URL.revokeObjectURL(audio.src);
-    audio.removeAttribute("src");
-    queue = []; playing = false; lastIn = false;
     segs = []; shown = null; sawBoundary = false; sysStart = 0;
     stopPcm();
-  }
-  function playNext(my) {
-    if (my !== gen) return;
-    const item = queue.shift();
-    if (!item) { playing = false; if (lastIn) finish(my, { ok: true }); return; }
-    playing = true;
-    addSeg(item.text || "", 0);
-    if (audio.src) URL.revokeObjectURL(audio.src);
-    const bytes = item.data;
-    audio.src = URL.createObjectURL(new Blob([bytes], { type: bytes[0] === 0x52 && bytes[1] === 0x49 ? "audio/wav" : "audio/mpeg" }));
-    audio.playbackRate = audioRate; // pitch is preserved by default
-    audio.onended = () => playNext(my);
-    audio.onerror = () => finish(my, { ok: false, error: "Could not play audio." });
-    audio.play().catch(() => finish(my, { ok: false, error: "Could not play audio." }));
   }
   // Changes the speed of speech and keeps its pitch (WSOLA): 20 ms steps, each one cut where it best continues the last.
   class Stretch {
@@ -276,11 +253,7 @@
     if (last) endTimer = setTimeout(() => finish(my, { ok: true }), Math.max(0, until - ctx.currentTime) * 1000 + 60);
   }
   window.orbit.onSpeechAudio(({ data, last, hz, text }) => {
-    if (audioGen !== gen) return;
-    if (pcmOn) return playPcm(data, hz, last, text);
-    queue.push({ data, text });
-    if (last) lastIn = true;
-    if (!playing) playNext(gen);
+    if (audioGen === gen && pcmOn) playPcm(data, hz, last, text);
   });
 
   window.orbit.onSpeechStop(() => { gen++; speechSynthesis.cancel(); stopAudio(); });
@@ -315,7 +288,7 @@
     if (soon) openPcm(); // the sound device takes a moment to open: do it while the voice is being made
     if (mode === "status" || mode === "listen") return;
     if (mode === "error") return finish(my, { ok: false, error });
-    if (mode === "audio" || mode === "pcm") { audioRate = rate; audioGen = my; pcmOn = mode === "pcm"; return; }
+    if (mode === "pcm") { audioRate = rate; audioGen = my; pcmOn = true; return; }
     audioRate = rate;
     const v = pick(await loadVoices(), voice, lang);
     if (my !== gen) return;

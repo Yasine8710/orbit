@@ -292,7 +292,7 @@ mod tests {
     fn every_language_loads_with_the_same_size_tables() {
         for l in [UiLang::Fr, UiLang::Es, UiLang::De, UiLang::Ar] {
             let t = build(l, System::Windows); // linux.json and mac.json add entries of their own
-            assert_eq!(t.exact.len(), 375, "{:?}", l);
+            assert_eq!(t.exact.len(), 369, "{:?}", l);
             assert_eq!(t.patterns.len(), 30, "{:?}", l);
         }
     }
@@ -301,7 +301,7 @@ mod tests {
     fn persian_table_covers_all_base_keys_and_extras() {
         let ar = build(UiLang::Ar, System::Windows);
         let fa = build(UiLang::Fa, System::Windows);
-        assert_eq!(fa.exact.len(), 395);
+        assert_eq!(fa.exact.len(), 389);
         assert_eq!(fa.patterns.len(), 30);
         for key in ar.exact.keys() {
             assert!(fa.exact.contains_key(key), "missing base key in fa: {key}");
@@ -338,7 +338,7 @@ mod tests {
         assert_eq!(resolve_ui_lang("zh", "en-US"), lang);
         assert!(!lang.is_rtl());
         assert!(UI_LANGS.contains(&(lang.code(), "简体中文")));
-        assert_eq!(build(lang, System::Windows).exact.len(), 395);
+        assert_eq!(build(lang, System::Windows).exact.len(), 389);
         for key in table(UiLang::Fa).exact.keys() {
             assert!(table(lang).exact.contains_key(key), "missing zh key: {key}");
         }

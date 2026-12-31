@@ -161,7 +161,7 @@ Kısayolları Ayarlar’dan değiştirebilirsiniz.
 <br>
 
 - Orbit seçili metni okumak için kısa süreliğine kopyalar, ardından panonun önceki içeriğini geri yükler. Bir pano yöneticisi bu kopyayı kaydedebilir.
-- Çevrimiçi sesleri kullandığınızda sesli okunacak metin Google’a veya OpenAI’a gönderilir. Windows sesleri çevrimdışı çalışır.
+- Çevrimiçi sesleri kullandığınızda sesli okunacak metin Google’a gönderilir. Windows sesleri çevrimdışı çalışır.
 - Geçmiş varsayılan olarak kapalıdır. Açarsanız sonuçlar 7 gün boyunca bilgisayarınızda saklanır.
 - Bilgisayar denetimi parola alanlarına yazı yazmaz.
 

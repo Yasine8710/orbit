@@ -367,7 +367,7 @@
 
     <section id="p-voice" role="tabpanel" aria-labelledby="tab-voice" hidden>
       <h1>Voice</h1>
-      <p class="lede">Read any selection aloud with a natural neural voice (Gemini or OpenAI), or a Windows voice.</p>
+      <p class="lede">Read any selection aloud with a natural neural voice (Gemini), or a Windows voice.</p>
       <div class="group">
         <div class="row">
           <label class="name" for="voicecmd">Voice commands<small>Hold a shortcut and speak a request. Off by default</small></label>
@@ -399,7 +399,7 @@
         </div>
         <div class="row">
           <label class="name" for="tts">Engine</label>
-          <div class="ctl"><select id="tts"><option value="gemini">Google Gemini voices</option><option value="openai">OpenAI neural voices</option><option value="system">Windows voices (offline)</option></select></div>
+          <div class="ctl"><select id="tts"><option value="gemini">Google Gemini voices</option><option value="system">Windows voices (offline)</option></select></div>
         </div>
         <div class="row">
           <label class="name" for="voice">Voice</label>
@@ -415,7 +415,7 @@
         </div>
       </div>
       <p class="note" id="voicenote">Voice commands use your Gemini key (add it under Provider). The microphone opens only while you hold the shortcut. That audio is sent to Google Gemini to be turned into text, and Orbit never saves it. The request is then answered by your chosen provider.</p>
-      <p class="note" id="ttsnote">Privacy: with OpenAI voices, the text you read aloud is sent to OpenAI using your OpenAI key (add it under Provider). Windows voices keep everything on this PC.</p>
+      <p class="note" id="ttsnote">Privacy: with Gemini voices, the text you read aloud is sent to Google using your Gemini key (add it under Provider). Windows voices keep everything on this PC.</p>
       <p class="note">With Windows voices, text in another script, such as Russian, Arabic or Chinese, switches to a matching voice when one is installed. Press the shortcut again or Esc to stop.</p>
     </section>
 
@@ -693,7 +693,6 @@
   }
 
   // Voices
-  const OPENAI_VOICES = ["marin", "cedar", "alloy", "ash", "ballad", "coral", "echo", "fable", "nova", "onyx", "sage", "shimmer", "verse"];
   const GEMINI_VOICES = ["Zephyr", "Puck", "Charon", "Kore", "Fenrir", "Leda", "Orus", "Aoede", "Callirrhoe", "Autonoe", "Enceladus", "Iapetus", "Umbriel", "Algieba", "Despina", "Erinome", "Algenib", "Rasalgethi", "Laomedeia", "Achernar", "Alnilam", "Schedar", "Gacrux", "Pulcherrima", "Achird", "Zubenelgenubi", "Vindemiatrix", "Sadachbia", "Sadaltager", "Sulafat"];
   function fillVoices() {
     const sel = $("voice");
@@ -701,18 +700,14 @@
     sel.textContent = "";
     const eng = $("tts").value;
     $("ttsnote").hidden = eng === "system";
-    $("ttsnote").textContent = eng === "gemini"
-      ? "Privacy: with Gemini voices, the text you read aloud is sent to Google using your Gemini key (add it under Provider). Windows voices keep everything on this PC."
-      : "Privacy: with OpenAI voices, the text you read aloud is sent to OpenAI using your OpenAI key (add it under Provider). Windows voices keep everything on this PC.";
-    if (eng === "openai" || eng === "gemini") {
-      const list = eng === "gemini" ? GEMINI_VOICES : OPENAI_VOICES;
-      for (const id of list) {
+    if (eng === "gemini") {
+      for (const id of GEMINI_VOICES) {
         const o = document.createElement("option");
         o.value = id;
-        o.textContent = id[0].toUpperCase() + id.slice(1);
+        o.textContent = id;
         sel.appendChild(o);
       }
-      sel.value = list.includes(want) ? want : list[eng === "gemini" ? 3 : 0];
+      sel.value = GEMINI_VOICES.includes(want) ? want : "Kore";
       return;
     }
     const auto = document.createElement("option");
