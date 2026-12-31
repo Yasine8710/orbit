@@ -308,9 +308,21 @@ impl Overlay {
     }
 
     /// Turns clicks on or off while the window is shown. Never gives it the keyboard.
+    #[cfg(not(windows))]
     pub fn take_clicks(&self, on: bool) {
         let _ = self.window.set_ignore_cursor_events(!on);
-        self.set_noactivate(true); // tao resets the extended styles
+    }
+
+    /// Turns clicks on or off while the window is shown. Not through tao: it hides a window that it did not show itself.
+    #[cfg(windows)]
+    pub fn take_clicks(&self, on: bool) {
+        // SAFETY: hwnd belongs to this process's live window.
+        unsafe {
+            let ex = GetWindowLongPtrW(self.hwnd, GWL_EXSTYLE) | WS_EX_LAYERED.0 as isize;
+            let through = WS_EX_TRANSPARENT.0 as isize;
+            let flags = if on { ex & !through } else { ex | through };
+            SetWindowLongPtrW(self.hwnd, GWL_EXSTYLE, flags);
+        }
     }
 
     /// Shows the window and gives it the keyboard (the paste box).
