@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="../../releases/latest/download/Orbit-RS-Setup.exe"><img src="media/readme/button-windows.png" height="74" alt="Windows için indirin. Ücretsiz, Windows 10 ve 11 için."></a>
-  <a href="../../releases/tag/rs-v1.0.7"><img src="media/readme/button-linux.png" height="74" alt="Linux için indirin: .deb, .rpm ve AppImage"></a>
+  <a href="../../releases/tag/rs-v1.0.10"><img src="media/readme/button-linux.png" height="74" alt="Linux için indirin: .deb, .rpm ve AppImage"></a>
   <a href="https://orbit-sandy-two-36.vercel.app"><img src="media/readme/button-website.png" height="74" alt="Orbit’in web sitesine gidin"></a>
 </p>
 
@@ -126,9 +126,19 @@ Numaralar klavyedeki tuşlardır. Halka açıkken <kbd>1</kbd> ile <kbd>9</kbd> 
 
 Orbit ücretsizdir ve hesap gerektirmez.
 
+### Mac
+
+**[Mac için Orbit’i indirin](../../releases/download/rs-v1.0.10/Orbit-1.0.10-arm64.dmg)**. Apple Silicon (M1 veya üzeri) işlemcili bir Mac ve macOS 13 veya üzeri gerekir. macOS 14, 15 ve 26’da denendi.
+
+1. `.dmg` dosyasını açın ve Orbit’i Applications klasörüne sürükleyin.
+2. Orbit’i açın. Uygulama henüz Apple tarafından imzalanmadığı için macOS onu durdurur. **Sistem Ayarları**, **Gizlilik ve Güvenlik** bölümünde aşağı inip **Yine de Aç** düğmesine tıklayın.
+3. Orbit istediğinde **Erişilebilirlik** iznini verin. Seçtiğiniz metni bu izinle okur.
+
+Kısayol: <kbd>Control</kbd> <kbd>Option</kbd> <kbd>Boşluk</kbd>.
+
 ### Linux
 
-Orbit Linux’ta da çalışır: Ubuntu 22.04 ve üzeri, Debian 12, Linux Mint 21 ve Fedora 40. Diğer dağıtımlarda AppImage dosyasını kullanabilirsiniz. Linux sürümü şimdilik 1.0.7’dir. `.deb`, `.rpm` veya AppImage dosyasını [1.0.7 sürümünden](../../releases/tag/rs-v1.0.7) indirin. Kurulum adımları ve Windows’tan farkları sürüm notlarında yazar. Bilgisayar denetimi X11 ve GNOME Wayland’de çalışır.
+Orbit Linux’ta da çalışır: Ubuntu 22.04 ve üzeri, Debian 12, Linux Mint 21 ve Fedora 40. Diğer dağıtımlarda AppImage dosyasını kullanabilirsiniz. `.deb`, `.rpm` veya AppImage dosyasını [1.0.10 sürümünden](../../releases/tag/rs-v1.0.10) indirin. Kurulum adımları ve Windows’tan farkları sürüm notlarında yazar. Bilgisayar denetimi X11 ve GNOME Wayland’de çalışır.
 
 ## Kısayollar
 
