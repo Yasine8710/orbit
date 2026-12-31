@@ -18,6 +18,12 @@ pub const BRIDGE_EXTRA: &str = "";
 #[cfg(target_os = "linux")]
 pub const BRIDGE_EXTRA: &str = include_str!("../../../ui/bridge-linux-speech.js");
 
+#[cfg(not(target_os = "linux"))]
+pub use crate::sys::screen::cursor as drag_cursor;
+/// The pointer while one of Orbit's own windows is being dragged. On Wayland the usual answer is only fresh when the ring opens.
+#[cfg(target_os = "linux")]
+pub use crate::sys::screen::drag_cursor;
+
 pub trait BuildIn {
     /// Builds the web view into the window: WebView2 with Orbit's browser switches, WebKitGTK in tao's GTK box, or WKWebView.
     fn build_in(self, window: &Window) -> wry::Result<WebView>;
