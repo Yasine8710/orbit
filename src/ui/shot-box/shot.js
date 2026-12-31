@@ -45,7 +45,11 @@
     const to = el.offsetWidth;
     if (from !== to) el.animate([{ width: from + "px" }, { width: to + "px" }], { duration: ms * T, easing });
   }
-  const status = (shot) => shot.saved ? "Saved" : shot.failed ? (shot.copied ? "Copied only" : "Not saved") : shot.copied ? "Copied" : "Could not copy";
+  function status({ saved, failed, copied }) {
+    if (saved) return "Saved";
+    if (failed) return copied ? "Copied only" : "Not saved";
+    return copied ? "Copied" : "Could not copy";
+  }
   const last = (path) => path.split(/[\\/]/).pop();
 
   // The picture itself travels from where it was taken. `whole`: it ends uncropped.
@@ -87,7 +91,8 @@
         b, land: 480,
         show(t) {
           words(st, t);
-          const s = shot.saved ? shot.folder : shot.failed ? tr("Folder unavailable") : size;
+          let s = shot.failed ? tr("Folder unavailable") : size;
+          if (shot.saved) s = shot.folder;
           if (sub.textContent !== s) {
             sub.textContent = sub.title = s;
             go(sub, [{ opacity: 0 }, { opacity: 1 }], 300);
@@ -247,7 +252,8 @@
   // The first button saves, then shows the file; when the folder is unavailable it offers another one.
   function saveButton({ b, shot }) {
     const el = b.querySelector('[data-act="save"],[data-act="folder"],[data-act="choose"]');
-    const next = shot.saved ? "folder" : shot.failed ? "choose" : "save";
+    let next = shot.failed ? "choose" : "save";
+    if (shot.saved) next = "folder";
     if (el.dataset.act === next) return;
     const label = { folder: "Show in folder", choose: "Choose a folder", save: "Save" }[next], text = el.querySelector("span"), pic = el.querySelector("svg");
     el.dataset.act = next;
@@ -271,7 +277,7 @@
     l.show(status(l.shot));
     arm();
     l.busy = true;
-    later(900).then(() => { l.busy = false; pump(); });
+    void later(900).then(() => { l.busy = false; pump(); });
   }
   // Leaves on its own, but not while the pointer is on it or a folder is being chosen. 0 seconds: it stays.
   function arm() {
@@ -312,12 +318,12 @@
     d.b.addEventListener("click", (e) => {
       const a = e.target.closest("[data-act]")?.dataset.act;
       if (!a || live.leaving || live.waiting) return;
-      if (a === "close") return close();
+      if (a === "close") return void close();
       if (a === "save" || a === "choose") live.waiting = true; // until Orbit answers
       window.orbit.shotAct(a);
-      if (a === "folder" || a === "text") close();
+      if (a === "folder" || a === "text") void close();
     });
-    later(d.land).then(() => { live.landed = true; pump(); });
+    void later(d.land).then(() => { live.landed = true; pump(); });
     arm();
     area();
     setInterval(area, 100);

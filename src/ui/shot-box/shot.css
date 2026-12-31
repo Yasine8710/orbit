@@ -98,3 +98,4 @@
   .box.moons .mn .ib.on { color: var(--a); }
   .moons .mn b { position: absolute; left: -6px; top: -6px; width: 12px; height: 12px; border-radius: 50%; background: var(--a); box-shadow: 0 0 0 2px var(--s); }
   .moons.bad .mn b { background: var(--r); }
+  @media (prefers-reduced-motion: reduce) { .ib, .ib::after, .box .tb { transition: none; } }

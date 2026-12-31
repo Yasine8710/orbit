@@ -611,7 +611,7 @@ def screenshot():
     log = os.path.join(OUT, "copier.log")
     with open(path) as f:
         before = f.read()
-    app, x, y, w, h = copy_only_window()
+    app, x, y, _, h = copy_only_window()
     area = (x + 100, y + 60, 400, 250)
     try:
         for design in ("lift", "inplace", "halo", "coin", "moons"):
