@@ -262,6 +262,17 @@ def orbit_says():
     return said
 
 
+def orbit_button(name):
+    """The first button in Orbit's windows with this text in its name, or None. At most about 5 s."""
+    todo, end = [AX.AXUIElementCreateApplication(PID)], time.monotonic() + 5
+    while todo and time.monotonic() < end:
+        element = todo.pop(0)
+        if attr(element, "AXRole") == "AXButton" and name in "%s %s" % (attr(element, "AXTitle"), attr(element, "AXDescription")):
+            return element
+        todo += attr(element, "AXChildren") or []
+    return None
+
+
 def microphone_permission():
     """Of this process. macOS answers for the responsible process, which is the same one for Orbit (see system.txt)."""
     try:
@@ -722,19 +733,9 @@ def record_chat_shortcut():
         with open(saved, encoding="utf-8") as f:
             return json.load(f)["chatShortcut"]
 
-    def field():
-        todo, end = [AX.AXUIElementCreateApplication(PID)], time.monotonic() + 5
-        while todo and time.monotonic() < end:
-            element = todo.pop(0)
-            name = "%s %s" % (attr(element, "AXTitle"), attr(element, "AXDescription"))
-            if attr(element, "AXRole") == "AXButton" and "chat window" in name:
-                return centre(element)
-            todo += attr(element, "AXChildren") or []
-        return None
-
     subprocess.run([ORBIT], timeout=15, check=True)  # opens Settings, or brings it to the front
     wait("Orbit in front with Settings", 10, lambda: front() == ORBIT_ID)
-    click(*wait("the chat shortcut in Settings", 15, field))
+    click(*wait("the chat shortcut in Settings", 15, lambda: centre(orbit_button("chat window"))))
     time.sleep(0.5)
     press("option", "m")  # types a comma there
     time.sleep(1)
@@ -804,9 +805,11 @@ def languages():
 
 
 def first_launch():
-    """What a new user sees: the tour, then the privacy notice. With an empty data folder."""
+    """What a new user sees: the tour, then the privacy notice. With an empty data folder, but in Spanish: the notice's button must be too."""
     fresh = os.path.join(WORK, "fresh")
     os.mkdir(fresh)
+    with open(os.path.join(fresh, "settings.json"), "w") as f:
+        json.dump({"uiLanguage": "es"}, f)
     stop()
     try:
         start_orbit(dict(os.environ, ORBIT_RS_DATA=fresh))
@@ -825,6 +828,7 @@ def first_launch():
         wait("the privacy notice", 10, lambda: any(w[2] >= 200 and w[3] >= 100 for w in orbit_windows()))
         time.sleep(1)
         shot("first-3-notice")
+        wait("the notice's button in Spanish", 5, lambda: orbit_button("Aceptar"))
         press("return")
         wait("the notice being answered", 10, lambda: os.path.exists(os.path.join(fresh, "first-run-ack")))
     finally:

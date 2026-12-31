@@ -9,8 +9,15 @@ use objc2_app_kit::{
 use objc2_core_foundation::{kCFRunLoopCommonModes, kCFRunLoopDefaultMode, CFRunLoop};
 use objc2_foundation::NSString;
 use std::cell::Cell;
-use std::sync::mpsc;
+use std::sync::{mpsc, Mutex};
 use std::time::Duration;
+
+static BUTTONS: Mutex<Option<[String; 3]>> = Mutex::new(None);
+
+/// The names of Yes, No and OK in Orbit's language. Windows names them itself; an alert takes what it is given.
+pub fn set_buttons(names: [String; 3]) {
+    *BUTTONS.lock().unwrap_or_else(|p| p.into_inner()) = Some(names);
+}
 
 /// An information box with one OK button. Blocks until it is closed, so call it from a worker thread.
 /// macOS alerts have no title bar, so `_title` is not shown.
@@ -33,14 +40,16 @@ fn alert(mtm: MainThreadMarker, message: &str, detail: &str, question: bool) -> 
     let a = NSAlert::new(mtm);
     a.setMessageText(&NSString::from_str(message));
     a.setInformativeText(&NSString::from_str(detail));
+    let names = BUTTONS.lock().unwrap_or_else(|p| p.into_inner()).clone();
+    let [yes, no, ok] = names.unwrap_or_else(|| ["Yes", "No", "OK"].map(String::from));
     if question {
         // The first button gets Return by default: give it to No instead.
-        a.addButtonWithTitle(&NSString::from_str("Yes"))
+        a.addButtonWithTitle(&NSString::from_str(&yes))
             .setKeyEquivalent(&NSString::new());
-        a.addButtonWithTitle(&NSString::from_str("No"))
+        a.addButtonWithTitle(&NSString::from_str(&no))
             .setKeyEquivalent(&NSString::from_str("\r"));
     } else {
-        a.addButtonWithTitle(&NSString::from_str("OK"));
+        a.addButtonWithTitle(&NSString::from_str(&ok));
     }
     let before = NSWorkspace::sharedWorkspace().frontmostApplication();
     // An app without a Dock icon is not brought to the front by its own alert; `activate` alone needs macOS 14.
