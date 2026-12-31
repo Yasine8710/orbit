@@ -33,6 +33,11 @@ pub fn cursor() -> (f64, f64) {
     {
         return p;
     }
+    drag_cursor()
+}
+
+/// The pointer as X11 has it. Right on Wayland too while a button is held down on one of Orbit's own windows.
+pub fn drag_cursor() -> (f64, f64) {
     x().and_then(|x| {
         let r = x.conn.query_pointer(x.root).ok()?.reply().ok()?;
         Some((r.root_x as f64, r.root_y as f64))

@@ -1455,7 +1455,7 @@ impl App {
             Some(kind @ ("move" | "resize")) => {
                 self.cs.grab = Some(Grab {
                     resize: kind == "resize",
-                    cursor: screen::cursor(),
+                    cursor: platform::drag_cursor(),
                     bounds: c.bounds(),
                 });
             }
@@ -1489,7 +1489,7 @@ impl App {
     }
 
     fn card_drag(&mut self, g: Grab) {
-        let (cx, cy) = screen::cursor();
+        let (cx, cy) = platform::drag_cursor();
         let (dx, dy) = (
             (cx - g.cursor.0).round() as i32,
             (cy - g.cursor.1).round() as i32,
