@@ -307,6 +307,12 @@ impl Overlay {
         let _ = self.window.set_ignore_cursor_events(true);
     }
 
+    /// Turns clicks on or off while the window is shown. Never gives it the keyboard.
+    pub fn take_clicks(&self, on: bool) {
+        let _ = self.window.set_ignore_cursor_events(!on);
+        self.set_noactivate(true); // tao resets the extended styles
+    }
+
     /// Shows the window and gives it the keyboard (the paste box).
     pub fn show_focused(&mut self) {
         self.set_noactivate(false);

@@ -52,6 +52,20 @@ pub fn run_app(exe: &str) -> bool {
     r.0 as isize > 32
 }
 
+/// Opens the file's folder with the file selected.
+pub fn reveal(file: &std::path::Path) -> bool {
+    use std::os::windows::process::CommandExt;
+    let explorer = std::env::var_os("SystemRoot").map_or_else(
+        || "explorer.exe".into(),
+        |r| std::path::PathBuf::from(r).join("explorer.exe"),
+    );
+    // Explorer reads its own command line: the quotes go around the path only. A Windows path has no quotes in it.
+    std::process::Command::new(explorer)
+        .raw_arg(format!("/select,\"{}\"", file.display()))
+        .spawn()
+        .is_ok()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -94,6 +94,23 @@
   /* Five providers no longer fit beside the label (French, Spanish and German longest): the segment gets its own line. */
   #provrow .seg button { white-space: nowrap; }
   #provrow { flex-direction: column; align-items: flex-start; gap: 10px; padding: 12px 16px; }
+  #shotboxrow { flex-direction: column; align-items: stretch; gap: 10px; padding: 10px 16px 14px; }
+  #shotfolder { overflow-wrap: anywhere; }
+  #shotbox { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  #shotbox button { min-width: 0; padding: 4px 4px 9px; border: 0; border-radius: 10px; background: var(--fill); color: var(--ink); font: 500 12.5px/1.2 var(--font); cursor: pointer; transition: background 140ms var(--ease-out), box-shadow 140ms var(--ease-out); }
+  #shotbox button:hover { background: var(--fill-hover); }
+  #shotbox [aria-checked="true"] { box-shadow: inset 0 0 0 2px var(--accent); font-weight: 650; }
+  #shotbox svg { display: block; width: 100%; height: 54px; margin-bottom: 3px; }
+  #shotbox .p { fill: var(--ink-2); opacity: 0.32; }
+  #shotbox .q { fill: var(--group); stroke: var(--ink-2); stroke-width: 1.2; }
+  #shotbox .n { fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  #shotbox .d { fill: var(--accent); }
+  #shotbox .m { transform-box: fill-box; transform-origin: 50% 50%; transition: transform 500ms cubic-bezier(0.2, 1.2, 0.4, 1); }
+  #shotbox button:hover .up { transform: translateY(-3px); }
+  #shotbox button:hover .dn { transform: translateY(4px); }
+  #shotbox button:hover .sp { transform: rotate(60deg); }
+  #shotbox button:hover .gw { transform: scale(1.09); }
+  @media (prefers-reduced-motion: reduce) { #shotbox .m { transition: none; } }
   #msel { width: 230px; } /* takes the model field's place once a server's list is loaded */
 
   /* Target-language picker: same size as the other fields; the list opens inside the window, not as a native popup. */
@@ -302,8 +319,22 @@
           <div class="ctl"><input id="hlpointer" class="switch" type="checkbox" role="switch" /></div>
         </div>
         <div class="row">
-          <label class="name" for="savedshots">Save screenshots<small>Also keep each one in Pictures/Orbit. Off: clipboard only</small></label>
+          <label class="name" for="savedshots">Save screenshots<small>Also keep each one as a file. Off: clipboard only</small></label>
           <div class="ctl"><input id="savedshots" class="switch" type="checkbox" role="switch" /></div>
+        </div>
+        <div class="row" id="shotfolderrow">
+          <span class="name">Folder<small id="shotfolder" dir="auto" data-notr></small></span>
+          <div class="ctl"><button id="shotreset" class="link" type="button">Reset</button><button id="shotpick" class="pill" type="button">Change</button></div>
+        </div>
+        <div class="row" id="shotboxrow">
+          <span class="name" id="l-shotbox">Screenshot box<small>What shows after you take a screenshot</small></span>
+          <div id="shotbox" role="radiogroup" aria-labelledby="l-shotbox">
+            <button type="button" role="radio" aria-checked="false" data-box="lift"><svg viewBox="0 0 100 58" aria-hidden="true"><g class="m up"><rect class="q" x="29" y="10" width="42" height="38" rx="5"/><rect class="p" x="33" y="14" width="34" height="20" rx="2.5"/><path class="n" d="M34 41l2.5 2.5 4.5-5"/></g></svg><span>Lift</span></button>
+            <button type="button" role="radio" aria-checked="false" data-box="inplace"><svg viewBox="0 0 100 58" aria-hidden="true"><rect class="p" x="26" y="13" width="48" height="25" rx="3"/><rect class="n" x="26" y="13" width="48" height="25" rx="3"/><g class="m dn"><rect class="q" x="35" y="41" width="30" height="9" rx="4.5"/></g></svg><span>In place</span></button>
+            <button type="button" role="radio" aria-checked="false" data-box="halo"><svg viewBox="0 0 100 58" aria-hidden="true"><rect class="p" x="29" y="13" width="42" height="28" rx="3"/><g class="m gw"><rect class="n" x="24" y="8.5" width="52" height="37" rx="8"/><circle class="d" cx="34" cy="45.5" r="3.6"/></g></svg><span>Halo</span></button>
+            <button type="button" role="radio" aria-checked="false" data-box="coin"><svg viewBox="0 0 100 58" aria-hidden="true"><path class="q" d="M36 20H70a9 9 0 0 1 0 18H36z"/><g class="m sp"><circle class="q" cx="33" cy="29" r="13"/><circle class="p" cx="33" cy="29" r="9.5"/><circle class="n" cx="33" cy="29" r="13"/><circle class="d" cx="33" cy="16" r="2.8"/></g></svg><span>Coin</span></button>
+            <button type="button" role="radio" aria-checked="false" data-box="moons"><svg viewBox="0 0 100 58" aria-hidden="true"><path class="n" d="M20 34C22 20 78 14 80 26" opacity=".5"/><rect class="q" x="34" y="10" width="32" height="25" rx="4"/><rect class="p" x="37" y="13" width="26" height="19" rx="2"/><g class="m gw"><path class="n" d="M20 34C20 47 80 41 80 26"/><circle class="d" cx="36" cy="41.5" r="3.4"/><circle class="d" cx="52" cy="41" r="3.4"/><circle class="d" cx="67" cy="37" r="3.4"/></g></svg><span>Moons</span></button>
+          </div>
         </div>
         <div class="row">
           <label class="name" for="autostart">Start with Windows<small>Installed version only</small></label>
@@ -750,6 +781,22 @@
     r.style.setProperty("--p", ((r.value - r.min) / (r.max - r.min)) * 100 + "%");
   };
 
+  // Screenshots. The folder has its own command, so a save from this page never brings an older one back.
+  let shotFolder = { path: "", custom: false };
+  function showShotFolder(f = shotFolder) {
+    shotFolder = f;
+    $("shotfolder").textContent = f.path;
+    $("shotreset").hidden = !f.custom;
+    $("shotfolderrow").hidden = !$("savedshots").checked;
+  }
+  function pickShotBox(box) {
+    for (const b of document.querySelectorAll("#shotbox [data-box]")) {
+      const on = b.dataset.box === box;
+      b.setAttribute("aria-checked", String(on));
+      b.tabIndex = on ? 0 : -1;
+    }
+  }
+
   // Shortcut fields: each keeps the last value main accepted, plus a pending one while saving.
   const sc = {
     shortcut: { el: $("shortcut"), last: "", pending: "", rec: false },
@@ -812,6 +859,8 @@
     $("rewritetone").value = d.settings.rewriteTone;
     $("hlpointer").checked = d.settings.highlightPointer;
     $("savedshots").checked = d.settings.saveScreenshots;
+    showShotFolder(d.shotFolder);
+    pickShotBox(d.settings.shotBox);
     $("voicecmd").checked = d.settings.voiceCommands;
     $("voiceread").checked = d.settings.voiceReadAnswer;
     $("agentctl").checked = d.settings.agentControl;
@@ -1236,6 +1285,7 @@
       rewriteTone: $("rewritetone").value,
       highlightPointer: $("hlpointer").checked,
       saveScreenshots: $("savedshots").checked,
+      shotBox: document.querySelector("#shotbox [aria-checked=true]").dataset.box,
       voiceCommands: $("voicecmd").checked,
       voiceReadAnswer: $("voiceread").checked,
       agentControl: $("agentctl").checked,
@@ -1319,7 +1369,21 @@
   $("updcheck").onclick = async () => { showUpdate({ state: "checking" }); showUpdate(await orbit.updateCheck()); };
   orbit.updateStatus().then(showUpdate);
   $("hlpointer").onchange = save;
-  $("savedshots").onchange = save;
+  $("savedshots").onchange = () => { showShotFolder(); save(); };
+  $("shotpick").onclick = async () => { $("shotpick").disabled = true; showShotFolder(await window.orbit.shotFolder(true)); $("shotpick").disabled = false; };
+  $("shotreset").onclick = async () => { showShotFolder(await window.orbit.shotFolder(false)); $("shotpick").focus(); };
+  const boxes = [...document.querySelectorAll("#shotbox [data-box]")];
+  boxes.forEach((b, i) => {
+    b.onclick = () => { pickShotBox(b.dataset.box); save(); };
+    b.onkeydown = (e) => {
+      const rtl = document.documentElement.dir === "rtl", step = { ArrowRight: rtl ? -1 : 1, ArrowLeft: rtl ? 1 : -1, ArrowDown: 1, ArrowUp: -1 }[e.key];
+      if (!step) return;
+      e.preventDefault();
+      const next = boxes[(i + step + boxes.length) % boxes.length];
+      next.focus();
+      next.click();
+    };
+  });
   $("voicecmd").onchange = save;
   $("voiceread").onchange = save;
   $("agentctl").onchange = save;

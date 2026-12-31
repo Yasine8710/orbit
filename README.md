@@ -99,7 +99,7 @@ The numbers are the keys: with the ring open, <kbd>1</kbd> to <kbd>9</kbd> run a
 <img src="media/readme/four-tricks.gif" width="100%" alt="Four comic panels. Reads it out loud: a planet sings. Grabs text from pictures: a cow hides behind a sign that says beware of cow. Speaks 111 languages: the cursor says hello in eight of them. Chat from anywhere: the cursor jumps between the Alt and Q keys.">
 
 - **Reads it out loud.** Select text and press <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>R</kbd>. With <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>T</kbd> it translates first.
-- **Grabs text from pictures.** Pick <picture><img src="media/readme/icon-ocr.svg" width="18" align="absmiddle" alt=""></picture> **Screen text** in the ring and drag a box around the words, in a picture or a video. <picture><img src="media/readme/icon-screenshot.svg" width="18" align="absmiddle" alt=""></picture> **Screenshot** copies the area as a picture instead.
+- **Grabs text from pictures.** Pick <picture><img src="media/readme/icon-ocr.svg" width="18" align="absmiddle" alt=""></picture> **Screen text** in the ring and drag a box around the words, in a picture or a video. <picture><img src="media/readme/icon-screenshot.svg" width="18" align="absmiddle" alt=""></picture> **Screenshot** copies the area as a picture instead, and can save it to a folder you choose.
 - **Speaks 111 languages.** Set yours in Settings. Text that is already in your language is translated into English.
 - **Chats from anywhere.** Press <kbd>Alt</kbd> <kbd>Q</kbd> when you just have a question.
 

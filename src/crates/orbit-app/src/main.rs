@@ -100,6 +100,9 @@ pub enum Ev {
     ScreenTool(String, screen_tool::Cap),
     ScreensGrabbed(String, screen_tool::Cap, Vec<sys::shots::Shot>),
     ScreenToolDone,
+    /// For the box after a screenshot: which one, the page's channel, the payload.
+    Shot(u64, &'static str, Value),
+    ShotDrop(u64),
     AgentRender(Value),
     AgentAsk(Value, tokio::sync::oneshot::Sender<bool>),
     AgentResolve,
@@ -179,6 +182,7 @@ enum EscOwner {
     Speech,
     Voice,
     Region,
+    Shot,
     Agent,
     AgentConfirm,
 }
@@ -307,6 +311,7 @@ struct App {
     tray_menu: tray_icon::menu::Menu,
     tray_update: tray_icon::menu::MenuItem,
     region: Option<screen_tool::RegionSession>,
+    shot_view: Option<screen_tool::ShotView>,
     screen_tool: bool,
     capturing: bool,
     tutorial: Option<Overlay>,
@@ -445,6 +450,7 @@ impl App {
             Some(EscOwner::Speech) => self.stop_speaking(),
             Some(EscOwner::Voice) => self.voice_cancel(),
             Some(EscOwner::Region) => self.region_end(None),
+            Some(EscOwner::Shot) => self.shot_close(),
             Some(EscOwner::Agent) => self.agent_escape(),
             Some(EscOwner::AgentConfirm) => self.agent_resolve(false),
             Some(EscOwner::Popup) => {
@@ -464,6 +470,7 @@ impl App {
             || self.voice.phase != voice::Phase::Idle
             || self.voice.blocked
             || self.region.is_some()
+            || self.shot_view.is_some()
             || self.agent.finish_pending()
             || self.ring.as_ref().is_some_and(|r| r.visible)
             || self.badge.as_ref().is_some_and(|b| b.visible)
@@ -2175,6 +2182,7 @@ fn main() {
         tray_menu: tray_menu.clone(),
         tray_update: update_item,
         region: None,
+        shot_view: None,
         screen_tool: false,
         capturing: false,
         tutorial: None,
@@ -2429,6 +2437,8 @@ fn main() {
             }
             Ev::ScreensGrabbed(id, cap, shots) => app.screens_grabbed(target, id, cap, shots),
             Ev::ScreenToolDone => app.screen_tool = false,
+            Ev::Shot(id, ch, payload) => app.shot_message(id, ch, payload),
+            Ev::ShotDrop(id) => app.shot_drop_if(id),
             Ev::AgentRender(v) => app.agent_render(target, v),
             Ev::AgentAsk(v, tx) => app.agent_ask(target, v, tx),
             Ev::AgentResolve => app.agent_resolve(false),

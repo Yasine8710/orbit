@@ -601,7 +601,10 @@ def screenshot():
     time.sleep(1)
     drag(300, 200, 700, 450)
     wait("the screenshot", 10, lambda: "action=screenshot save=false" in log_since(start))
-    wait("the area picker closing", 5, lambda: not cover())
+    time.sleep(2)  # the box has landed
+    shot("screenshot-2-box")
+    press("escape")  # the box lives in the area picker's window, so both go together
+    wait("the box closing", 5, lambda: not cover())
     data = NSPasteboard.generalPasteboard().dataForType_("public.png")
     check(data is not None, "no picture on the clipboard")
     with open(os.path.join(OUT, "screenshot-1-copied.png"), "wb") as f:
@@ -611,8 +614,6 @@ def screenshot():
         Q.CGMainDisplayID()).size.width
     size = (rep.pixelsWide(), rep.pixelsHigh())
     check(abs(size[0] - 400 * k) <= 3 and abs(size[1] - 250 * k) <= 3, "the picture is %sx%s for a 400x250 area" % size)
-    shot("screenshot-2-note")
-    press("escape")
 
 
 def screen_text():

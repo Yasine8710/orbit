@@ -1,0 +1,100 @@
+  /* What shows after a screenshot (owner's picks from the previews: Lift, In place, Halo, Coin, Moons). It lives in the region
+     picker's window, which already covers the display, so the picture can fly from where it was taken without a gap.
+     Pages take these rules through the SHOT_CSS mark in region.html. */
+  :root { --m2: #646977; --k2: rgba(17, 19, 24, 0.09); --s2: #f4f5f7; --r: #c9362b; --lift: 0 1px 2px rgba(17, 19, 24, 0.08), 0 14px 34px -10px rgba(17, 19, 24, 0.34); }
+  @media (prefers-color-scheme: dark) {
+    :root { --m2: #989da7; --k2: rgba(255, 255, 255, 0.11); --s2: #25262b; --r: #ff6b5e; --lift: 0 1px 2px rgba(0, 0, 0, 0.45), 0 16px 38px -10px rgba(0, 0, 0, 0.8); }
+  }
+  body.shot { cursor: default; }
+  .box, .box * { box-sizing: border-box; }
+  /* The window lets clicks through; Orbit says when the pointer is on the box ("in"). Without this a hover would stick. */
+  .box { position: fixed; direction: ltr; pointer-events: none; font: 400 13px/1.5 var(--font); color: var(--i); }
+  body.in .box { pointer-events: auto; }
+  .box button { font: 600 13px/1 var(--font); color: inherit; border: 0; padding: 0; background: none; cursor: pointer; }
+  .box svg.ic { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; display: block; }
+  .mat { background: var(--s); box-shadow: 0 0 0 1px var(--l), var(--lift); }
+  .box .img { background-size: cover; background-position: 50% 0; background-color: var(--s2); }
+  .box .whole { background-size: contain; background-repeat: no-repeat; background-position: 50% 50%; }
+  .fly { position: absolute; background-repeat: no-repeat; pointer-events: none; z-index: 12; }
+
+  .ib { position: relative; width: 30px; height: 30px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; flex: none; transition: background 150ms, color 150ms, scale 120ms; }
+  .box .ib { color: var(--m2); }
+  .box .ib:hover { background: var(--k2); color: var(--i); }
+  .ib:active { scale: 0.92; }
+  .box .ib.on { color: var(--a); }
+  .ib::after {
+    content: attr(aria-label); position: absolute; bottom: calc(100% + 7px); left: 50%; translate: -50% 3px; padding: 5px 8px; border-radius: 7px; background: var(--i); color: var(--s);
+    font: 600 11px/1 var(--font); white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity 140ms, translate 180ms; z-index: 9;
+  }
+  .ib:hover::after { opacity: 1; translate: -50% 0; transition-delay: 200ms; }
+  .ib.nt::after { display: none; } /* these name the action in the pill instead */
+  .tick { width: 16px; height: 16px; flex: none; fill: none; stroke: var(--a); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; display: block; }
+  .st { font-weight: 600; font-size: 13px; line-height: 1.2; white-space: nowrap; unicode-bidi: plaintext; }
+  .st span { display: inline-block; unicode-bidi: plaintext; }
+  .bad .tick { stroke: var(--r); }
+  .bad .st { color: var(--r); }
+  .acts { display: flex; }
+  .pl { position: absolute; left: 50%; translate: -50% 0; height: 30px; padding: 0 12px 0 9px; border-radius: 99px; display: flex; align-items: center; gap: 6px; white-space: nowrap; pointer-events: none; }
+  .pl.name { padding: 0 12px; }
+  .pl.name .tick { display: none; }
+  .bad .pl.name .st { color: var(--i); }
+  .box svg.ov { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+
+  .lift { width: 264px; border-radius: 14px; padding: 6px; }
+  .lift .img { border-radius: 9px; box-shadow: inset 0 0 0 1px var(--l); }
+  .lift .cap { display: flex; align-items: center; gap: 8px; padding: 8px 2px 2px 7px; min-height: 40px; }
+  .lift .txt { min-width: 0; flex: 1; }
+  .lift .st { overflow: hidden; text-overflow: ellipsis; }
+  .lift .sub { font-size: 11.5px; line-height: 1.3; color: var(--m2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; unicode-bidi: plaintext; }
+
+  body.in .box.inplace, .box.inplace { pointer-events: none; }
+  body.in .inplace .bar { pointer-events: auto; }
+  .inplace .out, .inplace .fr { position: absolute; inset: 0; border-radius: 6px; }
+  .inplace .out { box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.36); }
+  .inplace .fr { border: 2px solid var(--a); overflow: hidden; }
+  .inplace .fr i { position: absolute; inset: -20% auto -20% 0; width: 46%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.62), transparent); }
+  .inplace .edge { position: absolute; left: 10px; top: -13px; height: 23px; display: flex; align-items: center; gap: 5px; padding: 0 9px; border-radius: 6px; background: #2a62d0; overflow: hidden; }
+  .inplace.bad .edge { background: #c9362b; }
+  .inplace .edge .tick { stroke: #fff; width: 13px; height: 13px; stroke-width: 3; }
+  .inplace .edge .st { font-size: 11.5px; color: #fff; }
+  .inplace .bar { position: absolute; display: flex; align-items: center; gap: 2px; padding: 4px; height: 40px; border-radius: 12px; white-space: nowrap; }
+  .box .tb { height: 32px; padding: 0 11px 0 9px; border-radius: 9px; display: inline-flex; align-items: center; gap: 7px; transition: background 150ms, scale 120ms; }
+  .box .tb:hover { background: var(--k2); }
+  .tb:active { scale: 0.96; }
+  .tb svg { color: var(--m2); }
+  .tb.on svg { color: var(--a); }
+  .sep { width: 1px; height: 18px; background: var(--l); margin: 0 3px; }
+
+  .halo .face { position: absolute; inset: 0; border-radius: 18px; }
+  .halo .img { position: absolute; left: 9px; top: 9px; border-radius: 11px; box-shadow: inset 0 0 0 1px var(--l); }
+  .halo .tk { fill: none; stroke: var(--a); stroke-width: 2.2; stroke-linecap: round; }
+  .halo .dot { position: absolute; left: 0; top: 0; width: 12px; height: 12px; border-radius: 50%; background: var(--a); box-shadow: 0 0 0 2px var(--s); offset-rotate: 0deg; }
+  .halo .pl { left: 14px; bottom: -15px; translate: none; transform-origin: 16px 50%; }
+  .halo .acts { position: absolute; right: 14px; bottom: -18px; height: 36px; align-items: center; padding: 0 3px; border-radius: 99px; }
+  .halo .ib { border-radius: 50%; }
+
+  .coin .strip { position: absolute; left: 32px; top: 9px; height: 46px; border-radius: 0 23px 23px 0; display: flex; align-items: center; gap: 7px; padding: 0 8px 0 44px; white-space: nowrap; }
+  .coin .acts { margin-left: 4px; }
+  .coin .disc { position: absolute; left: 0; top: 0; width: 64px; height: 64px; border-radius: 50%; }
+  .coin .disc .img { position: absolute; inset: 5px; border-radius: 50%; }
+  .coin .disc svg { position: absolute; inset: 0; overflow: visible; }
+  .coin .ar { fill: none; stroke: var(--a); stroke-width: 2; }
+  .coin .bead { fill: var(--a); stroke: var(--s); stroke-width: 2; }
+  .coin.bad .ar { stroke: var(--r); }
+  .coin.bad .bead { fill: var(--r); }
+
+  .moons .img { position: absolute; z-index: 2; border-radius: 13px; background-color: var(--s); }
+  .moons svg.bk { z-index: 1; }
+  .moons svg.ft { z-index: 3; }
+  .moons .pl { z-index: 5; }
+  .moons .el { fill: none; stroke: var(--a); stroke-width: 1.8; stroke-linecap: round; }
+  .moons .bk .el { opacity: 0.55; }
+  .moons .el.un { stroke: var(--s); stroke-width: 5; opacity: 0.9; }
+  .moons .bk .el.un { opacity: 0.4; }
+  .moons.bad .el:not(.un) { stroke: var(--r); }
+  .moons .mn { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+  .box.moons .mn .ib { position: absolute; left: -18px; top: -18px; width: 36px; height: 36px; border-radius: 50%; color: var(--i); background: var(--s); }
+  .box.moons .mn .ib:hover { background: var(--s2); box-shadow: 0 0 0 1.5px var(--a), var(--lift); }
+  .box.moons .mn .ib.on { color: var(--a); }
+  .moons .mn b { position: absolute; left: -6px; top: -6px; width: 12px; height: 12px; border-radius: 50%; background: var(--a); box-shadow: 0 0 0 2px var(--s); }
+  .moons.bad .mn b { background: var(--r); }

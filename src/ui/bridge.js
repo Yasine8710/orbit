@@ -56,6 +56,7 @@
     popupStyle: (s) => send("popup-style", s),
     getSettings: () => call("settings-get"),
     saveSettings: (s) => call("settings-save", s),
+    shotFolder: (pick) => call("settings-shot-folder", pick),
     setKey: (p, k) => call("settings-key-set", p, k),
     clearKey: (p) => call("settings-key-clear", p),
     testConnection: (p, m) => call("settings-test", p, m),
@@ -102,6 +103,15 @@
     speechDone: (res) => send("speech-done", res),
     regionDone: (drag) => send("region-done", drag),
     regionCancel: () => send("region-cancel"),
+    onShot: on("shot-show"),
+    onShotState: on("shot-state"),
+    onShotOver: on("shot-over"),
+    onShotClose: on("shot-close"),
+    shotAct: (name) => send("shot-act", name),
+    shotArea: (area) => send("shot-area", area),
+    shotClosed: () => send("shot-closed"),
+    // For text a page takes apart before it shows it; everything else is translated as it appears.
+    tr: (text) => text,
     onManual: on("manual-state"),
     submitManual: (t) => send("manual-submit", t),
     cancelManual: () => send("manual-cancel"),
@@ -221,6 +231,7 @@
       }
       return text;
     };
+    window.orbit.tr = tx;
     const ATTRS = ["placeholder", "aria-label", "title", "alt"];
     const SKIP = new Set(["SCRIPT", "STYLE", "TEXTAREA"]);
     const walk = (n) => {
