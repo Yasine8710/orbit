@@ -29,6 +29,21 @@ pub fn run_app(exe: &str) -> bool {
         .is_ok()
 }
 
+/// Opens the file's folder.
+/// shortcut: the file is not selected in it, use the FileManager1 D-Bus service if that is missed.
+pub fn reveal(file: &std::path::Path) -> bool {
+    let Some(dir) = file.parent().filter(|d| d.is_dir()) else {
+        return false;
+    };
+    std::process::Command::new("xdg-open")
+        .arg(dir)
+        .stdin(std::process::Stdio::null())
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null())
+        .spawn()
+        .is_ok()
+}
+
 #[cfg(test)]
 mod tests {
     #[test]

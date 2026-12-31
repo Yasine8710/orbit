@@ -25,6 +25,11 @@ pub(crate) fn open(target: &str) -> bool {
     start(Command::new("/usr/bin/open").arg(target))
 }
 
+/// Shows the file in Finder, selected.
+pub fn reveal(file: &Path) -> bool {
+    start(Command::new("/usr/bin/open").arg("-R").arg(file))
+}
+
 fn start(c: &mut Command) -> bool {
     let child = c
         .stdin(Stdio::null())

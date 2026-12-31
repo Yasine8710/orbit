@@ -103,6 +103,17 @@ pub enum MenuStyle {
     Dock,
 }
 
+/// What shows after a screenshot (`src/ui/shot-box`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum ShotBox {
+    Lift,
+    Inplace,
+    Halo,
+    Coin,
+    Moons,
+}
+
 pub const OLLAMA_KEEP_ALIVE: [&str; 4] = ["", "0", "15m", "1h"];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -180,6 +191,9 @@ pub struct Settings {
     pub rewrite_tone: RewriteTone,
     pub highlight_pointer: bool,
     pub save_screenshots: bool,
+    /// Full path; empty means Orbit in the user's Pictures folder.
+    pub screenshot_folder: String,
+    pub shot_box: ShotBox,
     pub voice_commands: bool,
     pub voice_shortcut: String,
     pub chat_shortcut: String,
@@ -225,6 +239,8 @@ impl Default for Settings {
             rewrite_tone: RewriteTone::Default,
             highlight_pointer: true,
             save_screenshots: false,
+            screenshot_folder: String::new(),
+            shot_box: ShotBox::Lift,
             voice_commands: false,
             voice_shortcut: "Control+Alt+M".into(),
             chat_shortcut: "Alt+Q".into(),
@@ -822,6 +838,17 @@ pub fn validate_settings(input: &Value) -> Result<Settings, String> {
             .and_then(|v| serde_json::from_value(v.clone()).ok());
         (saved.unwrap_or(d.tts_provider), voice)
     };
+    let shot_box = o
+        .get("shotBox")
+        .and_then(|v| serde_json::from_value(v.clone()).ok())
+        .unwrap_or(d.shot_box);
+    let mut screenshot_folder = str_trim(o.get("screenshotFolder"));
+    if !std::path::Path::new(&screenshot_folder).is_absolute()
+        || len16(&screenshot_folder) > 1000
+        || screenshot_folder.chars().any(char::is_control)
+    {
+        screenshot_folder.clear();
+    }
     let popup_font_size = match o.get("popupFontSize") {
         None => d.popup_font_size,
         Some(v) => match v
@@ -904,6 +931,8 @@ pub fn validate_settings(input: &Value) -> Result<Settings, String> {
         rewrite_tone,
         highlight_pointer: flag("highlightPointer", d.highlight_pointer),
         save_screenshots: flag("saveScreenshots", d.save_screenshots),
+        screenshot_folder,
+        shot_box,
         voice_commands: flag("voiceCommands", false),
         voice_shortcut: voice_sc,
         chat_shortcut: chat_sc,
@@ -964,6 +993,9 @@ pub fn validate_settings_with_current(
     }
     if !o.is_some_and(|m| m.contains_key("popupTextDir")) {
         next.popup_text_dir = current.popup_text_dir;
+    }
+    if !o.is_some_and(|m| m.contains_key("screenshotFolder")) {
+        next.screenshot_folder = current.screenshot_folder.clone();
     }
     // Set by dragging the card, not by the Settings page, which leaves these keys out.
     if !o.is_some_and(|m| m.contains_key("popupWidth") && m.contains_key("popupHeight")) {
@@ -1144,6 +1176,41 @@ mod tests {
             (s.tts_provider, s.voice.as_str()),
             (TtsProvider::Gemini, "Puck")
         );
+    }
+
+    #[test]
+    fn the_screenshot_box_is_one_of_five_and_starts_as_lift() {
+        assert_eq!(validate_settings(&valid()).unwrap().shot_box, ShotBox::Lift);
+        for (raw, want) in [
+            ("inplace", ShotBox::Inplace),
+            ("halo", ShotBox::Halo),
+            ("coin", ShotBox::Coin),
+            ("moons", ShotBox::Moons),
+        ] {
+            let mut v = valid();
+            v["shotBox"] = json!(raw);
+            assert_eq!(validate_settings(&v).unwrap().shot_box, want);
+        }
+        let mut v = valid();
+        v["shotBox"] = json!("folder");
+        assert_eq!(validate_settings(&v).unwrap().shot_box, ShotBox::Lift);
+    }
+
+    #[test]
+    fn the_screenshot_folder_is_a_full_path_or_the_default() {
+        let dir = std::env::temp_dir().to_string_lossy().into_owned();
+        let mut v = valid();
+        v["screenshotFolder"] = json!(dir);
+        let cur = validate_settings(&v).unwrap();
+        assert_eq!(cur.screenshot_folder, dir);
+        for bad in [json!("shots"), json!("..\\shots"), json!(3), json!("a\nb")] {
+            v["screenshotFolder"] = bad;
+            assert_eq!(validate_settings(&v).unwrap().screenshot_folder, "");
+        }
+        // The Settings page leaves the key out: the folder has its own command.
+        v.as_object_mut().unwrap().remove("screenshotFolder");
+        let kept = validate_settings_with_current(&v, &cur).unwrap();
+        assert_eq!(kept.screenshot_folder, dir);
     }
 
     #[test]

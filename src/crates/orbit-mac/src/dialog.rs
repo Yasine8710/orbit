@@ -4,10 +4,10 @@ use block2::RcBlock;
 use objc2::MainThreadMarker;
 use objc2_app_kit::{
     NSAlert, NSAlertFirstButtonReturn, NSApplication, NSApplicationActivationOptions,
-    NSRunningApplication, NSWorkspace,
+    NSModalResponseOK, NSOpenPanel, NSRunningApplication, NSWorkspace,
 };
 use objc2_core_foundation::{kCFRunLoopCommonModes, kCFRunLoopDefaultMode, CFRunLoop};
-use objc2_foundation::NSString;
+use objc2_foundation::{NSString, NSURL};
 use std::cell::Cell;
 use std::sync::{mpsc, Mutex};
 use std::time::Duration;
@@ -28,6 +28,40 @@ pub fn info(_title: &str, message: &str, detail: &str) {
 /// A Yes/No question with No as the default, so a stray Enter cannot answer it. Blocks; call it from a worker thread.
 pub fn ask_yes_no(_title: &str, message: &str, detail: &str) -> bool {
     show(message, detail, true)
+}
+
+/// Lets the user choose a folder. None if they changed their mind. Blocks; call it from a worker thread.
+pub fn pick_folder(title: &str, start: Option<&std::path::Path>) -> Option<std::path::PathBuf> {
+    let title = title.to_string();
+    let start = start.map(|p| p.to_string_lossy().into_owned());
+    on_main(None, move |mtm| {
+        let d = NSOpenPanel::openPanel(mtm);
+        d.setCanChooseFiles(false);
+        d.setCanChooseDirectories(true);
+        d.setCanCreateDirectories(true);
+        d.setMessage(Some(&NSString::from_str(&title))); // the panel has no title bar
+        if let Some(s) = start {
+            d.setDirectoryURL(Some(&NSURL::fileURLWithPath(&NSString::from_str(&s))));
+        }
+        let ok = in_front(mtm, || d.runModal() == NSModalResponseOK);
+        let path = ok.then(|| d.URL()).flatten()?.path()?;
+        Some(std::path::PathBuf::from(path.to_string()))
+    })
+    .flatten()
+}
+
+/// Runs a modal window with Orbit in front, and gives the front back to the user's app afterwards.
+fn in_front<R>(mtm: MainThreadMarker, modal: impl FnOnce() -> R) -> R {
+    let before = NSWorkspace::sharedWorkspace().frontmostApplication();
+    // An app without a Dock icon is not brought to the front by its own alert; `activate` alone needs macOS 14.
+    #[allow(deprecated)]
+    NSApplication::sharedApplication(mtm).activateIgnoringOtherApps(true);
+    let r = modal();
+    // Windows gives the focus back by itself when a box closes; here Orbit would stay active without a window.
+    if let Some(app) = before.filter(|p| **p != *NSRunningApplication::currentApplication()) {
+        app.activateWithOptions(NSApplicationActivationOptions::empty());
+    }
+    r
 }
 
 fn show(message: &str, detail: &str, question: bool) -> bool {
@@ -51,15 +85,7 @@ fn alert(mtm: MainThreadMarker, message: &str, detail: &str, question: bool) -> 
     } else {
         a.addButtonWithTitle(&NSString::from_str(&ok));
     }
-    let before = NSWorkspace::sharedWorkspace().frontmostApplication();
-    // An app without a Dock icon is not brought to the front by its own alert; `activate` alone needs macOS 14.
-    #[allow(deprecated)]
-    NSApplication::sharedApplication(mtm).activateIgnoringOtherApps(true);
-    let yes = a.runModal() == NSAlertFirstButtonReturn;
-    // Windows gives the focus back by itself when a box closes; here Orbit would stay active without a window.
-    if let Some(app) = before.filter(|p| **p != *NSRunningApplication::currentApplication()) {
-        app.activateWithOptions(NSApplicationActivationOptions::empty());
-    }
+    let yes = in_front(mtm, || a.runModal() == NSAlertFirstButtonReturn);
     question && yes
 }
 

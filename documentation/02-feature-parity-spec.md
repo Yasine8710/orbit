@@ -70,7 +70,7 @@ Baseline: Orbit 0.0.18. Status values: `todo`, `wip`, `done`, `verified` (done a
 
 | ID | Feature | Behavior to match | Status |
 |---|---|---|---|
-| F-60 | Screenshot | Drag a rectangle on any monitor, Esc or right click cancels. Copies to clipboard. Optional save to Pictures\Orbit (off by default) | done |
+| F-60 | Screenshot | Drag a rectangle on any monitor, Esc or right click cancels. Copies to clipboard, then a small box says so (five designs, `shotBox`) and offers Save, Read its text and Close. Optional save of every screenshot (off by default) to Pictures\Orbit or a chosen folder | done |
 | F-61 | Screen text | Drag a rectangle, Windows OCR (installed OCR languages), then the ring opens on the text. No cloud call for the picture | done |
 
 ### Computer control (experimental)
@@ -129,11 +129,11 @@ Baseline: Orbit 0.0.18. Status values: `todo`, `wip`, `done`, `verified` (done a
 
 Clash rules: popup chords `Ctrl+Alt+C/D/F/S/V` are reserved. Settings migration swaps in fallbacks (`Control+Alt+Shift+R/T/M/A`, `Alt+Shift+Q`) rather than resetting the file. The accelerator grammar (key set, one strong modifier required, no duplicates) is ported exactly.
 
-Other defaults: target language English, UI language system, provider gemini, model empty (provider default), TTS gemini, speed 1, history off, theme system, auto-close 10 s, menu ring, highlight on, save screenshots off, rewrite tone default, check updates on, voice commands off, read voice answers off, computer control off, start with Windows off.
+Other defaults: target language English, UI language system, provider gemini, model empty (provider default), TTS gemini, speed 1, history off, theme system, auto-close 10 s, menu ring, highlight on, save screenshots off, screenshot folder empty (Pictures\Orbit), screenshot box lift, rewrite tone default, check updates on, voice commands off, read voice answers off, computer control off, start with Windows off.
 
 ## 2.4 Settings fields
 
-The Rust `Settings` struct serializes to the same JSON field names as Orbit: `language`, `uiLanguage`, `shortcut`, `provider`, `model`, `autoStart`, `speakShortcut`, `translateShortcut`, `ttsProvider`, `voice`, `rate`, `history`, `customActions`, `builtinOverrides`, `theme`, `popupAutoCloseSeconds`, `menuStyle`, `checkUpdates`, `rewriteTone`, `highlightPointer`, `saveScreenshots`, `voiceCommands`, `voiceShortcut`, `chatShortcut`, `voiceReadAnswer`, `agentShortcut`, `agentControl`. Unknown fields are preserved on write. A BOM at the start of the file is tolerated on read.
+The Rust `Settings` struct serializes to the same JSON field names as Orbit: `language`, `uiLanguage`, `shortcut`, `provider`, `model`, `autoStart`, `speakShortcut`, `translateShortcut`, `ttsProvider`, `voice`, `rate`, `history`, `customActions`, `builtinOverrides`, `theme`, `popupAutoCloseSeconds`, `menuStyle`, `checkUpdates`, `rewriteTone`, `highlightPointer`, `saveScreenshots`, `screenshotFolder`, `shotBox`, `voiceCommands`, `voiceShortcut`, `chatShortcut`, `voiceReadAnswer`, `agentShortcut`, `agentControl`. Unknown fields are preserved on write. A BOM at the start of the file is tolerated on read.
 
 ## 2.5 Prompts
 

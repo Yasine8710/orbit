@@ -307,6 +307,62 @@ impl Overlay {
         let _ = self.window.set_ignore_cursor_events(true);
     }
 
+    /// Turns clicks on or off while the window is shown. Never gives it the keyboard.
+    #[cfg(target_os = "macos")]
+    pub fn take_clicks(&self, on: bool) {
+        let _ = self.window.set_ignore_cursor_events(!on);
+    }
+
+    /// From covering the display to lying over it: a fullscreen window hides the desktop's panels, and as a dock window it may
+    /// stay exactly where it is. Then `over` hears when the pointer comes and goes; the page itself is not told.
+    #[cfg(target_os = "linux")]
+    pub fn uncover(&self, over: impl Fn(bool) + Clone + 'static) {
+        use gtk::glib::Propagation;
+        use gtk::prelude::WidgetExt;
+        use wry::WebViewExtUnix;
+        let gw = self.window.gtk_window();
+        gw.set_type_hint(gtk::gdk::WindowTypeHint::Dock);
+        gw.unfullscreen();
+        let view = self.view.webview();
+        let entered = over.clone();
+        view.connect_enter_notify_event(move |_, _| {
+            entered(true);
+            Propagation::Proceed
+        });
+        view.connect_leave_notify_event(move |_, _| {
+            over(false);
+            Propagation::Proceed
+        });
+    }
+
+    /// The only place of the shown window that takes clicks: x, y, width, height, then the page's own size, in its pixels.
+    /// The desktop keeps to it by itself; nobody has to follow the pointer, which X11 cannot see over a Wayland app.
+    #[cfg(target_os = "linux")]
+    pub fn take_clicks_in(&self, [x, y, w, h, vw, vh]: [f64; 6]) {
+        use gtk::cairo::{RectangleInt, Region};
+        use gtk::prelude::WidgetExt;
+        let gw = self.window.gtk_window();
+        let (kx, ky) = (
+            f64::from(gw.allocated_width()) / vw.max(1.0),
+            f64::from(gw.allocated_height()) / vh.max(1.0),
+        );
+        let px = |n: f64| n.round() as i32;
+        let area = RectangleInt::new(px(x * kx), px(y * ky), px(w * kx), px(h * ky));
+        gw.input_shape_combine_region(Some(&Region::create_rectangle(&area)));
+    }
+
+    /// Turns clicks on or off while the window is shown. Not through tao: it hides a window that it did not show itself.
+    #[cfg(windows)]
+    pub fn take_clicks(&self, on: bool) {
+        // SAFETY: hwnd belongs to this process's live window.
+        unsafe {
+            let ex = GetWindowLongPtrW(self.hwnd, GWL_EXSTYLE) | WS_EX_LAYERED.0 as isize;
+            let through = WS_EX_TRANSPARENT.0 as isize;
+            let flags = if on { ex & !through } else { ex | through };
+            SetWindowLongPtrW(self.hwnd, GWL_EXSTYLE, flags);
+        }
+    }
+
     /// Shows the window and gives it the keyboard (the paste box).
     pub fn show_focused(&mut self) {
         self.set_noactivate(false);

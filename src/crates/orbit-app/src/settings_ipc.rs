@@ -16,6 +16,12 @@ fn provider_id(v: &Value) -> Option<ProviderId> {
         .and_then(|s| serde_json::from_value(Value::String(s.into())).ok())
 }
 
+/// Where screenshots go, for the Settings page.
+fn shot_folder(cfg: &Settings) -> Value {
+    let dir = crate::screen_tool::shot_dir(cfg).unwrap_or_default();
+    json!({"path": dir, "custom": !cfg.screenshot_folder.is_empty()})
+}
+
 impl App {
     /// Moves one global shortcut. Returns an error message, or "" on success.
     pub(crate) fn bind_key(&mut self, role: &'static str, accel: &str, target: Target) -> String {
@@ -158,6 +164,7 @@ impl App {
         json!({
             "actionIcons": icons,
             "typeIcons": type_icons,
+            "shotFolder": shot_folder(&cfg),
             "settings": cfg,
             "providers": providers,
             "defaults": Settings::default(),
@@ -281,6 +288,23 @@ impl App {
             "settings-letter" => {
                 let dom = a[0].as_str().unwrap_or("");
                 json!(crate::sys::keys::letter_of(dom, a[1] == true))
+            }
+            // true: choose a folder for screenshots; false: back to the default one.
+            "settings-shot-folder" => {
+                if a[0] == true {
+                    let title = orbit_core::i18n::tr(self.ui_lang, "Choose a folder", &[]);
+                    let shared = self.shared.clone();
+                    std::thread::spawn(move || {
+                        crate::screen_tool::pick_folder(&shared, &title);
+                        let now = shot_folder(&shared.store.load_settings());
+                        let _ = shared.proxy.send_event(Ev::Resolve(id.unwrap_or(0), now));
+                    });
+                    return;
+                }
+                let mut cfg = self.shared.store.load_settings();
+                cfg.screenshot_folder.clear();
+                let _ = self.shared.store.save_settings(&cfg);
+                shot_folder(&self.shared.store.load_settings())
             }
             "settings-history-list" => json!(self.shared.store.history_list()),
             "settings-history-clear" => {

@@ -292,8 +292,8 @@ mod tests {
     fn every_language_loads_with_the_same_size_tables() {
         for l in [UiLang::Fr, UiLang::Es, UiLang::De, UiLang::Ar] {
             let t = build(l, System::Windows); // linux.json and mac.json add entries of their own
-            assert_eq!(t.exact.len(), 369, "{:?}", l);
-            assert_eq!(t.patterns.len(), 30, "{:?}", l);
+            assert_eq!(t.exact.len(), 382, "{:?}", l);
+            assert_eq!(t.patterns.len(), 31, "{:?}", l);
         }
     }
 
@@ -301,8 +301,8 @@ mod tests {
     fn persian_table_covers_all_base_keys_and_extras() {
         let ar = build(UiLang::Ar, System::Windows);
         let fa = build(UiLang::Fa, System::Windows);
-        assert_eq!(fa.exact.len(), 389);
-        assert_eq!(fa.patterns.len(), 30);
+        assert_eq!(fa.exact.len(), 402);
+        assert_eq!(fa.patterns.len(), 31);
         for key in ar.exact.keys() {
             assert!(fa.exact.contains_key(key), "missing base key in fa: {key}");
         }
@@ -338,7 +338,7 @@ mod tests {
         assert_eq!(resolve_ui_lang("zh", "en-US"), lang);
         assert!(!lang.is_rtl());
         assert!(UI_LANGS.contains(&(lang.code(), "简体中文")));
-        assert_eq!(build(lang, System::Windows).exact.len(), 389);
+        assert_eq!(build(lang, System::Windows).exact.len(), 402);
         for key in table(UiLang::Fa).exact.keys() {
             assert!(table(lang).exact.contains_key(key), "missing zh key: {key}");
         }
@@ -423,7 +423,7 @@ mod tests {
             assert_eq!(keys(l), keys(UiLang::En), "{l:?}");
             // A pattern written differently from the base table would be added behind it and never match.
             if l != UiLang::En {
-                assert_eq!(build(l, System::Mac).patterns.len(), 30, "{l:?}");
+                assert_eq!(build(l, System::Mac).patterns.len(), 31, "{l:?}");
             }
             for (from, to) in &mac[l.code()] {
                 assert_eq!(pattern_src(from).1, pattern_src(to).1, "{l:?} {from}");

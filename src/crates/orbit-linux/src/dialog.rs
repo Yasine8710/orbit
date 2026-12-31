@@ -12,6 +12,27 @@ pub fn ask_yes_no(title: &str, message: &str, detail: &str) -> bool {
     show(title, message, detail, true)
 }
 
+/// Lets the user choose a folder. None if they changed their mind. Blocks; call it from a worker thread.
+pub fn pick_folder(title: &str, start: Option<&std::path::Path>) -> Option<std::path::PathBuf> {
+    let (title, start) = (title.to_string(), start.map(std::path::Path::to_owned));
+    let (tx, rx) = std::sync::mpsc::channel();
+    gtk::glib::MainContext::default().invoke(move || {
+        let d = gtk::FileChooserNative::new(
+            Some(&title),
+            None::<&gtk::Window>,
+            gtk::FileChooserAction::SelectFolder,
+            None,
+            None,
+        );
+        if let Some(s) = start {
+            d.set_current_folder(s);
+        }
+        let ok = d.run() == gtk::ResponseType::Accept;
+        let _ = tx.send(ok.then(|| d.filename()).flatten());
+    });
+    rx.recv().ok().flatten()
+}
+
 fn show(title: &str, message: &str, detail: &str, question: bool) -> bool {
     let (title, message, detail) = (title.to_string(), message.to_string(), detail.to_string());
     let (tx, rx) = std::sync::mpsc::channel();
