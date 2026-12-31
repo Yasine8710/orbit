@@ -277,6 +277,11 @@ impl App {
                 });
                 return;
             }
+            #[cfg(target_os = "macos")]
+            "settings-letter" => {
+                let dom = a[0].as_str().unwrap_or("");
+                json!(crate::sys::keys::letter_of(dom, a[1] == true))
+            }
             "settings-history-list" => json!(self.shared.store.history_list()),
             "settings-history-clear" => {
                 self.shared.store.history_clear();

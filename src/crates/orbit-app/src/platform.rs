@@ -147,7 +147,17 @@ pub fn set_view_theme(view: &WebView, window: &Window, theme: wry::Theme) {
 #[cfg(target_os = "macos")]
 static BEFORE: std::sync::atomic::AtomicIsize = std::sync::atomic::AtomicIsize::new(0);
 
-/// After Orbit's last normal window closed: macOS leaves an app without windows active, and typing would go nowhere.
+/// Whether the last window Orbit opened was opened from another app, not from an Orbit window.
+/// shortcut: a click on another Orbit window afterwards is not seen, follow window focus if that matters.
+#[cfg(target_os = "macos")]
+static FROM_OTHER_APP: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+#[cfg(target_os = "macos")]
+pub fn opened_from_other_app() -> bool {
+    FROM_OTHER_APP.load(std::sync::atomic::Ordering::SeqCst)
+}
+
+/// After an Orbit window closed: macOS keeps Orbit active, with or without windows, and typing would not reach the user's app.
 #[cfg(target_os = "macos")]
 pub fn return_focus() {
     use crate::sys::keys;
@@ -160,11 +170,13 @@ pub fn return_focus() {
 /// Shows a window and gives it the keyboard.
 pub fn activate(window: &Window) {
     #[cfg(target_os = "macos")]
-    if !crate::sys::keys::foreground_is_self() {
-        BEFORE.store(
-            crate::sys::keys::grab_foreground(),
-            std::sync::atomic::Ordering::SeqCst,
-        );
+    {
+        use std::sync::atomic::Ordering::SeqCst;
+        let other = !crate::sys::keys::foreground_is_self();
+        FROM_OTHER_APP.store(other, SeqCst);
+        if other {
+            BEFORE.store(crate::sys::keys::grab_foreground(), SeqCst);
+        }
     }
     window.set_visible(true);
     #[cfg(not(target_os = "linux"))]

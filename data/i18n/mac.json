@@ -175,6 +175,18 @@
   [
    "Open System Settings",
    "Open System Settings"
+  ],
+  [
+   "Yes",
+   "Yes"
+  ],
+  [
+   "No",
+   "No"
+  ],
+  [
+   "OK",
+   "OK"
   ]
  ],
  "fr": [
@@ -353,6 +365,18 @@
   [
    "Open System Settings",
    "Ouvrir Réglages Système"
+  ],
+  [
+   "Yes",
+   "Oui"
+  ],
+  [
+   "No",
+   "Non"
+  ],
+  [
+   "OK",
+   "OK"
   ]
  ],
  "es": [
@@ -531,6 +555,18 @@
   [
    "Open System Settings",
    "Abrir Ajustes del Sistema"
+  ],
+  [
+   "Yes",
+   "Sí"
+  ],
+  [
+   "No",
+   "No"
+  ],
+  [
+   "OK",
+   "Aceptar"
   ]
  ],
  "de": [
@@ -709,6 +745,18 @@
   [
    "Open System Settings",
    "Systemeinstellungen öffnen"
+  ],
+  [
+   "Yes",
+   "Ja"
+  ],
+  [
+   "No",
+   "Nein"
+  ],
+  [
+   "OK",
+   "OK"
   ]
  ],
  "ar": [
@@ -887,6 +935,18 @@
   [
    "Open System Settings",
    "فتح إعدادات النظام"
+  ],
+  [
+   "Yes",
+   "نعم"
+  ],
+  [
+   "No",
+   "لا"
+  ],
+  [
+   "OK",
+   "حسنًا"
   ]
  ],
  "fa": [
@@ -1065,6 +1125,18 @@
   [
    "Open System Settings",
    "باز کردن System Settings"
+  ],
+  [
+   "Yes",
+   "بله"
+  ],
+  [
+   "No",
+   "خیر"
+  ],
+  [
+   "OK",
+   "تأیید"
   ]
  ],
  "tr": [
@@ -1243,6 +1315,18 @@
   [
    "Open System Settings",
    "Sistem Ayarları’nı aç"
+  ],
+  [
+   "Yes",
+   "Evet"
+  ],
+  [
+   "No",
+   "Hayır"
+  ],
+  [
+   "OK",
+   "Tamam"
   ]
  ],
  "zh": [
@@ -1421,6 +1505,18 @@
   [
    "Open System Settings",
    "打开系统设置"
+  ],
+  [
+   "Yes",
+   "是"
+  ],
+  [
+   "No",
+   "否"
+  ],
+  [
+   "OK",
+   "好"
   ]
  ]
 }

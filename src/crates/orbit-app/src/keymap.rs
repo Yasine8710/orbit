@@ -116,7 +116,10 @@ pub fn x11(h: &HotKey) -> Option<(u16, u32)> {
 /// A hotkey for an accelerator string, or for a bare key such as "Enter" or "1".
 pub fn parse(accel: &str) -> Option<HotKey> {
     let mut parts: Vec<&str> = accel.split('+').collect();
-    let key = code(parts.pop()?)?;
+    let key = parts.pop()?;
+    #[cfg(target_os = "macos")]
+    let key = crate::sys::keys::us_key(key); // registered by place, and the user means the letter
+    let key = code(key)?;
     let mut mods = Modifiers::empty();
     for m in parts {
         mods |= match m {

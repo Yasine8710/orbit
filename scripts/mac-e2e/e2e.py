@@ -4,6 +4,7 @@ Checks: ring over TextEdit, Safari and a full-screen app, a click on an action, 
 front the whole time, the clipboard kept, hover, modifiers released late, Chat's keyboard, the microphone, a second start
 opening Settings, and the mouse after the Accessibility permission is taken away. Every wait has a deadline.
 Exits 1 if a check fails; screenshots land in the results dir."""
+import ctypes
 import json
 import math
 import os
@@ -19,7 +20,7 @@ import urllib.request
 import ApplicationServices as AX
 import objc
 import Quartz as Q
-from AppKit import (NSApplicationActivationPolicyAccessory, NSBitmapImageRep, NSPasteboard,
+from AppKit import (NSApplicationActivationPolicyAccessory, NSBitmapImageRep, NSDate, NSPasteboard, NSRunLoop,
                     NSRunningApplication)
 
 ORBIT, PID, PORT, WORK, OUT = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4], sys.argv[5]
@@ -259,6 +260,17 @@ def orbit_says():
             said.append(str(attr(element, "AXValue")))
         todo += attr(element, "AXChildren") or []
     return said
+
+
+def orbit_button(name):
+    """The first button in Orbit's windows with this text in its name, or None. At most about 5 s."""
+    todo, end = [AX.AXUIElementCreateApplication(PID)], time.monotonic() + 5
+    while todo and time.monotonic() < end:
+        element = todo.pop(0)
+        if attr(element, "AXRole") == "AXButton" and name in "%s %s" % (attr(element, "AXTitle"), attr(element, "AXDescription")):
+            return element
+        todo += attr(element, "AXChildren") or []
+    return None
 
 
 def microphone_permission():
@@ -689,10 +701,115 @@ def read_aloud():
     check(1.5 < took < 30, "reading one sentence took %.1f s" % took)
 
 
+class Keyboards:
+    """The keyboard languages of macOS (Text Input Sources, which pyobjc does not wrap)."""
+
+    def __init__(self):
+        box = objc.loadBundle("HIToolbox", {}, "/System/Library/Frameworks/Carbon.framework/Frameworks/HIToolbox.framework")
+        objc.loadBundleFunctions(box, self.__dict__, [
+            ("TISCreateInputSourceList", b"@@B"), ("TISGetInputSourceProperty", b"@@@"), ("TISEnableInputSource", b"i@"),
+            ("TISDisableInputSource", b"i@"), ("TISSelectInputSource", b"i@"), ("TISCopyCurrentKeyboardInputSource", b"@")])
+
+    def find(self, name):
+        found = self.TISCreateInputSourceList({"TISPropertyInputSourceID": "com.apple.keylayout." + name}, True)
+        check(found, "macOS has no keyboard " + name)
+        return found[0]
+
+    def current(self):
+        # A process sees a change made by another one only through its run loop.
+        NSRunLoop.currentRunLoop().runUntilDate_(NSDate.dateWithTimeIntervalSinceNow_(0.3))
+        return self.TISGetInputSourceProperty(self.TISCopyCurrentKeyboardInputSource(), "TISPropertyInputSourceID").split(".")[-1]
+
+    def select(self, name):
+        check(self.TISSelectInputSource(self.find(name)) == 0, "macOS refused the keyboard " + name)
+        wait("the keyboard " + name, 5, lambda: self.current() == name)
+
+
+def record_chat_shortcut():
+    """In Settings, on a French keyboard: the shortcut recorded is the letter on the pressed key, and a key without one is ignored."""
+    saved = os.path.join(WORK, "data", "settings.json")
+
+    def stored():
+        with open(saved, encoding="utf-8") as f:
+            return json.load(f)["chatShortcut"]
+
+    subprocess.run([ORBIT], timeout=15, check=True)  # opens Settings, or brings it to the front
+    wait("Orbit in front with Settings", 10, lambda: front() == ORBIT_ID)
+    click(*wait("the chat shortcut in Settings", 15, lambda: centre(orbit_button("chat window"))))
+    time.sleep(0.5)
+    press("option", "m")  # types a comma there
+    time.sleep(1)
+    check(stored() == "Alt+Q", "a key without a letter was recorded as " + stored())
+    press("option", "q")  # the key a French keyboard calls A
+    try:
+        wait("Alt+A being saved", 5, lambda: stored() == "Alt+A")
+    finally:
+        shot("languages-recorded")
+        print("      recorded in Settings: %s" % stored(), flush=True)
+
+
+def languages():
+    """Two keyboard languages, as many people have. macOS then uses Control+Option+Space itself, for the next language, and on a
+    French keyboard the letter Q is where A is on a US one."""
+    text_window("orbit-languages.txt")
+    boards = Keyboards()
+    first, wrong = boards.current(), []
+    with open(os.path.join(WORK, "data", "settings.json"), "rb") as f:
+        settings = f.read()
+    check(boards.TISEnableInputSource(boards.find("French")) == 0, "macOS refused a second keyboard")
+    # "Select the next source in the Input menu". macOS turns it on when a person adds a second language in System Settings.
+    sky = ctypes.CDLL("/System/Library/PrivateFrameworks/SkyLight.framework/SkyLight")
+    sky.CGSIsSymbolicHotKeyEnabled.restype = ctypes.c_bool
+    was = sky.CGSIsSymbolicHotKeyEnabled(61)
+    sky.CGSSetSymbolicHotKeyEnabled(61, ctypes.c_bool(True))
+    time.sleep(1)
+    try:
+        for name in (first, "French"):
+            boards.select(name)
+            press("control", "option", "space")
+            time.sleep(1.5)
+            if not ring():
+                wrong.append("no ring with the keyboard " + name)
+            if boards.current() != name:
+                wrong.append("the ring's shortcut also changed the keyboard from %s to %s" % (name, boards.current()))
+            shot("languages-" + name)
+            if ring():
+                press("escape")
+                wait("Esc closing the ring", 5, lambda: not ring())
+        boards.select("French")
+        press("option", "a")  # the key a French keyboard calls Q
+        time.sleep(3)
+        if front() == ORBIT_ID:
+            press("option", "a")
+            # In a full run Settings is still open behind TextEdit (second_start): closing Chat must not bring it forward.
+            wait("TextEdit in front after Chat closed", 5, lambda: front() == "com.apple.TextEdit")
+        else:
+            wrong.append("Option+Q does nothing on a French keyboard")
+        record_chat_shortcut()
+        # Does macOS really switch here? Without Orbit the same keys must do it, or this check proves nothing.
+        stop()
+        boards.select(first)
+        press("control", "option", "space")
+        time.sleep(1)
+        print("      without Orbit, Control+Option+Space goes from %s to %s (switched on before: %s, now: %s)" % (
+            first, boards.current(), was, sky.CGSIsSymbolicHotKeyEnabled(61)), flush=True)
+    finally:
+        sky.CGSSetSymbolicHotKeyEnabled(61, ctypes.c_bool(was))
+        boards.select(first)
+        boards.TISDisableInputSource(boards.find("French"))
+        stop()
+        with open(os.path.join(WORK, "data", "settings.json"), "wb") as f:
+            f.write(settings)
+        restart()
+    check(not wrong, "; ".join(wrong))
+
+
 def first_launch():
-    """What a new user sees: the tour, then the privacy notice. With an empty data folder."""
+    """What a new user sees: the tour, then the privacy notice. With an empty data folder, but in Spanish: the notice's button must be too."""
     fresh = os.path.join(WORK, "fresh")
     os.mkdir(fresh)
+    with open(os.path.join(fresh, "settings.json"), "w") as f:
+        json.dump({"uiLanguage": "es"}, f)
     stop()
     try:
         start_orbit(dict(os.environ, ORBIT_RS_DATA=fresh))
@@ -711,6 +828,7 @@ def first_launch():
         wait("the privacy notice", 10, lambda: any(w[2] >= 200 and w[3] >= 100 for w in orbit_windows()))
         time.sleep(1)
         shot("first-3-notice")
+        wait("the notice's button in Spanish", 5, lambda: orbit_button("Aceptar"))
         press("return")
         wait("the notice being answered", 10, lambda: os.path.exists(os.path.join(fresh, "first-run-ack")))
     finally:
@@ -815,8 +933,10 @@ def main():
             time.sleep(0.5)
     failed, skipped = [], []
     for test in (starts, textedit, hover, safari, full_screen, held_keys, chat, microphone, screenshot, screen_text,
-                 styles, button, read_aloud, second_start, first_launch, revoked):
+                 styles, button, read_aloud, second_start, languages, first_launch, revoked):
         t, name = time.monotonic(), test.__name__
+        if os.environ.get("ONLY") and name not in os.environ["ONLY"].split():  # to try one check: ONLY="chat styles"
+            continue
         if test is revoked:
             deadline = threading.Timer(120, give_up)
             deadline.daemon = True

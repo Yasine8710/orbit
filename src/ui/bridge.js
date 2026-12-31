@@ -68,6 +68,7 @@
     updateCheck: () => call("settings-update-check"),
     updateOpen: () => send("settings-update-open"),
     clearHistory: () => call("settings-history-clear"),
+    letterOf: (code, command) => call("settings-letter", code, command), // Mac only
     listHistory: () => call("settings-history-list"),
     deleteHistory: (at) => call("settings-history-delete", at),
     copyText: (text) => call("settings-copy", text),

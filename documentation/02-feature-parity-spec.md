@@ -265,16 +265,16 @@ Notes on the Wayland column (Ubuntu 24.04, GNOME 46 on Wayland, live runs on 202
 ## 2.9 macOS status
 
 macOS target (G-9): every row the same as on Windows. Work on macOS does not change the Windows or Linux status above.
-Everything below is `built`: written and type-checked for Apple Silicon from Windows, not yet run on a Mac. A row becomes `done`
-only after it ran on a Mac: GitHub's runners first, then a rented Mac (plan: `knowledge/plans/2026-12-29-macos-port.md`).
+A row becomes `done` when all of it ran on a Mac. The main flows ran on macOS 14, 15 and 26 on 2026-12-30 (`scripts/mac-e2e`); what each
+row still lacks is in the table. Open for every row: a real person's first run, Intel, two displays (`knowledge/plans/2026-12-29-macos-port.md`).
 
 | ID | Feature | macOS | Phase |
 |---|---|---|---|
-| F-01 to F-14 | Menu bar app, shortcut, capture, menus, card, copy, replace, paste box | built | P2 |
+| F-01 to F-14 | Menu bar app, shortcut, capture, menus, card, copy, replace, paste box | built; ran: ring, menus, hover, card, replace. Not run: wheel, paste box | P2 |
 | F-20 to F-25 | Actions, prompts, languages | built | P2 |
-| F-30 to F-36 | Providers and keys (Keychain) | built | P2 |
-| F-40 to F-42 | Chat | built | P2 |
-| F-50 to F-56 | Read aloud and voice | built | P3 |
-| F-60, F-61 | Screenshot, Screen text | built | P3 |
-| F-70 to F-75 | Computer control | built | P4 |
-| F-80 to F-88 | Settings, history, tutorial, languages, themes, login item, update notice, logs | built | P2 |
+| F-30 to F-36 | Providers and keys (Keychain) | built; ran with a test server. Not run: a real provider, a key saved in the Keychain | P2 |
+| F-40 to F-42 | Chat | built; ran: opens, takes typing, gives the keyboard back. Not run: a sent message | P2 |
+| F-50 to F-56 | Read aloud and voice | built; ran: system voice, recording on macOS 15 and 26. Not run: a real microphone | P3 |
+| F-60, F-61 | Screenshot, Screen text | built; both ran. Not run: saving screenshots to a folder | P3 |
+| F-70 to F-75 | Computer control | built; ran: reading, clicking, typing. Not run: a whole task with Gemini | P4 |
+| F-80 to F-88 | Settings, history, tutorial, languages, themes, login item, update notice, logs | built; ran: Settings opens, tour, second start. Not run: login item, update notice | P2 |

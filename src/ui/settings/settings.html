@@ -919,14 +919,17 @@
       prompt.focus();
     };
     const REC_NAMED = { Enter: "Enter", Tab: "Tab", Escape: "Esc", Backspace: "Backspace", Delete: "Delete", Space: "Space", ArrowUp: "Up", ArrowDown: "Down", ArrowLeft: "Left", ArrowRight: "Right", Home: "Home", End: "End", PageUp: "PageUp", PageDown: "PageDown" };
-    prompt.addEventListener("keydown", (e) => {
+    prompt.addEventListener("keydown", async (e) => {
       if (!recording) return;
       const bare = !e.ctrlKey && !e.altKey && !e.shiftKey && !e.metaKey;
       if (bare && (e.key === "Tab" || e.key === "Escape")) { stopRec(); return; } // never trap focus; Esc cancels
       e.preventDefault();
       if (["Control", "Alt", "Shift", "Meta", "OS"].includes(e.key)) return;
       let key = REC_NAMED[e.code];
-      if (!key && /^Key[A-Z]$/.test(e.code)) key = e.code.slice(3);
+      if (!key && mac) { // `code` is a place on a US keyboard; the letter there depends on the layout (orbit-mac keys.rs)
+        key = await window.orbit.letterOf(e.code, e.metaKey);
+        if (!recording) return;
+      } else if (!key && /^Key[A-Z]$/.test(e.code)) key = e.code.slice(3);
       if (!key && /^Digit[0-9]$/.test(e.code)) key = e.code.slice(5);
       if (!key && /^F([1-9]|1[0-2])$/.test(e.code)) key = e.code;
       if (!key) return;
@@ -1432,7 +1435,7 @@
     };
     s.el.addEventListener("click", () => { s.el.focus(); s.rec = !s.rec; renderKeys(k); }); // WebKit on the Mac gives a clicked button no focus, so no keys
     s.el.addEventListener("blur", stop);
-    s.el.addEventListener("keydown", (e) => {
+    s.el.addEventListener("keydown", async (e) => {
       if (!s.rec) return;
       const bare = !e.ctrlKey && !e.altKey && !e.shiftKey && !e.metaKey;
       if (e.key === "Tab" && bare) { stop(); return; } // never trap keyboard focus
@@ -1440,7 +1443,10 @@
       if (e.key === "Escape") { stop(); return; }
       if (["Control", "Alt", "Shift", "Meta"].includes(e.key)) return;
       let key = NAMED[e.code];
-      if (!key && /^Key[A-Z]$/.test(e.code)) key = e.code.slice(3);
+      if (!key && mac) { // as above; never the Command layer, because shortcuts are registered without it
+        key = await window.orbit.letterOf(e.code, false);
+        if (!s.rec) return;
+      } else if (!key && /^Key[A-Z]$/.test(e.code)) key = e.code.slice(3);
       if (!key && /^Digit[0-9]$/.test(e.code)) key = e.code.slice(5);
       if (!key && /^F([1-9]|1\d|2[0-4])$/.test(e.code)) key = e.code;
       if (!key) return;
