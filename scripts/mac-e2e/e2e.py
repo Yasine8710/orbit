@@ -593,22 +593,62 @@ def pick(place):
     click(x + RING_CENTRE + RING_RADIUS * math.cos(a), y + RING_CENTRE + RING_RADIUS * math.sin(a))
 
 
+def lift_button(area, number):
+    """The place of Lift's Save (0), Read its text (1) or Close (2), as src/ui/shot-box/shot.js lays them out."""
+    x, y, w, h = area
+    size = Q.CGDisplayBounds(Q.CGMainDisplayID()).size
+    picture = round(min(max(252 * h / w, 70), 170))
+    height = picture + 58
+    left = min(max(x + w - 264 * 0.35, 14), size.width - 264 - 14)
+    top = y + h + 14 - (height + 28 if y + h + height > size.height - 14 else 0)
+    top = min(max(top, 14), size.height - height - 14)
+    return left + 264 - 23 - 30 * (2 - number), top + picture + 30
+
+
 def screenshot():
-    text_window("orbit-shot.txt")
-    start = os.path.getsize(LOG)
-    pick(SCREENSHOT)
-    wait("the area picker", 10, cover)
-    time.sleep(1)
-    drag(300, 200, 700, 450)
-    wait("the screenshot", 10, lambda: "action=screenshot save=false" in log_since(start))
-    time.sleep(2)  # the box has landed
-    shot("screenshot-2-box")
-    press("escape")  # the box lives in the area picker's window, so both go together
-    wait("the box closing", 5, lambda: not cover())
+    """Every design of the box: the picture is copied and saved, clicks beside the box reach the app below, a click on it does not."""
+    path, folder = os.path.join(WORK, "data", "settings.json"), os.path.join(WORK, "My shots")
+    log = os.path.join(OUT, "copier.log")
+    with open(path) as f:
+        before = f.read()
+    app, x, y, w, h = copy_only_window()
+    area = (x + 100, y + 60, 400, 250)
+    try:
+        for design in ("lift", "inplace", "halo", "coin", "moons"):
+            alone = design != "lift"  # Lift saves with its button, the others on their own
+            with open(path, "w") as f:
+                json.dump(dict(json.loads(before), shotBox=design, saveScreenshots=alone, screenshotFolder=folder), f)
+            start, had = os.path.getsize(LOG), len(os.listdir(folder)) if os.path.isdir(folder) else 0
+            move(x + 170, y + h / 2)
+            pick(SCREENSHOT)
+            wait("the area picker for " + design, 10, cover)
+            time.sleep(1)
+            drag(area[0], area[1], area[0] + area[2], area[1] + area[3])
+            wait("the screenshot", 10, lambda: "action=screenshot save=%s copied=true" % str(alone).lower() in log_since(start))
+            clicks = os.path.getsize(log)
+            click(x + 30, y + h - 30)
+            wait("a click beside the box reaching the app", 5, lambda: os.path.getsize(log) > clicks)
+            time.sleep(1.5)
+            shot("screenshot-" + design)
+            check(cover(), design + " did not stay")
+            if not alone:
+                clicks = os.path.getsize(log)
+                click(*lift_button(area, 0))
+            wait("the file from " + design, 10, lambda: os.path.isdir(folder) and len(os.listdir(folder)) == had + 1)
+            if not alone:
+                time.sleep(1.5)
+                shot("screenshot-lift-saved")
+                check(os.path.getsize(log) == clicks, "a click on the box reached the app below")
+            check(front("pid") == str(app.pid), "the app is not in front any more")
+            move(x + 30, y + h - 30)
+            press("escape")  # the box lives in the area picker's window, so both go together
+            wait(design + " closing", 5, lambda: not cover())
+    finally:
+        app.kill()
+        with open(path, "w") as f:
+            f.write(before)
     data = NSPasteboard.generalPasteboard().dataForType_("public.png")
     check(data is not None, "no picture on the clipboard")
-    with open(os.path.join(OUT, "screenshot-1-copied.png"), "wb") as f:
-        f.write(bytes(data))
     rep = NSBitmapImageRep.imageRepWithData_(data)
     k = Q.CGDisplayModeGetPixelWidth(Q.CGDisplayCopyDisplayMode(Q.CGMainDisplayID())) / Q.CGDisplayBounds(
         Q.CGMainDisplayID()).size.width

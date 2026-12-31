@@ -37,10 +37,30 @@ pub struct ShotView {
     /// File name, from the moment the area was chosen.
     name: String,
     /// Where the page takes clicks: x, y, width, height, then the page's own size. In page pixels.
+    #[cfg(not(target_os = "linux"))]
     area: Option<[f64; 6]>,
+    #[cfg(not(target_os = "linux"))]
     over: bool,
     saved: Option<PathBuf>,
     close_by: Option<Instant>,
+}
+
+#[cfg(not(target_os = "linux"))]
+impl ShotView {
+    /// The window lets clicks through, so nothing on the screen is blocked, except while the pointer is on the box. On Linux
+    /// the desktop does that (`take_clicks_in`) and says when the pointer is there (`uncover`).
+    fn follow_pointer(&mut self) {
+        let over = self.area.is_some_and(|a| {
+            let (x, y, w, h) = self.win.bounds();
+            let at = crate::sys::screen::cursor();
+            on_box(at, (x.into(), y.into(), w.into(), h.into()), a)
+        });
+        if over != self.over {
+            self.over = over;
+            self.win.take_clicks(over);
+            self.win.emit("shot-over", &json!(over));
+        }
+    }
 }
 
 pub type Cap = Option<watch::Receiver<Option<String>>>;
@@ -174,8 +194,15 @@ impl App {
         let Some((win, _)) = s.wins.into_iter().nth(i as usize) else {
             return;
         };
-        win.take_clicks(false);
         let id = NEXT.fetch_add(1, Ordering::Relaxed);
+        #[cfg(not(target_os = "linux"))]
+        win.take_clicks(false);
+        #[cfg(target_os = "linux")]
+        {
+            let shared = self.shared.clone();
+            win.uncover(move |over| tell(&shared, id, "shot-over", json!(over)));
+            win.take_clicks_in([0.0; 6]); // nowhere, until the page says where the box is
+        }
         let t = crate::sys::time::local_now();
         let shot = Arc::new(shot);
         self.shot_view = Some(ShotView {
@@ -183,7 +210,9 @@ impl App {
             id,
             shot: shot.clone(),
             name: screenshot_name(t.0, t.1, t.2, t.3, t.4, t.5),
+            #[cfg(not(target_os = "linux"))]
             area: None,
+            #[cfg(not(target_os = "linux"))]
             over: false,
             saved: None,
             close_by: None,
@@ -212,7 +241,13 @@ impl App {
                 if let (Some(x), Some(y), Some(w), Some(h), Some(vw), Some(vh)) =
                     (n("x"), n("y"), n("w"), n("h"), n("vw"), n("vh"))
                 {
-                    v.area = Some([x, y, w, h, vw, vh]);
+                    let area = [x, y, w, h, vw, vh];
+                    #[cfg(target_os = "linux")]
+                    v.win.take_clicks_in(area);
+                    #[cfg(not(target_os = "linux"))]
+                    {
+                        v.area = Some(area);
+                    }
                 }
             }
             "shot-closed" => {
@@ -272,7 +307,7 @@ impl App {
             v.saved = Some(PathBuf::from(p));
         }
         v.win.emit(channel, &payload);
-        if v.close_by.is_none() {
+        if channel == "shot-state" && v.close_by.is_none() {
             self.claim_escape(EscOwner::Shot); // given away while a folder was being chosen
         }
     }
@@ -300,24 +335,15 @@ impl App {
         }
     }
 
-    /// The window lets clicks through, so nothing on the screen is blocked, except while the pointer is on the box.
     fn shot_tick(&mut self, now: Instant) {
         let Some(v) = self.shot_view.as_mut() else {
             return;
         };
         if v.close_by.is_some_and(|t| now >= t) {
             self.shot_drop();
-            return;
-        }
-        let over = v.area.is_some_and(|a| {
-            let (x, y, w, h) = v.win.bounds();
-            let at = crate::sys::screen::cursor();
-            on_box(at, (x.into(), y.into(), w.into(), h.into()), a)
-        });
-        if over != v.over {
-            v.over = over;
-            v.win.take_clicks(over);
-            v.win.emit("shot-over", &json!(over));
+        } else {
+            #[cfg(not(target_os = "linux"))]
+            v.follow_pointer();
         }
     }
 
@@ -461,6 +487,7 @@ fn region_page() -> String {
 }
 
 /// Whether a point of the screen is on the box: `area` is in the page's pixels, `win` in the screen's.
+#[cfg(any(test, not(target_os = "linux")))]
 fn on_box((px, py): (f64, f64), win: (f64, f64, f64, f64), area: [f64; 6]) -> bool {
     let [x, y, w, h, vw, vh] = area;
     if vw <= 0.0 || vh <= 0.0 {
