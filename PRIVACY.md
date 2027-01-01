@@ -1,6 +1,6 @@
 # Orbit privacy policy
 
-Last updated December 19, 2026. Applies to Orbit for Windows (installer, portable and Microsoft Store) and Linux.
+Last updated January 1, 2027. Applies to Orbit for Windows (installer, portable and Microsoft Store), macOS and Linux.
 
 ## The short version
 
@@ -8,25 +8,38 @@ Orbit has no account, no telemetry and no server of its own. The developer recei
 
 ## Text you send to an AI provider
 
-When you pick an action, chat, or ask for something by voice, Orbit sends that text to the AI provider you chose in Settings (for example OpenAI, Google Gemini, OpenRouter or your own OpenAI-compatible server), and only to it. Opening the menu sends nothing. Before the first send to a new provider address, Orbit asks you. That provider's own privacy policy then applies to what you send. With Ollama, the text stays on your PC.
+When you pick an action, chat, or ask for something by voice, Orbit sends that text to the AI provider you chose in Settings (for example OpenAI, Anthropic, Google Gemini, OpenRouter or your own OpenAI-compatible server), and only to it. Files you attach in the chat go to the same provider. Opening the menu sends nothing. Before text first goes to a new provider address, Orbit asks you. That provider's own privacy policy then applies to what you send.
 
-Computer control (experimental, off by default) sends the task you gave, a description of the controls in the front window and, only when the model asks for it, a screenshot, to the provider you chose for it.
+With Ollama, Orbit sends the text only to the Ollama program on your own computer. If the model you chose is not installed, Orbit asks Ollama's website for its download size, by the model's name.
 
-Read aloud with an online voice sends the text to be read to that voice's provider. Windows voices stay on your PC.
+## Your voice
 
-## What stays on your PC
+Voice commands are off until you turn them on. They always use Google Gemini, whichever provider you chose for text. The microphone is open only while you hold the voice keys or, in the chat, after you click the microphone button until you click it again. The recording goes to Google Gemini, which turns it into text. Orbit does not save the recording.
 
-- API keys, encrypted with Windows data protection (DPAPI) or your Linux keyring, and sent only to their own provider.
+What you asked is then sent as text to the provider you chose, together with the selected text if your request is about it.
+
+## Computer control
+
+Computer control is experimental and off until you turn it on. It always uses Google Gemini, whichever provider you chose for text. Orbit sends it the task you gave, the steps already done, and the names and positions of the buttons and fields in the front window. It also sends a screenshot when Gemini asks to see the screen, or when the window gives no such list. Orbit does not save these screenshots.
+
+## Read aloud
+
+The online voices come from Google Gemini, which receives the text to be read. Versions before 1.0.10 also offered OpenAI voices; if you picked one, OpenAI receives that text. The voices of your own system need no internet, and the text stays on your computer.
+
+## What stays on your computer
+
+- API keys, encrypted with Windows data protection (DPAPI), the macOS Keychain or your Linux keyring, and sent only to their own provider.
 - Settings and your custom actions.
 - History, which is off by default. When on, results are kept for 7 days and then deleted. You can clear it in Settings at any time.
-- Screenshots and Screen text. The picture is never sent anywhere; only text you then run an action on goes to your provider.
-- Microphone audio. The microphone is open only while you hold the voice keys, and audio is never recorded or stored.
+- Pictures from Screenshot and Screen text. Orbit sends them nowhere. Only text you then run an action on goes to your provider. Screenshots are saved to a folder only if you ask for it.
+
+To read your selection, Orbit may copy it for a moment and then put your clipboard back. A clipboard manager may record that copy.
 
 Orbit's logs never contain your keys, your selected text, transcripts or screenshots.
 
 ## Update checks
 
-The installer and Linux builds ask GitHub once a day whether a newer version exists. This request carries no personal data, and you can turn it off in Settings. The Microsoft Store version does not do this: the Store updates it.
+Orbit asks GitHub whether a newer version exists when it starts and then once a day. The request says nothing about you or your text; like any web request, it shows GitHub your IP address. You can turn it off in Settings. The Microsoft Store version does not do this: the Store updates it.
 
 ## Children
 
