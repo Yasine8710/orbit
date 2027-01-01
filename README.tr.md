@@ -1,55 +1,53 @@
 <p align="center">
-  <a href="https://orbit-sandy-two-36.vercel.app"><img src="media/readme/orbit.gif" width="100%" alt="Orbit. Yapay zekâ, imlecinizin tam yanında. Çizgi film karakteri bir imleç Orbit’in halka menüsünün içinde duruyor ve işlemler sırayla yanıyor: Çevir, Yeniden yaz, Sadeleştir, Açıkla, Düzelt, Örnekler, Eş anlamlılar, Özetle."></a>
+  <a href="https://orbit-sandy-two-36.vercel.app"><img src="media/film/hero.webp" width="100%" alt="Orbit. “AI, right at your cursor” yazısı seçiliyor, Orbit’in halkası imlecin yanında açılıyor, Çevir seçiliyor ve yazı önce Fransızcaya, sonra İspanyolcaya çevriliyor."></a>
 </p>
 
 <p align="center">
-  <a href="../../releases/latest/download/Orbit-RS-Setup.exe"><img src="media/readme/button-windows.png" height="74" alt="Windows için indirin. Ücretsiz, Windows 10 ve 11 için."></a>
-  <a href="../../releases/tag/rs-v1.0.10"><img src="media/readme/button-linux.png" height="74" alt="Linux için indirin: .deb, .rpm ve AppImage"></a>
-  <a href="https://orbit-sandy-two-36.vercel.app"><img src="media/readme/button-website.png" height="74" alt="Orbit’in web sitesine gidin"></a>
+  <a href="../../releases/latest/download/Orbit-RS-Setup.exe"><picture><source media="(prefers-color-scheme: dark)" srcset="media/film/btn-windows-dark.png"><img src="media/film/btn-windows.png" width="24%" alt="Windows 10 ve 11 için indirin"></picture></a><a href="../../releases/download/rs-v1.0.10/Orbit-1.0.10-arm64.dmg"><picture><source media="(prefers-color-scheme: dark)" srcset="media/film/btn-mac-dark.png"><img src="media/film/btn-mac.png" width="24%" alt="Apple Silicon işlemcili Mac için indirin"></picture></a><a href="../../releases/tag/rs-v1.0.10"><picture><source media="(prefers-color-scheme: dark)" srcset="media/film/btn-linux-dark.png"><img src="media/film/btn-linux.png" width="24%" alt="Linux için indirin: .deb, .rpm ve AppImage"></picture></a><a href="https://orbit-sandy-two-36.vercel.app"><picture><source media="(prefers-color-scheme: dark)" srcset="media/film/btn-site-dark.png"><img src="media/film/btn-site.png" width="24%" alt="Orbit’in web sitesine gidin"></picture></a>
 </p>
 
+<p align="center"><sub>Ücretsiz. Windows 10 ve 11, Mac (Apple Silicon) ve Linux için. <a href="#mac">Mac’te ilk açılış</a></sub></p>
+
 <p align="center">
-  <a href="../../releases/latest"><img height="26" src="https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fgithub.com%2FYasine8710%2Forbit%2Freleases%2Flatest&search=Release%20Orbit%20(%5B0-9.%5D%2B)&replace=%241&label=s%C3%BCr%C3%BCm&labelColor=1d171a&color=ffc72b&style=flat-square" alt="Sürüm"></a>
-  <a href="../../releases"><img height="26" src="https://orbit-sandy-two-36.vercel.app/api/downloads?label=indirme&labelColor=1d171a&color=ffa3c4&style=flat-square" alt="İndirme sayısı"></a>
-  <a href="https://github.com/Yasine8710/orbit"><img height="26" src="https://img.shields.io/github/stars/Yasine8710/orbit?label=y%C4%B1ld%C4%B1z&labelColor=1d171a&color=8fd6ff&style=flat-square" alt="Yıldız sayısı"></a>
+  <a href="../../releases/latest"><img height="24" src="https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fgithub.com%2FYasine8710%2Forbit%2Freleases%2Flatest&search=Release%20Orbit%20(%5B0-9.%5D%2B)&replace=%241&label=s%C3%BCr%C3%BCm&labelColor=1d1d1f&color=2f6bff&style=flat-square" alt="Sürüm"></a>
+  <a href="../../releases"><img height="24" src="https://orbit-sandy-two-36.vercel.app/api/downloads?label=indirme&labelColor=1d1d1f&color=7b5cff&style=flat-square" alt="İndirme sayısı"></a>
+  <a href="https://github.com/Yasine8710/orbit"><img height="24" src="https://img.shields.io/github/stars/Yasine8710/orbit?label=y%C4%B1ld%C4%B1z&labelColor=1d1d1f&color=ff5c93&style=flat-square" alt="Yıldız sayısı"></a>
 </p>
 
 <p align="center"><a href="README.md">English</a> · <b>Türkçe</b></p>
 
+https://github.com/user-attachments/assets/49f2267b-8b79-41f1-915c-fe032a1d692f
+
+<p align="center"><sub>Uygulamanın tamamı 94 saniyede. Film ve görsellerdeki yazılar İngilizce. GitHub videoyu önce sessiz oynatır, sesi açın.</sub></p>
+
 ## İmleciniz fazla çalışıyor
+
+<img src="media/film/trip.webp" width="100%" alt="Bir imleç notlar ile yapay zekâ sohbeti arasında gidip geliyor: kopyala, geç, yapıştır, sor, kopyala, geç, yapıştır. Yedi adım.">
 
 Cümleyi kopyala. Sohbet botunu aç. Yapıştır. “Bunu düzelt” yaz. Yanıtı kopyala. Geri dön. Yapıştır. İmleciniz bütün gün bu yolu gidip geliyor.
 
-Orbit ile olduğu yerde kalır. Hemen her uygulamada metni seçin, <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>Space</kbd> tuşlarına basın ve istediğiniz işlemi seçin. Yanıt imlecinizin yanında açılır.
+## Üç adımda Orbit
 
-https://github.com/user-attachments/assets/f22d7fda-e344-4e17-9f85-9d32e933f15b
+<img src="media/film/demo.webp" width="100%" alt="İki yazım hatası olan bir cümle seçiliyor. Ctrl, Alt ve Space tuşlarına basılıyor, halka açılıyor, Düzelt seçiliyor ve doğru cümle bir kartta beliriyor. Ctrl Alt V onu metnin yerine yapıştırıyor.">
 
-<p align="center"><sub>Hikâyenin tamamı 46 saniye, yazıları İngilizce. GitHub videoyu önce sessiz oynatır, sesi açın.</sub></p>
-
-## Aynı şey, bu kez çizgi film değil
-
-<img src="media/readme/real-app.gif" width="100%" alt="Orbit’in gerçek ekran kaydı. Bir makalede cümle seçiliyor, halka imlecin yanında açılıyor, Çevir seçiliyor ve Fransızca çeviri yandaki kartta beliriyor.">
-
-Bu, Orbit’in Windows 11’deki gerçek ekran kaydıdır. Yanıt aynı bilgisayarda çalışan Ollama’dan gelir, yani metin bilgisayardan hiç çıkmaz.
+Orbit ile imleciniz olduğu yerde kalır. Hemen her uygulamada metni seçin, <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>Space</kbd> tuşlarına basın ve istediğiniz işlemi seçin. Yanıt imlecinizin yanında açılır.
 
 Sonucu beğendiniz mi? <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>V</kbd> ile seçili metnin yerine yapıştırın. Siz bunu yapana kadar Orbit metninizi değiştirmez.
 
-## Halka neler yapar?
+## Tek halka, sekiz işlem
 
-<table>
-  <tr>
-    <td width="50%" valign="top"><img src="media/readme/fix.gif" width="100%" alt="Bir başvuru mektubu “Dear Hiring Manger” diye başlıyor ve yemlikte bir inek duruyor. Düzelt, Manger sözcüğünü Manager yapıyor. İnek artık masasında oturan bir yönetici ve “işe alındınız” diyor."><br><b>Düzelt</b> yazım ve dil bilgisi hatalarını giderir. İngilizcede “manager” yönetici, “manger” ise yemlik demektir.</td>
-    <td width="50%" valign="top"><img src="media/readme/translate.gif" width="100%" alt="63 harfli Almanca bir sözcük imleci tren gibi önüne katıyor. Çevir, sözcüğü İngilizceye çeviriyor."><br><b>Çevir</b> 111 dile çeviri yapar. Evet, bu gerçek bir Alman yasasıydı. 2013’te yürürlükten kaldırıldı.</td>
-  </tr>
-  <tr>
-    <td valign="top"><img src="media/readme/simplify.gif" width="100%" alt="İmleç uzun yasa adına bakıp başını kaşıyor. Sadeleştir, adı “inek evrakı” yapıyor. Gözlüklü bir inek kâğıtları damgalıyor."><br><b>Sadeleştir</b> aynı şeyi basit sözcüklerle söyler. Buradaki sonuç “inek evrakı”.</td>
-    <td valign="top"><img src="media/readme/summarize.gif" width="100%" alt="Gökten bitmek bilmeyen bir e-posta düşüyor. Özetle, onu tek kelimelik bir nota sıkıştırıyor: hayır."><br><b>Özetle</b> kısa hâlini verir. Bu e-postanın kısası “hayır”.</td>
-  </tr>
-</table>
+<img src="media/film/dial.webp" width="100%" alt="Büyük bir kadran sırayla Çevir, Yeniden yaz, Sadeleştir, Açıkla, Düzelt, Örnekler, Eş anlamlılar ve Özetle işlemlerini gösteriyor.">
 
-Ayrıca **Yeniden yaz**, **Açıkla**, **Eş anlamlılar** ve **Örnekler** işlemlerini kullanabilir, dört özel işlem ekleyebilirsiniz. Özel işlemleriniz yapay zekâya istek gönderebilir, bir web sitesi veya program açabilir ya da bir kısayola basabilir.
+- **Çevir**: 111 dile çeviri yapar
+- **Yeniden yaz**: aynı şeyi daha iyi söyler
+- **Sadeleştir**: basit sözcüklerle söyler
+- **Açıkla**: ne anlama geldiğini anlatır
+- **Düzelt**: yazım ve dil bilgisi hatalarını giderir
+- **Örnekler**: sözcüğün veya fikrin nasıl kullanıldığını gösterir
+- **Eş anlamlılar**: aynı anlama gelen başka sözcükler bulur
+- **Özetle**: kısa hâlini verir
 
-## Bu sayfada deneyin
+### Bu sayfada deneyin
 
 Diyelim ki şu cümleyi yazım hatalarıyla birlikte seçtiniz.
 
@@ -58,35 +56,35 @@ Diyelim ki şu cümleyi yazım hatalarıyla birlikte seçtiniz.
 Şimdi bir işlem seçin. Yanıt tam burada açılır. Orbit’in bütün fikri de budur.
 
 <details>
-<summary><kbd>1</kbd> <picture><img src="media/readme/icon-translate.svg" width="18" align="absmiddle" alt=""></picture> <b>Çevir</b></summary>
+<summary><kbd>1</kbd> <b>Çevir</b></summary>
 
 > The first models will be available in stores before the end of the year.
 
 </details>
 
 <details>
-<summary><kbd>2</kbd> <picture><img src="media/readme/icon-rewrite.svg" width="18" align="absmiddle" alt=""></picture> <b>Yeniden yaz</b></summary>
+<summary><kbd>2</kbd> <b>Yeniden yaz</b></summary>
 
 > İlk modeller yıl sonuna kadar mağazalardaki yerini alacak.
 
 </details>
 
 <details>
-<summary><kbd>3</kbd> <picture><img src="media/readme/icon-simplify.svg" width="18" align="absmiddle" alt=""></picture> <b>Sadeleştir</b></summary>
+<summary><kbd>3</kbd> <b>Sadeleştir</b></summary>
 
 > İlk modelleri bu yıl satın alabileceksiniz.
 
 </details>
 
 <details>
-<summary><kbd>4</kbd> <picture><img src="media/readme/icon-explain.svg" width="18" align="absmiddle" alt=""></picture> <b>Açıkla</b></summary>
+<summary><kbd>4</kbd> <b>Açıkla</b></summary>
 
 > Cümle, mağazaların ilk modelleri ocak ayından önce satmaya başlayacağını söylüyor.
 
 </details>
 
 <details open>
-<summary><kbd>5</kbd> <picture><img src="media/readme/icon-fix.svg" width="18" align="absmiddle" alt=""></picture> <b>Düzelt</b></summary>
+<summary><kbd>5</kbd> <b>Düzelt</b></summary>
 
 > İlk modeller yıl bitmeden mağazalarda satışa çıkacak.
 
@@ -94,37 +92,41 @@ Diyelim ki şu cümleyi yazım hatalarıyla birlikte seçtiniz.
 
 Numaralar klavyedeki tuşlardır. Halka açıkken <kbd>1</kbd> ile <kbd>9</kbd> arasındaki tuşlar işlemleri fare olmadan çalıştırır. Halka sıralamayı da kendisi yapar: tek bir sözcük seçerseniz Açıkla, uzun bir paragraf seçerseniz Özetle başa gelir.
 
-## Dört beceri daha
-
-<img src="media/readme/four-tricks.gif" width="100%" alt="Dört çizgi roman karesi. Sesli okur: bir gezegen şarkı söylüyor. Görsellerden metin alır: bir inek “ineğe dikkat” tabelasının arkasına saklanıyor. 111 dil bilir: imleç sekiz dilde merhaba diyor. Her yerden sohbet: imleç Alt ve Q tuşları arasında zıplıyor.">
-
-- **Sesli okur.** Metni seçip <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>R</kbd> tuşlarına basın. <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>T</kbd> önce çevirir, sonra okur.
-- **Görsel veya videodaki yazılar.** Halkadan <picture><img src="media/readme/icon-ocr.svg" width="18" align="absmiddle" alt=""></picture> **Ekran metni** işlemini seçin ve fareyi sürükleyerek yazının çevresine bir kutu çizin. Orbit metni okur. Alanı resim olarak kopyalamak için <picture><img src="media/readme/icon-screenshot.svg" width="18" align="absmiddle" alt=""></picture> **Ekran görüntüsü** işlemini seçin.
-- **111 dil bilir.** Dilinizi Ayarlar’dan seçin. Metin zaten sizin dilinizdeyse İngilizceye çevrilir.
-- **Sadece bir soru sormak istiyorsanız** <kbd>Alt</kbd> <kbd>Q</kbd> ile sohbeti açın.
+## Kendinize göre ayarlayın
 
 <table>
   <tr>
-    <td width="50%"><img src="media/readme/screen-text.webp" width="100%" alt="Orbit’in kutusu bir tabeladaki yazının çevresine çizilmiş, köşesinde alanın boyutu görünüyor"></td>
-    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="media/readme/chat-dark.png"><img src="media/readme/chat-light.png" width="100%" alt="Orbit sohbet penceresinde bir soruyu yanıtlıyor"></picture></td>
+    <td width="50%" valign="top"><img src="media/film/own.webp" width="100%" alt="İstek yaz. Web sitesi aç. Program başlat. Kısayola bas."><br>Dört özel işlem ekleyebilirsiniz. Özel işlemleriniz yapay zekâya istek gönderebilir, bir web sitesi veya program açabilir ya da bir kısayola basabilir.</td>
+    <td width="50%" valign="top"><img src="media/film/menus.webp" width="100%" alt="Aynı işlemler halka, liste, yay ve dock olarak."><br>Menünün dört biçimi var: Halka, Liste, Yay ve Dock. Birini Ayarlar’dan seçin.</td>
+  </tr>
+</table>
+
+## Halkanın ötesinde
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><img src="media/film/langs.webp" width="100%" alt="Birçok yazıyla merhaba sözcüğünün önünde bir sayaç 111 dile kadar çıkıyor."><br><b>111 dil bilir.</b> Dilinizi Ayarlar’dan seçin. Metin zaten sizin dilinizdeyse İngilizceye çevrilir.</td>
+    <td width="50%" valign="top"><img src="media/film/voice.webp" width="100%" alt="Bir sayfa sözcük sözcük sesli okunuyor, ardından mikrofon dinliyor: bunu kısalt."><br><b>Okur ve dinler.</b> Metni seçip <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>R</kbd> tuşlarına basın. <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>T</kbd> önce çevirir, sonra okur. Konuşmak için <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>M</kbd> tuşlarını basılı tutup isteğinizi söyleyin. Sesli komutlar varsayılan olarak kapalıdır ve Gemini anahtarı gerektirir.</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="media/film/shot.webp" width="100%" alt="Bir gün batımı resminin üzerine kutu çiziliyor ve kopyası bir klasöre kaydediliyor."><br><b>Ekran görüntüsü alır.</b> Halkadan <b>Ekran görüntüsü</b> işlemini seçip bir kutu çizin. Orbit alanı resim olarak kopyalar, isterseniz seçtiğiniz klasöre de kaydeder.</td>
+    <td width="50%" valign="top"><img src="media/film/ocr.webp" width="100%" alt="“Sunset walk, Friday, 18:30” yazısı bir resmin içinden çıkarılıyor."><br><b>Görsellerden metin alır.</b> <b>Ekran metni</b> işlemini seçin ve görsel veya videodaki yazının çevresine bir kutu çizin.</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="media/film/chat.webp" width="100%" alt="Bir yanıt devam sorusuyla kısaltılıyor, sonra Alt Q ile sohbet açılıyor."><br><b>Her yerden sohbet.</b> Sadece bir soru sormak istiyorsanız <kbd>Alt</kbd> <kbd>Q</kbd> ile sohbeti açın.</td>
+    <td width="50%" valign="top"><img src="media/film/agent.webp" width="100%" alt="Orbit planını gösteriyor: Notepad’i aç, hello yaz. Onay bekliyor."><br><b>Bilgisayarınızı kullanır.</b> Orbit sizin yerinize bilgisayarda iş yapabilir. Önce planını gösterir ve onayınızı bekler. Deneyseldir ve varsayılan olarak kapalıdır.</td>
   </tr>
 </table>
 
 ## Kurulum
 
+<img src="media/film/systems.webp" width="100%" alt="Orbit Windows, Mac ve Linux’ta. 6 MB’tan küçük: Windows’ta 5,5, Mac’te 3,2, Linux’ta 2,3.">
+
+### Windows
+
 1. **[Orbit’i indirin](../../releases/latest/download/Orbit-RS-Setup.exe)** ve dosyayı açın. Dosya yaklaşık 5,5 MB’tır.
 2. Yükleyici henüz dijital olarak imzalanmadığı için Windows “Windows bilgisayarınızı korudu” uyarısı gösterebilir. Dosyanın kaynağına güveniyorsanız **Ek bilgi** seçeneğine, ardından **Yine de çalıştır** düğmesine tıklayın.
 3. Saatin yanındaki Orbit simgesine çift tıklayın. **Yapay zekâ sağlayıcısı** (AI provider) bölümünü açıp bir sağlayıcı seçin.
-
-<p align="center"><img src="media/readme/your-own-ai.gif" width="640" alt="Kendi yapay zekânızı getirin. İmleç bir kumar makinesinin kolunu çekiyor ve sırayla Claude, Gemini, OpenAI ve çevrimdışı çalışan Ollama çıkıyor."></p>
-
-| Sağlayıcı | Gerekenler | Ücret |
-|---|---|---|
-| **Gemini**, **OpenAI** veya **Anthropic** | Sağlayıcının sitesinden alacağınız bir API anahtarı | Kullanım ücreti alınabilir |
-| **Ollama** | Bilgisayarınızda Ollama kurulu olmalı. Anahtar gerekmez | Ücretsizdir, çevrimdışı çalışır |
-| **Özel** | LM Studio veya OpenRouter gibi OpenAI uyumlu bir sunucunun adresi | Sunucuya göre değişir |
-
-Orbit ücretsizdir ve hesap gerektirmez.
 
 ### Mac
 
@@ -140,6 +142,18 @@ Kısayol: <kbd>Control</kbd> <kbd>Option</kbd> <kbd>Boşluk</kbd>.
 
 Orbit Linux’ta da çalışır: Ubuntu 22.04 ve üzeri, Debian 12, Linux Mint 21 ve Fedora 40. Diğer dağıtımlarda AppImage dosyasını kullanabilirsiniz. `.deb`, `.rpm` veya AppImage dosyasını [1.0.10 sürümünden](../../releases/tag/rs-v1.0.10) indirin. Kurulum adımları ve Windows’tan farkları sürüm notlarında yazar. Bilgisayar denetimi X11 ve GNOME Wayland’de çalışır.
 
+## Kendi yapay zekânızı getirin
+
+<img src="media/film/ai.webp" width="100%" alt="Gemini, OpenAI, Claude, Ollama ve özel bir sunucu Orbit’in çevresinde dönüyor.">
+
+| Sağlayıcı | Gerekenler | Ücret |
+|---|---|---|
+| **Gemini**, **OpenAI** veya **Anthropic** | Sağlayıcının sitesinden alacağınız bir API anahtarı | Kullanım ücreti alınabilir |
+| **Ollama** | Bilgisayarınızda Ollama kurulu olmalı. Anahtar gerekmez | Ücretsizdir, çevrimdışı çalışır |
+| **Özel** | LM Studio veya OpenRouter gibi OpenAI uyumlu bir sunucunun adresi | Sunucuya göre değişir |
+
+Orbit ücretsizdir ve hesap gerektirmez.
+
 ## Kısayollar
 
 | Tuşlar | İşlev |
@@ -150,12 +164,15 @@ Orbit Linux’ta da çalışır: Ubuntu 22.04 ve üzeri, Debian 12, Linux Mint 2
 | <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>F</kbd> | Devam sorusu sormanızı sağlar |
 | <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>T</kbd> | Metni çevirip sesli okur |
 | <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>R</kbd> | Seçili metni sesli okur |
+| <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>M</kbd> | Basılı tutarken sizi dinler (sesli komutlar açıksa) |
 | <kbd>Alt</kbd> <kbd>Q</kbd> | Sohbeti açar |
 | <kbd>Esc</kbd> | Kapatır |
 
 Kısayolları Ayarlar’dan değiştirebilirsiniz.
 
 ## Bilgisayarınızdan hangi veriler gönderilir?
+
+<img src="media/film/safe.webp" width="100%" alt="Siz seçene kadar hiçbir şey gönderilmez. Hesap yok. İzleme yok. Anahtarlarınız bilgisayarınızda kalır.">
 
 | Veri veya özellik | Nereye gönderilir? |
 |---|---|
@@ -178,8 +195,6 @@ Kısayolları Ayarlar’dan değiştirebilirsiniz.
 </details>
 
 ## Sık sorulan sorular
-
-<img src="media/readme/not-responding.gif" width="100%" alt="İmleç, üzerinde bir mektupla yerde yatıyor. “cursor.exe (Not Responding)” başlıklı pencerede şu yazıyor: İmleciniz çalışmayı durdurdu. Doğrusu, haklı. Düğmeler: Bekle ve Bırak uyusun.">
 
 <details>
 <summary><b>Kısayola bastığımda hiçbir şey olmuyor.</b></summary>
@@ -232,8 +247,8 @@ Yükleyici `src/target/release/Orbit-RS-Setup.exe` konumunda oluşturulur. Taş�
 
 Başka bir sorunuz veya bir fikriniz mi var? [GitHub’da bildirin](../../issues).
 
-## İmlecinize bir mola verin
+## Ücretsiz ve açık kaynaklı
 
-<a href="../../releases/latest"><img src="media/readme/pool.gif" width="100%" alt="İmlecinize bir mola verin. İmleç güneş gözlüğüyle havuzda Orbit’in halkası üzerinde yüzüyor ve içeceğini yudumluyor."></a>
+<a href="https://github.com/Yasine8710/orbit"><img src="media/film/end.webp" width="100%" alt="Orbit. İmlecinizde yapay zekâ. Windows, Mac ve Linux."></a>
 
 Orbit imlecinizi biraz olsun dinlendiriyorsa [sayfanın üstünden](https://github.com/Yasine8710/orbit) bir yıldız verin. Böylece başkaları da onu bulabilir. Katkıda bulunmak için [CONTRIBUTING](CONTRIBUTING.md) sayfasına bakın (İngilizce). Orbit, [MIT lisansı](LICENSE) altında yayımlanan açık kaynaklı bir projedir.
