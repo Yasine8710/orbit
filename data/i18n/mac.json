@@ -1674,7 +1674,7 @@
   ],
   [
    "Optional and off by default. Turn it on in Settings, then hold {key} and say a task, such as \"open Notepad\". Orbit shows a plan, you approve it once, then it uses your real mouse and keyboard. Every step sends a screenshot to Google Gemini. Esc stops it.",
-   "По желанию, по умолчанию выключено. Включите в настройках, затем удерживайте {key} и назовите задачу, например «открой TextEdit». Orbit покажет план, вы один раз его одобрите, и он начнёт работать вашими настоящими мышью и клавиатурой. На каждом шаге снимок экрана отправляется в Google Gemini. Esc останавливает."
+   "По желанию, по умолчанию выключено. Включите в настройках, затем удерживайте {key} и назовите задачу, например «открой TextEdit». Orbit покажет план, вы один раз его одобрите, и он начнёт работать вашими настоящими мышью и клавиатурой. На каждом шаге скриншот отправляется в Google Gemini. Esc останавливает."
   ],
   [
    "Orbit needs the Accessibility permission",
