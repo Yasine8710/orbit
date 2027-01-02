@@ -8,6 +8,7 @@ import ctypes
 import json
 import math
 import os
+import re
 import shutil
 import signal
 import subprocess
@@ -942,6 +943,39 @@ def languages():
     check(not wrong, "; ".join(wrong))
 
 
+def russian():
+    """The interface in Russian: the menus, the card and Settings show Cyrillic text and the menu runs as before."""
+    text_window("orbit-russian.txt")
+    path, before = configured(uiLanguage="ru")
+    try:
+        stop()
+        restart()
+        for style in ("ring", "list"):
+            configured(menuStyle=style)
+            press("command", "a")
+            start = os.path.getsize(LOG)
+            press("control", "option", "space")
+            wait("the menu as " + style, 10, lambda: any(w[2] >= 240 and w[4] > 0 for w in orbit_windows()))
+            time.sleep(1.5)
+            shot("russian-" + style)
+            press("return")
+            wait("the answer", 15, lambda: "request done ok=true" in log_since(start))
+            wait("the card", 10, card)
+            time.sleep(0.7)
+            shot("russian-card-" + style)
+            press("escape")
+            wait("Esc closing the card", 5, lambda: not card())
+        second_start()
+        shot("russian-settings")
+        said = " ".join(orbit_says())
+        check(re.search("[\u0400-\u04ff]{4}", said), "no Russian text in Settings: " + said[:200])
+    finally:
+        with open(path, "w") as f:
+            f.write(before)
+        stop()
+        restart()
+
+
 def first_launch():
     """What a new user sees: the tour, then the privacy notice. With an empty data folder, but in Spanish: the notice's button must be too."""
     fresh = os.path.join(WORK, "fresh")
@@ -1071,7 +1105,7 @@ def main():
             time.sleep(0.5)
     failed, skipped = [], []
     for test in (starts, textedit, hover, safari, full_screen, held_keys, chat, microphone, screenshot, screen_text,
-                 styles, button, outside, chosen, read_aloud, second_start, languages, first_launch, revoked):
+                 styles, button, outside, chosen, read_aloud, second_start, languages, russian, first_launch, revoked):
         t, name = time.monotonic(), test.__name__
         if os.environ.get("ONLY") and name not in os.environ["ONLY"].split():  # to try one check: ONLY="chat styles"
             continue
