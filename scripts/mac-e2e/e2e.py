@@ -803,6 +803,7 @@ def chosen():
         wait("the card", 10, card)
         press("escape")
         wait("Esc closing the card", 5, lambda: not card())
+        left, middle, right = text_window("orbit-chosen-button.txt")  # the 9 went to the app and replaced the text there
         start = os.path.getsize(LOG)
         click(right, middle + 60)
         time.sleep(1)
