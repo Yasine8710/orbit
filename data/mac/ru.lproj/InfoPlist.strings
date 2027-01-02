@@ -1,0 +1,2 @@
+/* Why macOS asks for the microphone. */
+NSMicrophoneUsageDescription = "Orbit записывает звук, только пока вы удерживаете сочетание клавиш для голоса или диктуете в чате, и отправляет запись в Google Gemini, чтобы превратить её в текст.";

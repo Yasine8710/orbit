@@ -603,8 +603,16 @@
   }
 
   // The target-language list: English name is the stored value, the native name is shown beside it.
-  const langLabel = (l) => (l.native === l.name ? l.name : l.name + " \u2014 " + l.native);
+  // A language is named in the interface language ("Французский — Français"); the saved value stays the English name.
+  const uiLang = (window.__UI || {}).lang || "en";
+  const langNames = uiLang === "en" ? null : new Intl.DisplayNames([uiLang], { type: "language", fallback: "none" });
+  const langName = (l) => {
+    const s = (langNames && l.code && langNames.of({ zh: "zh-Hans", "zh-TW": "zh-Hant" }[l.code] || l.code)) || l.name;
+    return s.charAt(0).toLocaleUpperCase(uiLang) + s.slice(1);
+  };
+  const langLabel = (l) => { const s = langName(l); return l.native.toLowerCase() === s.toLowerCase() ? s : s + " \u2014 " + l.native; };
   function fillLanguages(list, current) {
+    if (langNames) list = list.slice().sort((a, b) => langName(a).localeCompare(langName(b), uiLang));
     const hit = list.find((l) => [l.name, l.native, l.code].some((x) => x.toLowerCase() === current.trim().toLowerCase()));
     const all = hit ? list : [{ name: current, native: current, code: "" }, ...list]; // an older free-text value stays selectable
     const sel = $("language");
@@ -1441,7 +1449,7 @@
   // History tab: all entry text goes through textContent only.
   let histAll = [];
   const histTab = $("tab-history");
-  const fmtTime = (at) => new Date(at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+  const fmtTime = (at) => new Date(at).toLocaleString(uiLang === "en" ? [] : uiLang, { dateStyle: "medium", timeStyle: "short" });
   const histMatch = (e, q) => !q || [e.action, e.provider, e.input, e.output].some((s) => s.toLowerCase().includes(q));
   const histText = (cls, text) => { const p = document.createElement("p"); p.className = "hist-text " + cls; p.setAttribute("data-notr", ""); p.textContent = text; return p; };
   function renderHist() {
@@ -1526,7 +1534,10 @@
 
   $("showtour").onclick = () => orbit.showTutorial();
   $("speaktest").onclick = async () => {
-    const r = await window.orbit.speakTest($("voice").value, parseFloat($("rate").value));
+    // The sample is in the interface language when the voice speaks it; an English voice would stay silent on Russian letters.
+    const voices = speechSynthesis.getVoices(), mine = voices.find((v) => v.name === $("voice").value);
+    const own = $("tts").value === "gemini" || (mine ? [mine] : voices).some((v) => v.lang.toLowerCase().startsWith(uiLang));
+    const r = await window.orbit.speakTest($("voice").value, parseFloat($("rate").value), own);
     if (!r.ok) say(r.error, false);
   };
 

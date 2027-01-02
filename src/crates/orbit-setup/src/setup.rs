@@ -20,17 +20,53 @@ use windows::Win32::UI::WindowsAndMessaging::{MessageBoxW, MB_ICONERROR, MB_OK};
 
 const APP: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/orbit.exe"));
 const VERSION: &str = env!("CARGO_PKG_VERSION");
-const NAME: &str = "Orbit";
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 const KEY: PCWSTR = w!("Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\OrbitRS");
 const WEBVIEW_BOOTSTRAPPER: &str = "https://go.microsoft.com/fwlink/p/?LinkId=2124703";
+
+/// What setup can say in Russian. A table of its own: the app's tables would make the download bigger for eight sentences.
+const RU: [(&str, &str); 9] = [
+    ("Orbit setup", "Установка Orbit"),
+    ("Orbit could not be installed:", "Не удалось установить Orbit:"),
+    ("Orbit could not be removed:", "Не удалось удалить Orbit:"),
+    ("Orbit: an AI helper at your cursor", "Orbit: ИИ-помощник у вашего курсора"),
+    ("Could not download the Microsoft WebView2 runtime that Orbit needs. Check your connection and run setup again.", "Не удалось скачать среду Microsoft WebView2, которая нужна Orbit. Проверьте подключение к интернету и запустите установку ещё раз."),
+    ("Could not run the WebView2 setup.", "Не удалось запустить установку WebView2."),
+    ("The WebView2 runtime did not install.", "Среда WebView2 не установилась."),
+    ("Could not write", "Не удалось записать файл"),
+    ("This setup was built without the app inside it.", "В этом установщике нет самого приложения."),
+];
+
+/// The language chosen in Orbit wins; without one it is the Windows language, as in the app.
+fn is_russian(settings: &str, windows: &str) -> bool {
+    let chosen = settings
+        .split_once("\"uiLanguage\"")
+        .and_then(|(_, rest)| rest.split('"').nth(1))
+        .filter(|l| *l != "system");
+    chosen.unwrap_or(windows).starts_with("ru")
+}
+
+fn say(english: &'static str) -> &'static str {
+    static RUSSIAN: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    let russian = *RUSSIAN.get_or_init(|| {
+        let mut buf = [0u16; 85];
+        // SAFETY: writes at most LOCALE_NAME_MAX_LENGTH wide characters into a local buffer.
+        let n = unsafe { windows::Win32::Globalization::GetUserDefaultLocaleName(&mut buf) };
+        let windows = String::from_utf16_lossy(&buf[..n.max(1) as usize - 1]);
+        let file = PathBuf::from(std::env::var_os("APPDATA").unwrap_or_default())
+            .join("orbit-rs/settings.json");
+        is_russian(&std::fs::read_to_string(file).unwrap_or_default(), &windows)
+    });
+    let hit = RU.iter().find(|(en, _)| russian && *en == english);
+    hit.map_or(english, |(_, ru)| ru)
+}
 
 fn wide(s: &str) -> Vec<u16> {
     s.encode_utf16().chain(std::iter::once(0)).collect()
 }
 
 fn error_box(message: &str) {
-    let (m, t) = (wide(message), wide("Orbit setup"));
+    let (m, t) = (wide(message), wide(say("Orbit setup")));
     // SAFETY: both buffers are NUL-terminated and outlive the call.
     unsafe {
         MessageBoxW(
@@ -96,16 +132,16 @@ fn ensure_webview2() -> Result<(), String> {
     let tmp = std::env::temp_dir().join("MicrosoftEdgeWebview2Setup.exe");
     let (u, f) = (wide(WEBVIEW_BOOTSTRAPPER), wide(&tmp.to_string_lossy()));
     // SAFETY: both buffers are NUL-terminated and outlive the call.
-    unsafe { windows::Win32::System::Com::Urlmon::URLDownloadToFileW(None, PCWSTR(u.as_ptr()), PCWSTR(f.as_ptr()), 0, None) }.map_err(|_| "Could not download the Microsoft WebView2 runtime that Orbit needs. Check your connection and run setup again.")?;
+    unsafe { windows::Win32::System::Com::Urlmon::URLDownloadToFileW(None, PCWSTR(u.as_ptr()), PCWSTR(f.as_ptr()), 0, None) }.map_err(|_| say("Could not download the Microsoft WebView2 runtime that Orbit needs. Check your connection and run setup again."))?;
     let status = std::process::Command::new(&tmp)
         .args(["/silent", "/install"])
         .status()
-        .map_err(|_| "Could not run the WebView2 setup.")?;
+        .map_err(|_| say("Could not run the WebView2 setup."))?;
     let _ = std::fs::remove_file(&tmp);
     if status.success() && webview2_present() {
         Ok(())
     } else {
-        Err("The WebView2 runtime did not install.".into())
+        Err(say("The WebView2 runtime did not install.").into())
     }
 }
 
@@ -181,7 +217,8 @@ fn make_shortcut(target: &Path, lnk: &Path) -> windows::core::Result<()> {
                 .unwrap_or_default(),
         );
         link.SetWorkingDirectory(PCWSTR(d.as_ptr()))?;
-        link.SetDescription(w!("Orbit: an AI helper at your cursor"))?;
+        let about = wide(say("Orbit: an AI helper at your cursor"));
+        link.SetDescription(PCWSTR(about.as_ptr()))?;
         let file: IPersistFile = link.cast()?;
         if let Some(parent) = lnk.parent() {
             let _ = std::fs::create_dir_all(parent);
@@ -201,14 +238,14 @@ fn copy_when_free(bytes: &[u8], to: &Path) -> Result<(), String> {
                 let _ = e;
                 std::thread::sleep(Duration::from_millis(300));
             }
-            Err(e) => return Err(format!("Could not write {}: {e}", to.display())),
+            Err(e) => return Err(format!("{} {}: {e}", say("Could not write"), to.display())),
         }
     }
 }
 
 fn install(run_after: bool) -> Result<(), String> {
     if APP.is_empty() {
-        return Err("This setup was built without the app inside it.".into());
+        return Err(say("This setup was built without the app inside it.").into());
     }
     ensure_webview2()?;
     let dir = install_dir();
@@ -288,15 +325,45 @@ pub fn main() {
     };
     if let Err(e) = r {
         if !has("/S") {
-            error_box(&format!(
-                "{NAME} could not be {}: {e}",
-                if has("--uninstall") {
-                    "removed"
-                } else {
-                    "installed"
-                }
-            ));
+            let what = if has("--uninstall") {
+                say("Orbit could not be removed:")
+            } else {
+                say("Orbit could not be installed:")
+            };
+            error_box(&format!("{what} {e}"));
         }
         std::process::exit(1);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_language_chosen_in_orbit_wins_over_the_windows_language() {
+        assert!(is_russian("", "ru-RU"));
+        assert!(!is_russian("", "en-US"));
+        assert!(is_russian(r#"{"uiLanguage": "ru"}"#, "en-US"));
+        assert!(!is_russian(r#"{"uiLanguage":"fr","x":"ru"}"#, "ru-RU"));
+        assert!(is_russian(r#"{"uiLanguage":"system"}"#, "ru-RU"));
+        assert!(!is_russian(r#"{"uiLanguage""#, "en-US"));
+    }
+
+    #[test]
+    fn every_message_has_a_russian_one() {
+        let src = include_str!("setup.rs")
+            .split("mod tests {")
+            .next()
+            .unwrap();
+        let said: Vec<&str> = src
+            .split("say(\"")
+            .skip(1)
+            .filter_map(|s| s.split_once("\")").map(|(s, _)| s))
+            .collect();
+        assert!(said.len() >= RU.len(), "only {} found", said.len());
+        for s in said {
+            assert!(RU.iter().any(|(en, _)| *en == s), "no Russian for: {s}");
+        }
     }
 }

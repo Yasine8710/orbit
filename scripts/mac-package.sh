@@ -22,11 +22,12 @@ mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 install -m 755 "$bin" "$app/Contents/MacOS/orbit"
 install -m 644 "$repo/LICENSE" "$app/Contents/Resources/LICENSE"
 bash "$repo/data/mac/icns.sh" "$app/Contents/Resources/Orbit.icns"
+cp -R "$repo"/data/mac/*.lproj "$app/Contents/Resources/"
 plist=$app/Contents/Info.plist
 install -m 644 "$repo/data/mac/Info.plist" "$plist"
 plutil -replace CFBundleShortVersionString -string "$version" "$plist"
 plutil -replace CFBundleVersion -string "$version" "$plist"
-plutil -lint "$plist" "$repo/data/mac/orbit.entitlements"
+plutil -lint "$plist" "$repo/data/mac/orbit.entitlements" "$app"/Contents/Resources/*.lproj/InfoPlist.strings
 ln -s /Applications "$work/dmg/Applications"
 
 # Hardened runtime already now, so the notarized release runs under the same rules.

@@ -332,7 +332,8 @@ impl App {
                 match validate_settings(&cur) {
                     Err(error) => json!({"ok": false, "error": error}),
                     Ok(v) => {
-                        let _ = self.proxy.send_event(Ev::SpeakTest(v.voice, v.rate));
+                        let own = a[2] == true;
+                        let _ = self.proxy.send_event(Ev::SpeakTest(v.voice, v.rate, own));
                         json!({"ok": true})
                     }
                 }

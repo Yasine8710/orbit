@@ -2,10 +2,13 @@
 Type=Application
 Name=Orbit
 GenericName=AI assistant
+GenericName[ru]=ИИ-помощник
 Comment=AI at your cursor: select text, press a shortcut, pick an action
+Comment[ru]=ИИ у вашего курсора: выделите текст, нажмите сочетание клавиш, выберите действие
 Exec=orbit-rs
 Icon=orbit-rs
 Terminal=false
 Categories=Utility;TextTools;
 Keywords=AI;assistant;translate;rewrite;chat;
+Keywords[ru]=ИИ;помощник;перевод;переписать;чат;
 StartupNotify=false
