@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="../../releases/latest/download/Orbit-RS-Setup.exe"><picture><source media="(prefers-color-scheme: dark)" srcset="media/film/btn-windows-dark.png"><img src="media/film/btn-windows.png" width="24%" alt="Download for Windows 10 and 11"></picture></a><a href="../../releases/download/rs-v1.0.10/Orbit-1.0.10-arm64.dmg"><picture><source media="(prefers-color-scheme: dark)" srcset="media/film/btn-mac-dark.png"><img src="media/film/btn-mac.png" width="24%" alt="Download for Mac with Apple Silicon"></picture></a><a href="../../releases/tag/rs-v1.0.10"><picture><source media="(prefers-color-scheme: dark)" srcset="media/film/btn-linux-dark.png"><img src="media/film/btn-linux.png" width="24%" alt="Get it for Linux: .deb, .rpm and AppImage"></picture></a><a href="https://orbit-sandy-two-36.vercel.app"><picture><source media="(prefers-color-scheme: dark)" srcset="media/film/btn-site-dark.png"><img src="media/film/btn-site.png" width="24%" alt="Open the website"></picture></a>
+  <a href="../../releases/latest/download/Orbit-RS-Setup.exe"><picture><source media="(prefers-color-scheme: dark)" srcset="media/film/btn-windows-dark.png"><img src="media/film/btn-windows.png" width="24%" alt="Download for Windows 10 and 11"></picture></a><a href="../../releases/download/rs-v1.0.11/Orbit-1.0.11-arm64.dmg"><picture><source media="(prefers-color-scheme: dark)" srcset="media/film/btn-mac-dark.png"><img src="media/film/btn-mac.png" width="24%" alt="Download for Mac with Apple Silicon"></picture></a><a href="../../releases/tag/rs-v1.0.11"><picture><source media="(prefers-color-scheme: dark)" srcset="media/film/btn-linux-dark.png"><img src="media/film/btn-linux.png" width="24%" alt="Get it for Linux: .deb, .rpm and AppImage"></picture></a><a href="https://orbit-sandy-two-36.vercel.app"><picture><source media="(prefers-color-scheme: dark)" srcset="media/film/btn-site-dark.png"><img src="media/film/btn-site.png" width="24%" alt="Open the website"></picture></a>
 </p>
 
 <p align="center"><sub>Free, for Windows 10 and 11, Mac (Apple Silicon) and Linux. <a href="#mac">First start on a Mac</a></sub></p>
@@ -130,7 +130,7 @@ The numbers are the keys: with the ring open, <kbd>1</kbd> to <kbd>9</kbd> run a
 
 ### Mac
 
-**[Download Orbit for Mac](../../releases/download/rs-v1.0.10/Orbit-1.0.10-arm64.dmg)**. It needs a Mac with Apple Silicon (M1 or newer) and macOS 13 or newer, and is tested on macOS 14, 15 and 26.
+**[Download Orbit for Mac](../../releases/download/rs-v1.0.11/Orbit-1.0.11-arm64.dmg)**. It needs a Mac with Apple Silicon (M1 or newer) and macOS 13 or newer, and is tested on macOS 14, 15 and 26.
 
 1. Open the `.dmg` and drag Orbit to Applications.
 2. Open Orbit. macOS stops it, because the app is not signed by Apple yet. Go to **System Settings**, **Privacy & Security**, scroll down and click **Open Anyway**.
@@ -140,7 +140,7 @@ The shortcut is <kbd>Control</kbd> <kbd>Option</kbd> <kbd>Space</kbd>. After an 
 
 ### Linux
 
-Orbit runs on Ubuntu 22.04 or newer, Debian 12, Linux Mint 21 and Fedora 40, and on other distros through the AppImage. Take the `.deb`, `.rpm` or AppImage from the [1.0.10 release](../../releases/tag/rs-v1.0.10). Its notes show how to install it and what differs from Windows. Computer control works on X11 and GNOME Wayland.
+Orbit runs on Ubuntu 22.04 or newer, Debian 12, Linux Mint 21 and Fedora 40, and on other distros through the AppImage. Take the `.deb`, `.rpm` or AppImage from the [1.0.11 release](../../releases/tag/rs-v1.0.11). Its notes show how to install it and what differs from Windows. Computer control works on X11 and GNOME Wayland.
 
 ## Bring your own AI
 
