@@ -946,11 +946,11 @@ def languages():
 
 def russian():
     """The interface in Russian: the menus, the card and Settings show Cyrillic text and the menu runs as before."""
-    text_window("orbit-russian.txt")
     path, before = configured(uiLanguage="ru")
     try:
         stop()
         restart()
+        text_window("orbit-russian.txt")  # after the restart: macOS 14 leaves no app in front when Orbit goes
         for style in ("ring", "list"):
             configured(menuStyle=style)
             press("command", "a")

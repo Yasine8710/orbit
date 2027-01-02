@@ -27,6 +27,17 @@ const FONTS: [(&str, &[u8]); 4] = [
 /// The family names the UI's CSS asks for, in order.
 const SEGOE: [&str; 3] = ["Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI"];
 
+/// For letters Selawik lacks, such as Russian ones: the CSS asks for `system-ui` next, and WebKit hands that name to fontconfig,
+/// which answers DejaVu whatever font the desktop uses. DejaVu is so wide that words were cut off. The first one installed wins.
+const SYSTEM_UI: [&str; 6] = [
+    "Ubuntu Sans",
+    "Ubuntu",
+    "Noto Sans",
+    "Open Sans",
+    "Adwaita Sans",
+    "Liberation Sans",
+];
+
 /// Call first thing in `main`, before GTK starts or any thread exists: it sets `FONTCONFIG_FILE` for this process and the
 /// WebKit processes it starts. Does nothing if the folder cannot be written (the desktop font is used, as before).
 pub fn prepare() {
@@ -72,14 +83,17 @@ fn config(dir: &Path, base: Option<&Path>) -> String {
     let include = base
         .map(|p| p.display().to_string())
         .unwrap_or_else(|| "/etc/fonts/fonts.conf".into());
-    let aliases: String = SEGOE
-        .iter()
-        .map(|f| {
-            format!(
-                "  <alias binding=\"strong\"><family>{f}</family><prefer><family>Selawik</family></prefer></alias>\n"
-            )
-        })
-        .collect();
+    let alias = |name: &str, fonts: &[&str]| {
+        let fonts: String = fonts
+            .iter()
+            .map(|f| format!("<family>{f}</family>"))
+            .collect();
+        format!(
+            "  <alias binding=\"strong\"><family>{name}</family><prefer>{fonts}</prefer></alias>\n"
+        )
+    };
+    let mut aliases: String = SEGOE.iter().map(|f| alias(f, &["Selawik"])).collect();
+    aliases += &alias("system-ui", &SYSTEM_UI);
     format!(
         "<?xml version=\"1.0\"?>\n<!DOCTYPE fontconfig SYSTEM \"urn:fontconfig:fonts.dtd\">\n<fontconfig>\n  <include ignore_missing=\"yes\">{}</include>\n  <dir>{}</dir>\n{aliases}</fontconfig>\n",
         xml(&include),
@@ -107,6 +121,9 @@ mod tests {
                 "<family>{f}</family><prefer><family>Selawik</family>"
             )));
         }
+        assert!(c.contains(
+            "<family>system-ui</family><prefer><family>Ubuntu Sans</family><family>Ubuntu</family>"
+        ));
         let own = config(Path::new("/a&b"), Some(Path::new("/home/u/my.conf")));
         assert!(own.contains(">/home/u/my.conf</include>") && own.contains("<dir>/a&amp;b</dir>"));
     }
