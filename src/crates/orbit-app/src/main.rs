@@ -21,7 +21,7 @@ mod voice;
 use global_hotkey::hotkey::HotKey;
 #[cfg(not(target_os = "linux"))]
 use global_hotkey::{GlobalHotKeyEvent, GlobalHotKeyManager, HotKeyState};
-use orbit_core::actions::{ring_actions, step, Action, TOOLS};
+use orbit_core::actions::{main_first, ring_actions, step, Action};
 use orbit_core::kind::{badge_action, classify_selection, order_action_ids};
 use orbit_core::layout::{
     menu_size, place_arc, place_dock, with_sub_room, BADGE_H, BADGE_OFFSET, BADGE_W, LIST_OFFSET,
@@ -63,6 +63,8 @@ pub enum Ev {
     RingClick,
     DismissRing,
     DismissBadge,
+    /// A mouse button went down while the card watches for that; the place is unknown when it was in a Wayland app.
+    Press(Option<(i32, i32)>),
     QuickOpen(i32, i32),
     HoldRelease,
     SelectionCandidate(i32, i32, bool),
@@ -493,6 +495,7 @@ impl App {
                 wheel::MouseEv::Click => Ev::RingClick,
                 wheel::MouseEv::Dismiss => Ev::DismissRing,
                 wheel::MouseEv::DismissBadge => Ev::DismissBadge,
+                wheel::MouseEv::Press(at) => Ev::Press(at),
                 wheel::MouseEv::QuickOpen(x, y) => Ev::QuickOpen(x, y),
                 wheel::MouseEv::HoldRelease => Ev::HoldRelease,
                 wheel::MouseEv::SelectionCandidate(x, y, text_cur) => {
@@ -644,14 +647,15 @@ impl App {
             RingSource::PreCaptured(t) => (false, Some(t)),
             RingSource::ScreenText(t) => (true, Some(t)),
         };
+        let led = main_first(&mut items, &cfg.main_action);
         if !from_screen {
-            items.extend(TOOLS.iter().map(|(id, label)| Action {
-                id: (*id).into(),
-                label: (*label).into(),
+            items.extend(cfg.tools().map(|(id, label)| Action {
+                id: id.into(),
+                label: label.into(),
                 icon: None,
                 subs: vec![],
             }));
-        } else if let Some(t) = &known_text {
+        } else if let Some(t) = known_text.as_ref().filter(|_| !led) {
             let ids: Vec<String> = items.iter().map(|a| a.id.clone()).collect();
             let order = order_action_ids(&ids, classify_selection(Some(t))); // only the kind is derived; the text is never logged
             let mut by_id: HashMap<String, Action> =
@@ -732,7 +736,8 @@ impl App {
     /// Builds the windows the first shortcut press needs, hidden, so it does not wait for WebView2 to start.
     fn warm_up(&mut self, target: &EventLoopWindowTarget<Ev>) {
         let cfg = self.shared.store.load_settings();
-        let count = ring_actions(&cfg.custom_actions, &cfg.builtin_overrides).len() + TOOLS.len();
+        let actions = ring_actions(&cfg.custom_actions, &cfg.builtin_overrides);
+        let count = actions.len() + cfg.tools().count();
         self.ensure_ring(target, cfg.menu_style, count);
         self.ensure_card(target);
         self.apply_theme(&cfg);
@@ -775,6 +780,9 @@ impl App {
     fn on_captured(&mut self, id: u64, text: String) {
         if id != self.rs.open_id || self.rs.touched || text.is_empty() || !self.ring_open() {
             return;
+        }
+        if !self.shared.store.load_settings().main_action.is_empty() {
+            return; // the user's main action leads and nothing moves
         }
         let ids: Vec<String> = self.rs.items.iter().map(|a| a.id.clone()).collect();
         let order = order_action_ids(&ids, classify_selection(Some(&text))); // only the kind is derived; the text is never logged
@@ -976,10 +984,13 @@ impl App {
             pw.round() as u32,
             ph.round() as u32,
         );
-        // Word: Translate, sentence: Explain, paragraph: Summarize. Falls back to the first visible action if that one
-        // is hidden. Only the kind is derived; the text is never logged.
+        // The user's main action, or by the text: word: Translate, sentence: Explain, paragraph: Summarize. Falls back to
+        // the first visible action if that one is hidden. Only the kind is derived; the text is never logged.
         let actions = ring_actions(&cfg.custom_actions, &cfg.builtin_overrides);
-        let want = badge_action(classify_selection(text.as_deref()));
+        let want = match cfg.main_action.as_str() {
+            "" => badge_action(classify_selection(text.as_deref())),
+            id => id,
+        };
         let pick = actions.iter().find(|a| a.id == want).or(actions.first());
         let label = pick.map_or("Translate".to_string(), |a| a.label.clone());
         self.badge_pick = pick.map_or("translate".to_string(), |a| a.id.clone());
@@ -1240,6 +1251,7 @@ impl App {
         if seconds > 0 {
             self.arm_auto_close(Duration::from_secs(seconds as u64));
         }
+        wheel::watch_presses(cfg.popup_click_close);
         let can_replace = matches!(
             popup,
             Popup::Result {
@@ -1331,6 +1343,29 @@ impl App {
         }
     }
 
+    /// A click outside the finished card closes it, and still reaches what was clicked (#197). An answer on its way, the send
+    /// ask, a follow-up being typed and a click on the open menu leave the card alone.
+    fn card_press(&mut self, at: Option<(i32, i32)>) {
+        let Some(c) = self.card.as_ref().filter(|c| c.visible) else {
+            return;
+        };
+        if matches!(self.cs.kind, "loading" | "confirm") || self.cs.editing || self.ring_open() {
+            return;
+        }
+        let (x, y, w, h) = c.bounds();
+        let (ax, ay) = self.cs.anchor;
+        let m = (M * screen::monitor_at(ax, ay).scale).round() as i32; // the shadow around the card is not the card
+        let card = wheel::RectI {
+            x: x + m,
+            y: y + m,
+            w: w as i32 - 2 * m,
+            h: h as i32 - 2 * m,
+        };
+        if at.is_none_or(|(px, py)| !card.contains(px, py)) {
+            self.close_popup();
+        }
+    }
+
     fn dismiss(&mut self) {
         if let Some(c) = &self.cs.cancel {
             c.cancel();
@@ -1342,6 +1377,7 @@ impl App {
         self.shared.answer_destination(false); // closing the asking card is a No
         self.end_edit(false);
         self.clear_auto_close();
+        wheel::watch_presses(false);
         self.unbind_popup_keys();
         self.cs.grab = None;
         if let Some(c) = self.card.as_mut() {
@@ -2007,10 +2043,12 @@ fn main() {
     // The installer adds WebView2 when it is missing; a portable copy has no installer, so it says what is needed.
     #[cfg(windows)]
     if wry::webview_version().is_err() {
+        let lang = current_ui(&store::Store::new());
+        let t = |s: &str| orbit_core::i18n::tr(lang, s, &[]);
         if sys::dialog::ask_yes_no(
             "Orbit",
-            "Orbit needs the Microsoft WebView2 runtime, which is missing on this PC.",
-            "Open Microsoft's download page? Start Orbit again once it is installed.",
+            &t("Orbit needs the Microsoft WebView2 runtime, which is missing on this PC."),
+            &t("Open Microsoft's download page? Start Orbit again once it is installed."),
         ) {
             sys::shell::open_url("https://developer.microsoft.com/microsoft-edge/webview2/");
         }
@@ -2587,6 +2625,7 @@ fn main() {
             Ev::RingClick => app.nav(Nav::Enter),
             Ev::DismissRing => app.ring_hide(),
             Ev::DismissBadge => app.badge_hide(),
+            Ev::Press(at) => app.card_press(at),
             Ev::HoldRelease => {
                 // The page knows what is under the pointer: it picks that action or closes the menu.
                 if app.shared.store.load_settings().hold_release {

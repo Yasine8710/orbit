@@ -17,9 +17,10 @@ pub enum UiLang {
     Fa,
     Tr,
     Zh,
+    Ru,
 }
 
-pub const UI_LANGS: [(&str, &str); 8] = [
+pub const UI_LANGS: [(&str, &str); 9] = [
     ("en", "English"),
     ("fr", "Français"),
     ("es", "Español"),
@@ -28,6 +29,7 @@ pub const UI_LANGS: [(&str, &str); 8] = [
     ("fa", "فارسی"),
     ("tr", "Türkçe"),
     ("zh", "简体中文"),
+    ("ru", "Русский"),
 ];
 
 impl UiLang {
@@ -41,6 +43,7 @@ impl UiLang {
             UiLang::Fa => "fa",
             UiLang::Tr => "tr",
             UiLang::Zh => "zh",
+            UiLang::Ru => "ru",
         }
     }
 
@@ -54,6 +57,7 @@ impl UiLang {
             "fa" => UiLang::Fa,
             "tr" => UiLang::Tr,
             "zh" => UiLang::Zh,
+            "ru" => UiLang::Ru,
             _ => return None,
         })
     }
@@ -104,7 +108,7 @@ pub fn table_json(lang: UiLang) -> &'static str {
     table_json_for(lang, System::HERE)
 }
 
-const LANGS: [UiLang; 8] = [
+const LANGS: [UiLang; 9] = [
     UiLang::En,
     UiLang::Fr,
     UiLang::Es,
@@ -113,6 +117,7 @@ const LANGS: [UiLang; 8] = [
     UiLang::Fa,
     UiLang::Tr,
     UiLang::Zh,
+    UiLang::Ru,
 ];
 
 pub fn table_json_for(lang: UiLang, system: System) -> &'static str {
@@ -189,6 +194,7 @@ fn base_json(lang: UiLang) -> &'static str {
         UiLang::Fa => include_str!("../../../../data/i18n/fa.json"),
         UiLang::Tr => include_str!("../../../../data/i18n/tr.json"),
         UiLang::Zh => include_str!("../../../../data/i18n/zh.json"),
+        UiLang::Ru => include_str!("../../../../data/i18n/ru.json"),
     }
 }
 
@@ -292,7 +298,7 @@ mod tests {
     fn every_language_loads_with_the_same_size_tables() {
         for l in [UiLang::Fr, UiLang::Es, UiLang::De, UiLang::Ar] {
             let t = build(l, System::Windows); // linux.json and mac.json add entries of their own
-            assert_eq!(t.exact.len(), 382, "{:?}", l);
+            assert_eq!(t.exact.len(), 389, "{:?}", l);
             assert_eq!(t.patterns.len(), 31, "{:?}", l);
         }
     }
@@ -301,7 +307,7 @@ mod tests {
     fn persian_table_covers_all_base_keys_and_extras() {
         let ar = build(UiLang::Ar, System::Windows);
         let fa = build(UiLang::Fa, System::Windows);
-        assert_eq!(fa.exact.len(), 402);
+        assert_eq!(fa.exact.len(), 409);
         assert_eq!(fa.patterns.len(), 31);
         for key in ar.exact.keys() {
             assert!(fa.exact.contains_key(key), "missing base key in fa: {key}");
@@ -338,7 +344,7 @@ mod tests {
         assert_eq!(resolve_ui_lang("zh", "en-US"), lang);
         assert!(!lang.is_rtl());
         assert!(UI_LANGS.contains(&(lang.code(), "简体中文")));
-        assert_eq!(build(lang, System::Windows).exact.len(), 402);
+        assert_eq!(build(lang, System::Windows).exact.len(), 409);
         for key in table(UiLang::Fa).exact.keys() {
             assert!(table(lang).exact.contains_key(key), "missing zh key: {key}");
         }
@@ -348,6 +354,64 @@ mod tests {
             tr(lang, "Restart to install Orbit 1.2.3", &[]),
             "重启以安装 Orbit 1.2.3"
         );
+    }
+
+    #[test]
+    fn russian_covers_the_interface_and_the_messages() {
+        let lang = UiLang::Ru;
+        assert_eq!(resolve_ui_lang("system", "ru-RU"), lang);
+        assert_eq!(resolve_ui_lang("ru", "en-US"), lang);
+        assert!(!lang.is_rtl());
+        assert!(UI_LANGS.contains(&(lang.code(), "Русский")));
+        let t = build(lang, System::Windows);
+        for key in build(UiLang::Fa, System::Windows).exact.keys() {
+            assert!(t.exact.contains_key(key), "missing ru key: {key}");
+        }
+        for system in [System::Windows, System::Linux, System::Mac] {
+            for s in shown(lang, system) {
+                assert!(
+                    s.chars().any(|c| ('а'..='я').contains(&c)) || s == "ОК",
+                    "not Russian: {s}"
+                );
+                assert!(
+                    !(system == System::Mac && s.contains("этом ПК")) || s.contains("WebView2"),
+                    "{s}"
+                );
+            }
+        }
+        let ru = |text: &str| tr_in(&t, text, &[]);
+        assert_eq!(ru("Translate"), "Перевести");
+        assert_eq!(ru("2 of 4 used"), "Занято 2 из 4");
+        assert_eq!(
+            ru("Restart to install Orbit 1.2.3"),
+            "Перезапустить и установить Orbit 1.2.3"
+        );
+        // A message inside a message is translated too.
+        assert_eq!(
+            ru("Not saved: The two shortcuts must be different."),
+            "Не сохранено: Два сочетания не должны совпадать."
+        );
+    }
+
+    /// Every error a save in Settings can answer with: the page shows it after "Not saved:".
+    #[test]
+    fn russian_has_every_settings_error() {
+        let src = include_str!("settings.rs")
+            .split("mod tests {")
+            .next()
+            .unwrap();
+        let said = Regex::new(r#"(?s)(?:Err\(|\|_\| |format!\(\s*)"([A-Z][^"]+\.)""#).unwrap();
+        let t = build(UiLang::Ru, System::Windows);
+        let slot = Regex::new(r"\{[^}]*\}").unwrap();
+        let mut n = 0;
+        for c in said.captures_iter(src) {
+            let said = c[1].replace("{MAX_SUB_TOTAL}", "24");
+            let said = said.replace("{MAX_SUB_ACTIONS}", "6");
+            let text = slot.replace_all(&said, "A, B or C");
+            assert_ne!(tr_in(&t, &text, &[]), text, "no Russian for it");
+            n += 1;
+        }
+        assert!(n > 40, "only {n} messages found");
     }
 
     #[test]
@@ -423,7 +487,8 @@ mod tests {
             assert_eq!(keys(l), keys(UiLang::En), "{l:?}");
             // A pattern written differently from the base table would be added behind it and never match.
             if l != UiLang::En {
-                assert_eq!(build(l, System::Mac).patterns.len(), 31, "{l:?}");
+                let base = build(l, System::Windows).patterns.len();
+                assert_eq!(build(l, System::Mac).patterns.len(), base, "{l:?}");
             }
             for (from, to) in &mac[l.code()] {
                 assert_eq!(pattern_src(from).1, pattern_src(to).1, "{l:?} {from}");

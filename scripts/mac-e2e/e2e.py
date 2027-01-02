@@ -8,6 +8,7 @@ import ctypes
 import json
 import math
 import os
+import re
 import shutil
 import signal
 import subprocess
@@ -35,7 +36,7 @@ CHIP = (300, 76)  # speech.rs: W, H
 ACTIONS, SCREENSHOT, SCREEN_TEXT = 10, 8, 9  # the places on the ring: 8 built-in actions, then the two tools
 
 ORBIT_ID = "com.yasine8710.orbit"
-KEY = {"a": 0, "v": 9, "q": 12, "r": 15, "return": 36, "m": 46, "space": 49, "escape": 53}
+KEY = {"a": 0, "f": 3, "v": 9, "q": 12, "r": 15, "9": 25, "return": 36, "m": 46, "space": 49, "escape": 53}
 MODS = {
     "command": (55, Q.kCGEventFlagMaskCommand),
     "option": (58, Q.kCGEventFlagMaskAlternate),
@@ -722,6 +723,104 @@ def button():
     wait("Esc closing the card", 5, lambda: not card())
 
 
+def configured(**changes):
+    """Writes these settings for the running Orbit and returns the file as it was."""
+    path = os.path.join(WORK, "data", "settings.json")
+    with open(path) as f:
+        before = f.read()
+    with open(path, "w") as f:
+        json.dump(dict(json.loads(before), **changes), f)
+    return path, before
+
+
+def outside():
+    """A click beside the finished card closes it and reaches the app; one on the card, or while a follow-up is typed, does not."""
+    app, x, y, w, h = copy_only_window()
+    log, far = os.path.join(OUT, "copier.log"), (x + w - 40, y + h - 40)
+    path, before = configured(popupClickClose=True)
+
+    def answer():
+        start = os.path.getsize(LOG)
+        move(x + 170, y + 190)
+        pick(0)
+        wait("the answer", 15, lambda: "request done ok=true" in log_since(start))
+        shown = wait("the card", 10, card)
+        time.sleep(1)
+        return shown
+
+    try:
+        cx, cy, cw, _ = answer()[:4]
+        clicks = os.path.getsize(log)
+        click(cx + cw / 2, cy + 45)
+        time.sleep(1)
+        check(card(), "a click on the card closed it")
+        check(os.path.getsize(log) == clicks, "a click on the card reached the app below")
+        shot("outside-1-card")
+        click(*far)
+        wait("the card closing after a click beside it", 3, lambda: not card())
+        check(os.path.getsize(log) > clicks, "the click beside the card did not reach the app")
+        check(front("pid") == str(app.pid), "the app is not in front any more")
+        answer()
+        press("control", "option", "f")
+        time.sleep(1)
+        click(*far)
+        time.sleep(1)
+        check(card(), "a click beside the card closed it while a follow-up was being typed")
+        press("escape")
+        press("escape")
+        wait("Esc closing the card", 5, lambda: not card())
+        configured(popupClickClose=False)
+        click(*far)
+        answer()
+        click(*far)
+        time.sleep(1)
+        check(card(), "switched off, a click beside the card still closed it")
+        press("escape")
+        wait("Esc closing the card", 5, lambda: not card())
+    finally:
+        app.kill()
+        with open(path, "w") as f:
+            f.write(before)
+
+
+def chosen():
+    """The main action leads the menu and sits on the selection button; screen tools taken off the menu are gone."""
+    left, middle, right = text_window("orbit-chosen.txt")
+    path, before = configured(mainAction="fix", hiddenTools=["screenshot", "ocr"])
+    wanted = "action=fix source=selection chars=%d\n" % len(SOURCE)
+    try:
+        press("command", "a")
+        start = os.path.getsize(LOG)
+        press("control", "option", "space")
+        wait("the ring", 10, ring)
+        time.sleep(1.5)
+        shot("chosen-1-ring")
+        press("9")  # 8 actions are left, so there is no ninth place
+        time.sleep(1)
+        check(ring() and not cover(), "the ninth place still opens something")
+        press("return")
+        wait("Fix running from the ring", 15, lambda: wanted in log_since(start))
+        wait("the card", 10, card)
+        press("escape")
+        wait("Esc closing the card", 5, lambda: not card())
+        left, middle, right = text_window("orbit-chosen-button.txt")  # the 9 went to the app and replaced the text there
+        start = os.path.getsize(LOG)
+        click(right, middle + 60)
+        time.sleep(1)
+        drag(left - 1, middle, right + 60, middle)
+        x, y = wait("the floating button", 5, lambda: sized(BUTTON))[:2]
+        time.sleep(0.7)
+        shot("chosen-2-button")
+        click(x + 75, y + BUTTON[1] / 2)
+        wait("Fix running from the button", 15, lambda: wanted in log_since(start))
+        wait("the card", 10, card)
+        press("escape")
+        wait("Esc closing the card", 5, lambda: not card())
+    finally:
+        with open(path, "w") as f:
+            f.write(before)
+
+
 def read_aloud():
     """With the voices of macOS. Nobody listens here: the check is that the page speaks to the end and reports no error."""
     text_window("orbit-speak.txt")
@@ -843,6 +942,39 @@ def languages():
             f.write(settings)
         restart()
     check(not wrong, "; ".join(wrong))
+
+
+def russian():
+    """The interface in Russian: the menus, the card and Settings show Cyrillic text and the menu runs as before."""
+    path, before = configured(uiLanguage="ru")
+    try:
+        stop()
+        restart()
+        text_window("orbit-russian.txt")  # after the restart: macOS 14 leaves no app in front when Orbit goes
+        for style in ("ring", "list"):
+            configured(menuStyle=style)
+            press("command", "a")
+            start = os.path.getsize(LOG)
+            press("control", "option", "space")
+            wait("the menu as " + style, 10, lambda: any(w[2] >= 240 and w[4] > 0 for w in orbit_windows()))
+            time.sleep(1.5)
+            shot("russian-" + style)
+            press("return")
+            wait("the answer", 15, lambda: "request done ok=true" in log_since(start))
+            wait("the card", 10, card)
+            time.sleep(0.7)
+            shot("russian-card-" + style)
+            press("escape")
+            wait("Esc closing the card", 5, lambda: not card())
+        second_start()
+        shot("russian-settings")
+        said = " ".join(orbit_says())
+        check(re.search("[\u0400-\u04ff]{4}", said), "no Russian text in Settings: " + said[:200])
+    finally:
+        with open(path, "w") as f:
+            f.write(before)
+        stop()
+        restart()
 
 
 def first_launch():
@@ -974,7 +1106,7 @@ def main():
             time.sleep(0.5)
     failed, skipped = [], []
     for test in (starts, textedit, hover, safari, full_screen, held_keys, chat, microphone, screenshot, screen_text,
-                 styles, button, read_aloud, second_start, languages, first_launch, revoked):
+                 styles, button, outside, chosen, read_aloud, second_start, languages, russian, first_launch, revoked):
         t, name = time.monotonic(), test.__name__
         if os.environ.get("ONLY") and name not in os.environ["ONLY"].split():  # to try one check: ONLY="chat styles"
             continue

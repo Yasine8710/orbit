@@ -59,7 +59,7 @@ Each window gets a reference capture from Orbit 0.0.18, stored in `data/referenc
 | Pointer flash | Orbit mark at the pointer, bead makes one lap, 640 ms |
 | Region picker | One overlay per display, blue rounded drag frame with the size on its top edge, Esc or right click cancels |
 | Screenshot box | Lives in the region picker's window (`src/ui/shot-box`): Lift, In place, Halo, Coin or Moons. Click-through except on the box, never takes focus, Esc closes it, stays while the pointer is on it, else leaves after 6 s or the auto-close time if shorter (0: stays) |
-| Selection button | Matte split pill: the mark lands, the action slides out of it; mark opens the menu, action half runs the picked action |
+| Selection button | Matte split pill: the mark lands, the action slides out of it; mark opens the menu, action half runs the picked action (the user's main action, when one is set) |
 | Pointer brackets | Four corner brackets, flash timing |
 | Region picker | One overlay per display, drag rectangle, Esc or right click cancels |
 | Agent chip | Plan approval, confirm, working animation |

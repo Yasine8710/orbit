@@ -3,6 +3,7 @@
 //! 2. Opt-in quick mouse trigger (`Alt+Right`, `Ctrl+Right`, `Middle-click`, or holding the right button) to open the menu
 //! 3. Opt-in drag / double-click selection detection for the floating selection badge
 //! 4. Outside-click / wheel dismissal for the floating selection badge
+//! 5. Outside-click dismissal for the answer card
 //!
 //! When both opt-in features are off and no overlay needs the hook, `WH_MOUSE_LL` is not installed.
 use crate::keys;
@@ -55,6 +56,8 @@ pub enum MouseEv {
     Dismiss,
     /// Click or wheel outside the open floating badge.
     DismissBadge,
+    /// A button went down at physical `(x, y)` while `watch_presses` is on. The click still reaches the app.
+    Press(Option<(i32, i32)>),
     /// Configured quick mouse trigger fired at physical `(x, y)`.
     QuickOpen(i32, i32),
     /// Drag or double-click ended at physical `(x, y)` with `is_text_cursor` indicating whether the I-beam cursor was active.
@@ -85,6 +88,7 @@ thread_local! {
     static CLICKS: Cell<bool> = const { Cell::new(false) };
     static DOWN: Cell<bool> = const { Cell::new(false) };
     static BADGE_RECT: Cell<Option<RectI>> = const { Cell::new(None) };
+    static PRESSES: Cell<bool> = const { Cell::new(false) };
     static SEL_BTN: Cell<bool> = const { Cell::new(false) };
     static TRIGGER: Cell<TriggerMode> = const { Cell::new(TriggerMode::Off) };
     /// How long a right press is held back before `RightHold` opens the menu.
@@ -146,6 +150,7 @@ fn replay_right(down: bool, up: bool) {
 fn needs_hook() -> bool {
     RING_ACTIVE.with(Cell::get)
         || BADGE_RECT.with(Cell::get).is_some()
+        || PRESSES.with(Cell::get)
         || SEL_BTN.with(Cell::get)
         || TRIGGER.with(Cell::get) != TriggerMode::Off
 }
@@ -229,7 +234,14 @@ pub fn set_badge_rect(rect: Option<RectI>) {
     sync_hook();
 }
 
+/// Reports every button press as `MouseEv::Press` while the answer card is open.
+pub fn watch_presses(on: bool) {
+    PRESSES.with(|c| c.set(on));
+    sync_hook();
+}
+
 pub fn stop() {
+    PRESSES.with(|c| c.set(false));
     RING_ACTIVE.with(|c| c.set(false));
     RING_BOUNDS.with(|c| c.set(None));
     BADGE_RECT.with(|c| c.set(None));
@@ -417,7 +429,8 @@ fn dispatch_mouse(msg: u32, info: &MSLLHOOKSTRUCT) -> bool {
     }
     let ring_active = RING_ACTIVE.with(Cell::get);
     let badge = BADGE_RECT.with(Cell::get);
-    match msg {
+    let press = matches!(msg, WM_LBUTTONDOWN | WM_RBUTTONDOWN | WM_MBUTTONDOWN);
+    let taken = match msg {
         WM_MOUSEWHEEL => handle_wheel(info.mouseData, ring_active, badge),
         WM_RBUTTONDOWN => handle_rbutton_down(x, y, badge),
         WM_RBUTTONUP if SWALLOW_R.with(|c| c.replace(false)) => {
@@ -437,7 +450,11 @@ fn dispatch_mouse(msg: u32, info: &MSLLHOOKSTRUCT) -> bool {
         WM_LBUTTONDOWN => handle_lbutton_down(x, y, time, ring_active, badge),
         WM_LBUTTONUP => handle_lbutton_up(x, y, time, ring_active, badge),
         _ => false,
+    };
+    if press && PRESSES.with(Cell::get) {
+        send(MouseEv::Press(Some((x, y)))); // after Dismiss: a click away from the menu and the card closes both
     }
+    taken
 }
 
 unsafe extern "system" fn proc(code: i32, wparam: WPARAM, lparam: LPARAM) -> LRESULT {
@@ -478,6 +495,52 @@ mod tests {
         set_ring_active(true, None);
         assert!(needs_hook());
         set_ring_active(false, None);
+        assert!(!needs_hook());
+    }
+
+    #[test]
+    fn presses_are_reported_only_while_watched() {
+        use std::rc::Rc;
+        stop();
+        let got = Rc::new(RefCell::new(vec![]));
+        let seen = got.clone();
+        SINK.with(|s| *s.borrow_mut() = Some(Box::new(move |e| seen.borrow_mut().push(e))));
+        let at = |x, y| {
+            let mut i = MSLLHOOKSTRUCT::default();
+            (i.pt.x, i.pt.y) = (x, y);
+            i
+        };
+        assert!(!dispatch_mouse(WM_LBUTTONDOWN, &at(1, 2)));
+        assert!(got.borrow().is_empty());
+        PRESSES.with(|c| c.set(true));
+        assert!(needs_hook());
+        for m in [
+            WM_LBUTTONDOWN,
+            WM_RBUTTONDOWN,
+            WM_MBUTTONDOWN,
+            WM_LBUTTONUP,
+            WM_MOUSEMOVE,
+            WM_MOUSEWHEEL,
+        ] {
+            assert!(!dispatch_mouse(m, &at(-7, 9))); // the app gets every one of them
+        }
+        assert_eq!(*got.borrow(), [MouseEv::Press(Some((-7, 9))); 3]);
+        // A click away from the menu closes the menu first, so the card hears the same click.
+        got.borrow_mut().clear();
+        RING_ACTIVE.with(|c| c.set(true));
+        let r = RectI {
+            x: 0,
+            y: 0,
+            w: 5,
+            h: 5,
+        };
+        RING_BOUNDS.with(|c| c.set(Some(r)));
+        dispatch_mouse(WM_LBUTTONDOWN, &at(50, 50));
+        assert_eq!(
+            *got.borrow(),
+            [MouseEv::Dismiss, MouseEv::Press(Some((50, 50)))]
+        );
+        stop();
         assert!(!needs_hook());
     }
 

@@ -195,6 +195,15 @@ pub fn ring_actions(custom: &[CustomAction], overrides: &BuiltinOverrides) -> Ve
     v
 }
 
+/// Moves the user's main action to the front; the others keep their order. False when it is not among them.
+pub fn main_first(items: &mut [Action], id: &str) -> bool {
+    let at = items.iter().position(|a| a.id == id);
+    if let Some(i) = at {
+        items[..=i].rotate_right(1);
+    }
+    at.is_some()
+}
+
 /// One key or wheel step through the menu: down an action's sub-options, then on to the next action (and back).
 /// `subs[i]` is how many sub-options action `i` has; `at` is the highlighted action and sub-option.
 pub fn step(subs: &[usize], at: (usize, Option<usize>), forward: bool) -> (usize, Option<usize>) {
@@ -237,6 +246,22 @@ mod tests {
         assert_eq!(r.len(), 9);
         assert_eq!(r[0].id, "translate");
         assert_eq!(r[8].id, "poem");
+    }
+
+    #[test]
+    fn main_action_leads_and_the_rest_keep_their_order() {
+        let mut r = ring_actions(&[], &BuiltinOverrides::new());
+        let ids = |r: &[Action]| r.iter().map(|a| a.id.clone()).collect::<Vec<_>>();
+        let before = ids(&r);
+        assert!(!main_first(&mut r, ""));
+        assert!(!main_first(&mut r, "gone"));
+        assert_eq!(ids(&r), before);
+        assert!(main_first(&mut r, "fix"));
+        let mut want: Vec<String> = before.iter().filter(|i| *i != "fix").cloned().collect();
+        want.insert(0, "fix".into());
+        assert_eq!(ids(&r), want);
+        assert!(main_first(&mut r, "fix"));
+        assert_eq!(ids(&r), want);
     }
 
     #[test]

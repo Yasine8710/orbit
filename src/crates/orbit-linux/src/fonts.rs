@@ -27,6 +27,18 @@ const FONTS: [(&str, &[u8]); 4] = [
 /// The family names the UI's CSS asks for, in order.
 const SEGOE: [&str; 3] = ["Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI"];
 
+/// For letters Selawik lacks, such as Russian ones. The CSS asks for `system-ui` next. Distributions list "Segoe UI" under that
+/// name, so it gave Selawik again and the letters came from the last resort, DejaVu, which is so wide that words were cut off.
+/// The first of these that is installed wins.
+const SYSTEM_UI: [&str; 6] = [
+    "Ubuntu Sans",
+    "Ubuntu",
+    "Noto Sans",
+    "Open Sans",
+    "Adwaita Sans",
+    "Liberation Sans",
+];
+
 /// Call first thing in `main`, before GTK starts or any thread exists: it sets `FONTCONFIG_FILE` for this process and the
 /// WebKit processes it starts. Does nothing if the folder cannot be written (the desktop font is used, as before).
 pub fn prepare() {
@@ -80,8 +92,16 @@ fn config(dir: &Path, base: Option<&Path>) -> String {
             )
         })
         .collect();
+    let fonts: String = SYSTEM_UI
+        .iter()
+        .map(|f| format!("<string>{f}</string>"))
+        .collect();
+    // `prepend_first`: before whatever the system's files already put in front of the name.
+    let system_ui = format!(
+        "  <match><test name=\"family\"><string>system-ui</string></test><edit name=\"family\" mode=\"prepend_first\" binding=\"strong\">{fonts}</edit></match>\n"
+    );
     format!(
-        "<?xml version=\"1.0\"?>\n<!DOCTYPE fontconfig SYSTEM \"urn:fontconfig:fonts.dtd\">\n<fontconfig>\n  <include ignore_missing=\"yes\">{}</include>\n  <dir>{}</dir>\n{aliases}</fontconfig>\n",
+        "<?xml version=\"1.0\"?>\n<!DOCTYPE fontconfig SYSTEM \"urn:fontconfig:fonts.dtd\">\n<fontconfig>\n  <include ignore_missing=\"yes\">{}</include>\n  <dir>{}</dir>\n{aliases}{system_ui}</fontconfig>\n",
         xml(&include),
         xml(&dir.display().to_string())
     )
@@ -107,6 +127,9 @@ mod tests {
                 "<family>{f}</family><prefer><family>Selawik</family>"
             )));
         }
+        assert!(c.contains(
+            "<string>system-ui</string></test><edit name=\"family\" mode=\"prepend_first\" binding=\"strong\"><string>Ubuntu Sans</string>"
+        ));
         let own = config(Path::new("/a&b"), Some(Path::new("/home/u/my.conf")));
         assert!(own.contains(">/home/u/my.conf</include>") && own.contains("<dir>/a&amp;b</dir>"));
     }

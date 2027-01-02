@@ -2,22 +2,31 @@
 //! The ring window is click-through, so it never sees the mouse. A passive grab on the root window for the wheel buttons
 //! (4 and 5) delivers them to Orbit, not to the app under the pointer, only while the ring is open: the same rule as the
 //! Windows hook. The grab lives on its own connection, read by one thread; it ends when the ring closes or Orbit exits.
+//! While the answer card is open the same connection hears every button press (XInput raw events, which take nothing from the
+//! apps). Over a Wayland app X11 hears none: there the app taking the keyboard from Orbit tells (wayland.rs).
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Mutex, OnceLock};
 use x11rb::connection::Connection;
+use x11rb::protocol::xinput::{self, ConnectionExt as _, XIEventMask};
 use x11rb::protocol::xproto::{
     ButtonIndex, ConnectionExt as _, EventMask, GrabMode, ModMask, Window,
 };
 use x11rb::protocol::Event;
 use x11rb::rust_connection::RustConnection;
 
-/// The open menu's rectangle in screen pixels. Same shape as on Windows; Linux keeps the ring click-through, so it is unused.
+/// A rectangle in screen pixels, as on Windows. Linux keeps the ring click-through, so only the card uses it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct RectI {
     pub x: i32,
     pub y: i32,
     pub w: i32,
     pub h: i32,
+}
+
+impl RectI {
+    pub fn contains(self, px: i32, py: i32) -> bool {
+        px >= self.x && py >= self.y && px < self.x + self.w && py < self.y + self.h
+    }
 }
 
 pub enum MouseEv {
@@ -33,6 +42,9 @@ pub enum MouseEv {
     SelectionCandidate(i32, i32, bool),
     /// Windows only (Hold right button); never sent on Linux.
     HoldRelease,
+    /// A button went down at `(x, y)` while `watch_presses` is on. The click still reaches the app. `None`: in a Wayland app,
+    /// so not on any window of Orbit.
+    Press(Option<(i32, i32)>),
 }
 
 /// The mouse shortcut choices, as on Windows. Linux hides the setting and ignores it.
@@ -55,6 +67,7 @@ struct Grab {
 static SINK: Mutex<Option<Sink>> = Mutex::new(None);
 static CLICKS: AtomicBool = AtomicBool::new(false);
 static DOWN: AtomicBool = AtomicBool::new(false);
+static PRESSES: AtomicBool = AtomicBool::new(false);
 
 /// The grab connection and its reader thread, made on first use.
 fn grab() -> Option<&'static Grab> {
@@ -64,6 +77,8 @@ fn grab() -> Option<&'static Grab> {
         .get_or_init(|| {
             let (conn, screen) = x11rb::connect(None).ok()?;
             let root = conn.setup().roots.get(screen)?.root;
+            // Raw events need the version said first; from 2.1 on they also arrive while an app holds a grab.
+            let _ = conn.xinput_xi_query_version(2, 2);
             Some(Grab { conn, root })
         })
         .as_ref()?;
@@ -83,9 +98,44 @@ fn read(g: &'static Grab) {
             Event::ButtonRelease(e) if e.detail == 1 && DOWN.swap(false, Ordering::SeqCst) => {
                 send(MouseEv::Click)
             }
+            // 4 to 7 are the wheel. Raw events carry no position.
+            Event::XinputRawButtonPress(e) if (1..=3).contains(&e.detail) => {
+                let at = g.conn.query_pointer(g.root).ok();
+                if let Some(p) = at.and_then(|c| c.reply().ok()) {
+                    pressed(Some((p.root_x.into(), p.root_y.into())));
+                }
+            }
             _ => {}
         }
     }
+}
+
+/// A button press, if anyone is watching for one.
+pub(crate) fn pressed(at: Option<(i32, i32)>) {
+    if PRESSES.load(Ordering::SeqCst) {
+        send(MouseEv::Press(at));
+    }
+}
+
+/// Reports every button press as `MouseEv::Press` while the answer card is open.
+pub fn watch_presses(on: bool) {
+    if PRESSES.swap(on, Ordering::SeqCst) == on {
+        return;
+    }
+    let Some(g) = grab() else { return };
+    let mask = if on {
+        XIEventMask::RAW_BUTTON_PRESS
+    } else {
+        XIEventMask::from(0u32)
+    };
+    let _ = g.conn.xinput_xi_select_events(
+        g.root,
+        &[xinput::EventMask {
+            deviceid: xinput::Device::ALL_MASTER.into(),
+            mask: vec![mask],
+        }],
+    );
+    let _ = g.conn.flush();
 }
 
 fn send(ev: MouseEv) {
@@ -179,6 +229,7 @@ fn release() {
 
 /// At exit: release everything and drop the sink.
 pub fn stop() {
+    watch_presses(false);
     release();
     *SINK.lock().unwrap_or_else(|p| p.into_inner()) = None;
 }

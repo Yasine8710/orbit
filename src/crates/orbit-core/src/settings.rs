@@ -1,8 +1,9 @@
 //! Settings: shape, defaults, validation and migration. Ported from `settings-schema.ts`.
 //! Validation reads a `serde_json::Value` so it behaves like Orbit's on loosely typed files.
 use crate::actions::{
-    default_prompt, is_builtin, ActionKind, BuiltinOverride, BuiltinOverrides, CustomAction,
-    RewriteTone, BUILTIN, MAX_CUSTOM_ACTIONS, MAX_RING_ACTIONS, MAX_SUB_ACTIONS, MAX_SUB_TOTAL,
+    default_prompt, is_builtin, ring_actions, ActionKind, BuiltinOverride, BuiltinOverrides,
+    CustomAction, RewriteTone, BUILTIN, MAX_CUSTOM_ACTIONS, MAX_RING_ACTIONS, MAX_SUB_ACTIONS,
+    MAX_SUB_TOTAL, TOOLS,
 };
 use regex::Regex;
 use serde::{Deserialize, Serialize};
@@ -211,6 +212,20 @@ pub struct Settings {
     pub menu_scale: u16,
     pub popup_width: u16,
     pub popup_height: u16,
+    /// A click outside the answer card closes it (#197).
+    pub popup_click_close: bool,
+    /// The action that leads the menu and sits on the selection button; empty picks it by what was selected (#197).
+    pub main_action: String,
+    /// Screen tools (`TOOLS`) the user took off the menu (#197).
+    pub hidden_tools: Vec<String>,
+}
+
+impl Settings {
+    /// The screen tools on the menu, as (id, label).
+    pub fn tools(&self) -> impl Iterator<Item = (&'static str, &'static str)> + '_ {
+        let hidden = |id: &str| self.hidden_tools.iter().any(|h| h == id);
+        TOOLS.into_iter().filter(move |(id, _)| !hidden(id))
+    }
 }
 
 impl Default for Settings {
@@ -257,6 +272,9 @@ impl Default for Settings {
             menu_scale: DEFAULT_MENU_SCALE,
             popup_width: 0,
             popup_height: 0,
+            popup_click_close: true,
+            main_action: String::new(),
+            hidden_tools: vec![],
         }
     }
 }
@@ -906,6 +924,20 @@ pub fn validate_settings(input: &Value) -> Result<Settings, String> {
     };
     let popup_width = size("popupWidth", MIN_POPUP_WIDTH, MAX_POPUP_WIDTH)?;
     let popup_height = size("popupHeight", MIN_POPUP_HEIGHT, MAX_POPUP_HEIGHT)?;
+    // An action that was deleted or hidden since leads nothing: back to automatic.
+    let mut main_action = str_trim(o.get("mainAction"));
+    if !ring_actions(&custom, &builtins)
+        .iter()
+        .any(|a| a.id == main_action)
+    {
+        main_action.clear();
+    }
+    let hidden = o.get("hiddenTools").and_then(Value::as_array);
+    let hidden_tools = TOOLS
+        .iter()
+        .filter(|(id, _)| hidden.is_some_and(|h| h.iter().any(|v| v == id)))
+        .map(|(id, _)| (*id).to_string())
+        .collect();
 
     Ok(Settings {
         language,
@@ -949,6 +981,9 @@ pub fn validate_settings(input: &Value) -> Result<Settings, String> {
         menu_scale,
         popup_width,
         popup_height,
+        popup_click_close: flag("popupClickClose", d.popup_click_close),
+        main_action,
+        hidden_tools,
     })
 }
 
@@ -1015,6 +1050,10 @@ pub fn migrate_settings(file: &Value) -> Settings {
         if !f.contains_key("ollamaKeepAlive") {
             keep_old_ollama_default(r);
         }
+        // Files from before `popupClickClose` (1.0.10 and older) whose card never closes by itself: it stays that way.
+        if !f.contains_key("popupClickClose") && f.get("popupAutoCloseSeconds") == Some(&json!(0)) {
+            r.insert("popupClickClose".into(), json!(false));
+        }
     }
     let sp = [("speakShortcut", FALLBACK_SPEAK)];
     let tr = [("translateShortcut", FALLBACK_TRANSLATE)];
@@ -1080,6 +1119,53 @@ mod tests {
     fn defaults_validate_and_round_trip() {
         let s = validate_settings(&valid()).unwrap();
         assert_eq!(s, Settings::default());
+    }
+
+    #[test]
+    fn click_outside_closes_the_card_unless_it_was_set_to_stay() {
+        assert!(migrate_settings(&json!({})).popup_click_close);
+        assert!(migrate_settings(&json!({"popupAutoCloseSeconds": 30})).popup_click_close);
+        assert!(!migrate_settings(&json!({"popupAutoCloseSeconds": 0})).popup_click_close);
+        let chosen = json!({"popupAutoCloseSeconds": 0, "popupClickClose": true});
+        assert!(migrate_settings(&chosen).popup_click_close);
+        let off = json!({"popupClickClose": false});
+        assert!(!migrate_settings(&off).popup_click_close);
+    }
+
+    #[test]
+    fn main_action_must_be_on_the_menu() {
+        let with = |main: &str| {
+            let mut v = valid();
+            v["mainAction"] = json!(main);
+            v["customActions"] = json!([
+                {"id": "mine", "label": "Mine", "prompt": "Do it"},
+                {"id": "under", "label": "Under", "prompt": "Do it", "parent": "fix"},
+            ]);
+            v["builtinOverrides"] = json!({"explain": {"hidden": true}});
+            validate_settings(&v).unwrap().main_action
+        };
+        assert_eq!(with("translate"), "translate");
+        assert_eq!(with("mine"), "mine");
+        for gone in ["", "explain", "under", "nope", "screenshot"] {
+            assert_eq!(with(gone), "", "{gone}");
+        }
+        let mut v = valid();
+        v["mainAction"] = json!(7);
+        assert_eq!(validate_settings(&v).unwrap().main_action, "");
+    }
+
+    #[test]
+    fn hidden_tools_leave_the_menu() {
+        let tools = |hidden: Value| {
+            let mut v = valid();
+            v["hiddenTools"] = hidden;
+            let s = validate_settings(&v).unwrap();
+            s.tools().map(|(id, _)| id).collect::<Vec<_>>()
+        };
+        assert_eq!(tools(json!([])), ["screenshot", "ocr"]);
+        assert_eq!(tools(json!(["screenshot"])), ["ocr"]);
+        assert_eq!(tools(json!(["ocr", "screenshot", "fix"])), [""; 0]);
+        assert_eq!(tools(json!("ocr")), ["screenshot", "ocr"]);
     }
 
     #[test]
