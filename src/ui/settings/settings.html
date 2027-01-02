@@ -1230,7 +1230,8 @@
   function collectBuiltins() {
     const out = {};
     for (const c of $("builtinlist").querySelectorAll(".act")) {
-      out[c.dataset.id] = { label: c.querySelector("input").value, prompt: c.querySelector("textarea").value, ...route(c), ...(c.hidden ? { hidden: true } : {}) };
+      const name = c.querySelector("input").value, std = c.dataset.std; // the standard name is shown translated and saved in English
+      out[c.dataset.id] = { label: name === window.orbit.tr(std) ? std : name, prompt: c.querySelector("textarea").value, ...route(c), ...(c.hidden ? { hidden: true } : {}) };
     }
     return out;
   }
@@ -1241,8 +1242,9 @@
   function fillBuiltins(defs, overrides) {
     $("builtinlist").textContent = "";
     for (const d of defs) {
-      const o = overrides[d.id] || {};
-      const card = actionCard({ id: d.id, label: o.label ?? d.label, prompt: o.prompt ?? d.prompt, provider: o.provider, model: o.model }, { label: d.label, prompt: d.prompt });
+      const o = overrides[d.id] || {}, label = window.orbit.tr(d.label);
+      const card = actionCard({ id: d.id, label: o.label ?? label, prompt: o.prompt ?? d.prompt, provider: o.provider, model: o.model }, { label, prompt: d.prompt });
+      card.dataset.std = d.label;
       card.hidden = o.hidden === true;
       $("builtinlist").appendChild(card);
     }
