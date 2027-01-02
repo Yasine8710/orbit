@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="../../releases/latest/download/Orbit-RS-Setup.exe"><picture><source media="(prefers-color-scheme: dark)" srcset="media/film/btn-windows-dark.png"><img src="media/film/btn-windows.png" width="24%" alt="Windows 10 ve 11 için indirin"></picture></a><a href="../../releases/download/rs-v1.0.10/Orbit-1.0.10-arm64.dmg"><picture><source media="(prefers-color-scheme: dark)" srcset="media/film/btn-mac-dark.png"><img src="media/film/btn-mac.png" width="24%" alt="Apple Silicon işlemcili Mac için indirin"></picture></a><a href="../../releases/tag/rs-v1.0.10"><picture><source media="(prefers-color-scheme: dark)" srcset="media/film/btn-linux-dark.png"><img src="media/film/btn-linux.png" width="24%" alt="Linux için indirin: .deb, .rpm ve AppImage"></picture></a><a href="https://orbit-sandy-two-36.vercel.app"><picture><source media="(prefers-color-scheme: dark)" srcset="media/film/btn-site-dark.png"><img src="media/film/btn-site.png" width="24%" alt="Orbit’in web sitesine gidin"></picture></a>
+  <a href="../../releases/latest/download/Orbit-RS-Setup.exe"><picture><source media="(prefers-color-scheme: dark)" srcset="media/film/btn-windows-dark.png"><img src="media/film/btn-windows.png" width="24%" alt="Windows 10 ve 11 için indirin"></picture></a><a href="../../releases/download/rs-v1.0.11/Orbit-1.0.11-arm64.dmg"><picture><source media="(prefers-color-scheme: dark)" srcset="media/film/btn-mac-dark.png"><img src="media/film/btn-mac.png" width="24%" alt="Apple Silicon işlemcili Mac için indirin"></picture></a><a href="../../releases/tag/rs-v1.0.11"><picture><source media="(prefers-color-scheme: dark)" srcset="media/film/btn-linux-dark.png"><img src="media/film/btn-linux.png" width="24%" alt="Linux için indirin: .deb, .rpm ve AppImage"></picture></a><a href="https://orbit-sandy-two-36.vercel.app"><picture><source media="(prefers-color-scheme: dark)" srcset="media/film/btn-site-dark.png"><img src="media/film/btn-site.png" width="24%" alt="Orbit’in web sitesine gidin"></picture></a>
 </p>
 
 <p align="center"><sub>Ücretsiz. Windows 10 ve 11, Mac (Apple Silicon) ve Linux için. <a href="#mac">Mac’te ilk açılış</a></sub></p>
@@ -130,7 +130,7 @@ Numaralar klavyedeki tuşlardır. Halka açıkken <kbd>1</kbd> ile <kbd>9</kbd> 
 
 ### Mac
 
-**[Mac için Orbit’i indirin](../../releases/download/rs-v1.0.10/Orbit-1.0.10-arm64.dmg)**. Apple Silicon (M1 veya üzeri) işlemcili bir Mac ve macOS 13 veya üzeri gerekir. macOS 14, 15 ve 26’da denendi.
+**[Mac için Orbit’i indirin](../../releases/download/rs-v1.0.11/Orbit-1.0.11-arm64.dmg)**. Apple Silicon (M1 veya üzeri) işlemcili bir Mac ve macOS 13 veya üzeri gerekir. macOS 14, 15 ve 26’da denendi.
 
 1. `.dmg` dosyasını açın ve Orbit’i Applications klasörüne sürükleyin.
 2. Orbit’i açın. Uygulama henüz Apple tarafından imzalanmadığı için macOS onu durdurur. **Sistem Ayarları**, **Gizlilik ve Güvenlik** bölümünde aşağı inip **Yine de Aç** düğmesine tıklayın.
@@ -140,7 +140,7 @@ Kısayol: <kbd>Control</kbd> <kbd>Option</kbd> <kbd>Boşluk</kbd>.
 
 ### Linux
 
-Orbit Linux’ta da çalışır: Ubuntu 22.04 ve üzeri, Debian 12, Linux Mint 21 ve Fedora 40. Diğer dağıtımlarda AppImage dosyasını kullanabilirsiniz. `.deb`, `.rpm` veya AppImage dosyasını [1.0.10 sürümünden](../../releases/tag/rs-v1.0.10) indirin. Kurulum adımları ve Windows’tan farkları sürüm notlarında yazar. Bilgisayar denetimi X11 ve GNOME Wayland’de çalışır.
+Orbit Linux’ta da çalışır: Ubuntu 22.04 ve üzeri, Debian 12, Linux Mint 21 ve Fedora 40. Diğer dağıtımlarda AppImage dosyasını kullanabilirsiniz. `.deb`, `.rpm` veya AppImage dosyasını [1.0.11 sürümünden](../../releases/tag/rs-v1.0.11) indirin. Kurulum adımları ve Windows’tan farkları sürüm notlarında yazar. Bilgisayar denetimi X11 ve GNOME Wayland’de çalışır.
 
 ## Kendi yapay zekânızı getirin
 
