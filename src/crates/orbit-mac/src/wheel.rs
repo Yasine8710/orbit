@@ -3,6 +3,7 @@
 //! 2. Opt-in quick mouse trigger (`Option+Right`, `Control+Right`, `Middle-click`, or holding the right button) to open the menu
 //! 3. Opt-in drag / double-click selection detection for the floating selection badge
 //! 4. Outside-click / wheel dismissal for the floating selection badge
+//! 5. Outside-click dismissal for the answer card
 //!
 //! The tap lives on its own thread, so a busy main thread never slows the user's mouse. It needs the Accessibility permission:
 //! without it nothing is listened to, and the thread looks again every second while something wants the mouse.
@@ -57,6 +58,8 @@ pub enum MouseEv {
     Dismiss,
     /// Click or wheel outside the open floating badge.
     DismissBadge,
+    /// A button went down at `(x, y)` while `watch_presses` is on. The click still reaches the app.
+    Press(Option<(i32, i32)>),
     /// Configured quick mouse trigger fired at `(x, y)`.
     QuickOpen(i32, i32),
     /// Drag or double-click ended at `(x, y)`; the flag tells whether the pointer was a text cursor.
@@ -116,6 +119,7 @@ struct Mouse {
     ring_active: bool,
     ring_bounds: Option<RectI>,
     badge: Option<RectI>,
+    presses: bool,
     sel_btn: bool,
     trigger: TriggerMode,
     /// How long a right press is held back before `RightHold` opens the menu.
@@ -140,6 +144,7 @@ impl Mouse {
             ring_active: false,
             ring_bounds: None,
             badge: None,
+            presses: false,
             sel_btn: false,
             trigger: TriggerMode::Off,
             hold_ms: 350,
@@ -158,6 +163,7 @@ impl Mouse {
         self.has_sink
             && (self.ring_active
                 || self.badge.is_some()
+                || self.presses
                 || self.sel_btn
                 || self.trigger != TriggerMode::Off)
     }
@@ -177,13 +183,17 @@ impl Mouse {
         let (x, y) = (i.x, i.y);
         let in_badge = self.badge.is_some_and(|b| b.contains(x, y));
         let outside_badge = self.badge.is_some() && !in_badge;
-        // A press outside the open menu closes it, unless clicks are captured.
-        if matches!(i.kind, Kind::LeftDown | Kind::RightDown | Kind::MiddleDown)
-            && self.ring_active
-            && !self.clicks
-            && self.ring_bounds.is_some_and(|r| !r.contains(x, y))
-        {
-            out.push(MouseEv::Dismiss);
+        if matches!(i.kind, Kind::LeftDown | Kind::RightDown | Kind::MiddleDown) {
+            // A press outside the open menu closes it, unless clicks are captured.
+            if self.ring_active
+                && !self.clicks
+                && self.ring_bounds.is_some_and(|r| !r.contains(x, y))
+            {
+                out.push(MouseEv::Dismiss);
+            }
+            if self.presses {
+                out.push(MouseEv::Press(Some((x, y)))); // after Dismiss: a click away from the menu and the card closes both
+            }
         }
         match i.kind {
             Kind::Wheel(delta) => {
@@ -609,6 +619,13 @@ pub fn set_badge_rect(rect: Option<RectI>) {
     sync(m);
 }
 
+/// Reports every button press as `MouseEv::Press` while the answer card is open.
+pub fn watch_presses(on: bool) {
+    let mut m = mouse();
+    m.presses = on;
+    sync(m);
+}
+
 pub fn stop() {
     let mut m = mouse();
     let hold_gen = m.hold_gen;
@@ -722,6 +739,33 @@ mod tests {
         );
         // A release whose press the app saw stays the app's.
         assert_eq!(run(&mut m, at(Kind::LeftUp, 0, 0)), (Verdict::Pass, vec![]));
+    }
+
+    #[test]
+    fn presses_are_reported_only_while_watched() {
+        let mut m = with(TriggerMode::Off);
+        assert_eq!(
+            run(&mut m, at(Kind::LeftDown, 1, 2)),
+            (Verdict::Pass, vec![])
+        );
+        m.presses = true;
+        assert!(m.needed());
+        for kind in [Kind::LeftDown, Kind::RightDown, Kind::MiddleDown] {
+            assert_eq!(
+                run(&mut m, at(kind, -7, 9)),
+                (Verdict::Pass, vec![MouseEv::Press(Some((-7, 9)))])
+            );
+        }
+        for kind in [Kind::LeftUp, Kind::Drag, Kind::Wheel(120)] {
+            assert_eq!(run(&mut m, at(kind, -7, 9)), (Verdict::Pass, vec![]));
+        }
+        // A click away from the menu closes the menu first, so the card hears the same click.
+        m.ring_active = true;
+        m.ring_bounds = Some(BOX);
+        assert_eq!(
+            run(&mut m, at(Kind::LeftDown, 0, 0)).1,
+            vec![MouseEv::Dismiss, MouseEv::Press(Some((0, 0)))]
+        );
     }
 
     #[test]

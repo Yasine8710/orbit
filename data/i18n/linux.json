@@ -55,6 +55,10 @@
   [
    "- Orbit checks GitHub for a newer version at startup and daily and downloads it in the background. It sends no data, asks before restarting, and you can turn it off in Settings.",
    "- Orbit checks GitHub for a newer version at startup and daily and shows a link to it. It sends no data, and you can turn it off in Settings."
+  ],
+  [
+   "First in the menu, and the one on the selection button. Automatic chooses by what you select",
+   "First in the menu. Automatic chooses by what you select"
   ]
  ],
  "fr": [
@@ -113,6 +117,10 @@
   [
    "- Orbit checks GitHub for a newer version at startup and daily and downloads it in the background. It sends no data, asks before restarting, and you can turn it off in Settings.",
    "- Orbit vérifie sur GitHub la présence d'une nouvelle version au démarrage puis chaque jour, et affiche un lien. Il n'envoie aucune donnée et vous pouvez le désactiver dans les paramètres."
+  ],
+  [
+   "First in the menu, and the one on the selection button. Automatic chooses by what you select",
+   "Première du menu. Automatique choisit selon ce que vous sélectionnez"
   ]
  ],
  "es": [
@@ -171,6 +179,10 @@
   [
    "- Orbit checks GitHub for a newer version at startup and daily and downloads it in the background. It sends no data, asks before restarting, and you can turn it off in Settings.",
    "- Orbit consulta GitHub por si hay una versión nueva al iniciar y cada día, y muestra un enlace. No envía datos y puedes desactivarlo en Ajustes."
+  ],
+  [
+   "First in the menu, and the one on the selection button. Automatic chooses by what you select",
+   "La primera del menú. Automática elige según lo que seleccionas"
   ]
  ],
  "de": [
@@ -229,6 +241,10 @@
   [
    "- Orbit checks GitHub for a newer version at startup and daily and downloads it in the background. It sends no data, asks before restarting, and you can turn it off in Settings.",
    "- Orbit fragt beim Start und täglich bei GitHub nach einer neueren Version und zeigt einen Link dazu. Es werden keine Daten gesendet; in den Einstellungen lässt es sich ausschalten."
+  ],
+  [
+   "First in the menu, and the one on the selection button. Automatic chooses by what you select",
+   "Die erste im Menü. Automatisch richtet sich nach dem markierten Text"
   ]
  ],
  "ar": [
@@ -287,6 +303,10 @@
   [
    "- Orbit checks GitHub for a newer version at startup and daily and downloads it in the background. It sends no data, asks before restarting, and you can turn it off in Settings.",
    "- يتحقق أوربت من GitHub عن إصدار أحدث عند البدء ويوميًا ويعرض رابطًا له. لا يرسل أي بيانات ويمكنك إيقافه من الإعدادات."
+  ],
+  [
+   "First in the menu, and the one on the selection button. Automatic chooses by what you select",
+   "الأول في القائمة. «تلقائي» يختاره حسب ما تحدده"
   ]
  ],
  "fa": [
@@ -345,6 +365,10 @@
   [
    "- Orbit checks GitHub for a newer version at startup and daily and downloads it in the background. It sends no data, asks before restarting, and you can turn it off in Settings.",
    "- Orbit هنگام شروع و به‌صورت روزانه نسخه جدیدتر را در GitHub بررسی می‌کند و پیوند آن را نشان می‌دهد. هیچ داده‌ای ارسال نمی‌شود و می‌توانید آن را در تنظیمات خاموش کنید."
+  ],
+  [
+   "First in the menu, and the one on the selection button. Automatic chooses by what you select",
+   "اولین مورد منو. «خودکار» آن را بر اساس متن انتخاب‌شده تعیین می‌کند"
   ]
  ],
  "tr": [
@@ -403,6 +427,10 @@
   [
    "- Orbit checks GitHub for a newer version at startup and daily and downloads it in the background. It sends no data, asks before restarting, and you can turn it off in Settings.",
    "- Orbit açılışta ve günde bir kez GitHub’da yeni sürüm olup olmadığını kontrol eder ve varsa bağlantısını gösterir. Veri göndermez. Bu özelliği Ayarlar’dan kapatabilirsiniz."
+  ],
+  [
+   "First in the menu, and the one on the selection button. Automatic chooses by what you select",
+   "Menüde ilk sırada yer alır. Otomatik, seçtiğiniz metne göre belirler"
   ]
  ],
  "zh": [
@@ -461,6 +489,10 @@
   [
    "- Orbit checks GitHub for a newer version at startup and daily and downloads it in the background. It sends no data, asks before restarting, and you can turn it off in Settings.",
    "- Orbit 会在启动时和每天检查 GitHub 上是否有新版本，并显示链接。它不发送任何数据，你也可以在设置中关闭此功能。"
+  ],
+  [
+   "First in the menu, and the one on the selection button. Automatic chooses by what you select",
+   "在菜单中排第一。“自动”会根据所选内容决定"
   ]
  ]
 }

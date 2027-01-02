@@ -15,7 +15,7 @@ Baseline: Orbit 0.0.18. Status values: `todo`, `wip`, `done`, `verified` (done a
 | F-05 | Stack menu | Vertical list beside the pointer, chosen in Settings, General | done |
 | F-06 | Action ordering | Actions ordered by what was selected: word, sentence, paragraph, code, URL (selection-kind rules) | done |
 | F-07 | Result card | Streams for every provider. Fixed size, Show full answer and Show less, Follow up and Copy buttons with shortcuts printed on them | done |
-| F-08 | Popup follow and auto-close | Follows the pointer until text exceeds the box. Auto-close after N seconds (default 10, 0 = never, max 120) | done |
+| F-08 | Popup follow and auto-close | Follows the pointer until text exceeds the box. Auto-close after N seconds (default 10, 0 = never, max 120). A click outside the finished card closes it (#197) | done |
 | F-09 | Follow-up | `Ctrl+Alt+F`. Question plus previous answer sent as context. Reply replaces the old one. Esc closes only the input | done |
 | F-10 | Copy | `Ctrl+Alt+C` copies and closes | done |
 | F-11 | Replace in place | `Ctrl+Alt+V` only. Never offered for Screen text results. No Replace button | done |
@@ -129,11 +129,11 @@ Baseline: Orbit 0.0.18. Status values: `todo`, `wip`, `done`, `verified` (done a
 
 Clash rules: popup chords `Ctrl+Alt+C/D/F/S/V` are reserved. Settings migration swaps in fallbacks (`Control+Alt+Shift+R/T/M/A`, `Alt+Shift+Q`) rather than resetting the file. The accelerator grammar (key set, one strong modifier required, no duplicates) is ported exactly.
 
-Other defaults: target language English, UI language system, provider gemini, model empty (provider default), TTS gemini, speed 1, history off, theme system, auto-close 10 s, menu ring, highlight on, save screenshots off, screenshot folder empty (Pictures\Orbit), screenshot box lift, rewrite tone default, check updates on, voice commands off, read voice answers off, computer control off, start with Windows off.
+Other defaults: target language English, UI language system, provider gemini, model empty (provider default), TTS gemini, speed 1, history off, theme system, auto-close 10 s, menu ring, highlight on, save screenshots off, screenshot folder empty (Pictures\Orbit), screenshot box lift, rewrite tone default, main action automatic, both screen tools on the menu, close on outside click on, check updates on, voice commands off, read voice answers off, computer control off, start with Windows off.
 
 ## 2.4 Settings fields
 
-The Rust `Settings` struct serializes to the same JSON field names as Orbit: `language`, `uiLanguage`, `shortcut`, `provider`, `model`, `autoStart`, `speakShortcut`, `translateShortcut`, `ttsProvider`, `voice`, `rate`, `history`, `customActions`, `builtinOverrides`, `theme`, `popupAutoCloseSeconds`, `menuStyle`, `checkUpdates`, `rewriteTone`, `highlightPointer`, `saveScreenshots`, `screenshotFolder`, `shotBox`, `voiceCommands`, `voiceShortcut`, `chatShortcut`, `voiceReadAnswer`, `agentShortcut`, `agentControl`. Unknown fields are preserved on write. A BOM at the start of the file is tolerated on read.
+The Rust `Settings` struct serializes to the same JSON field names as Orbit: `language`, `uiLanguage`, `shortcut`, `provider`, `model`, `autoStart`, `speakShortcut`, `translateShortcut`, `ttsProvider`, `voice`, `rate`, `history`, `customActions`, `builtinOverrides`, `theme`, `popupAutoCloseSeconds`, `menuStyle`, `checkUpdates`, `rewriteTone`, `highlightPointer`, `saveScreenshots`, `screenshotFolder`, `shotBox`, `voiceCommands`, `voiceShortcut`, `chatShortcut`, `voiceReadAnswer`, `agentShortcut`, `agentControl`. Added since: `popupClickClose`, `mainAction` (an action id, empty for automatic), `hiddenTools` (`screenshot`, `ocr`). Unknown fields are preserved on write. A BOM at the start of the file is tolerated on read.
 
 ## 2.5 Prompts
 

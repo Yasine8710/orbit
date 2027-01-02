@@ -295,6 +295,10 @@
           <div class="ctl"><input id="menuscale" type="range" min="70" max="150" step="5" /><span id="menuscalelabel" class="val"></span></div>
         </div>
         <div class="row">
+          <label class="name" for="mainact">Main action<small>First in the menu, and the one on the selection button. Automatic chooses by what you select</small></label>
+          <div class="ctl"><select id="mainact" style="width:160px"></select></div>
+        </div>
+        <div class="row">
           <label class="name" for="selbtn">Floating selection button<small>Show a small Orbit button near text you select. The Orbit mark opens the menu; the other half runs the action that fits: Translate for a word, Explain for a sentence, Summarize for a paragraph</small></label>
           <div class="ctl"><input id="selbtn" class="switch" type="checkbox" role="switch" aria-checked="false" /></div>
         </div>
@@ -351,6 +355,10 @@
         <div class="row">
           <label class="name" for="popupclose">Auto-close popup<small>0 = never</small></label>
           <div class="ctl"><input id="popupclose" type="number" min="0" max="120" step="1" inputmode="numeric" style="width:72px" /><span class="val">seconds</span></div>
+        </div>
+        <div class="row">
+          <label class="name" for="clickclose">Close on outside click<small>A click anywhere else closes the answer once it is finished</small></label>
+          <div class="ctl"><input id="clickclose" class="switch" type="checkbox" role="switch" /></div>
         </div>
       </div>
       <p class="note">Click a shortcut, then press the new keys. Esc cancels.</p>
@@ -466,6 +474,17 @@
       <p class="sect">Default actions</p>
       <div class="group" id="builtinlist"></div>
       <p class="note" id="hiddenrow" hidden>Deleted actions: <span id="hiddenlist"></span></p>
+      <p class="sect">Screen tools</p>
+      <div class="group">
+        <div class="row">
+          <label class="name" for="tool-screenshot">Screenshot<small>Shown in the menu</small></label>
+          <div class="ctl"><input id="tool-screenshot" class="switch" type="checkbox" role="switch" data-tool="screenshot" /></div>
+        </div>
+        <div class="row">
+          <label class="name" for="tool-ocr">Screen text<small>Shown in the menu</small></label>
+          <div class="ctl"><input id="tool-ocr" class="switch" type="checkbox" role="switch" data-tool="ocr" /></div>
+        </div>
+      </div>
       <p class="sect">Your actions</p>
       <div class="group" id="actlist"></div>
       <p class="ctl" style="margin: 12px 6px 0"><button id="actadd" class="pill" type="button">Add action</button><span id="actcap" class="state"></span></p>
@@ -608,6 +627,7 @@
   const ownRoom = () => MAX_RING - [...$("builtinlist").querySelectorAll(".act")].filter((c) => !c.hidden).length;
   let providers = [], hasKey = {}, defaults = {}, loaded = false, provider = "", savedVoice = "";
   let actionIcons = [], typeIcons = {};
+  const tools = document.querySelectorAll("[data-tool]");
 
   // Status toast: successes fade by themselves, problems stay until the next message.
   let toast;
@@ -866,9 +886,12 @@
     $("agentctl").checked = d.settings.agentControl;
     $("updates").checked = d.settings.checkUpdates;
     $("popupclose").value = d.settings.popupAutoCloseSeconds;
+    $("clickclose").checked = d.settings.popupClickClose;
+    for (const t of tools) t.checked = !d.settings.hiddenTools.includes(t.dataset.tool);
     showHist(d.historyCount);
     fillBuiltins(d.builtins, d.settings.builtinOverrides || {});
     fillActions(d.settings.customActions || []);
+    fillMain(d.settings.mainAction);
     savedVoice = d.settings.voice;
     $("tts").value = d.settings.ttsProvider;
     fillVoices();
@@ -1037,12 +1060,13 @@
       del.setAttribute("aria-label", "Delete " + (name.value || "action"));
     };
     sync();
-    name.oninput = () => { sync(); refreshParents(); later(); }; // sub-option choices show action names
+    name.oninput = () => { sync(); refreshParents(); fillMain(); later(); }; // both lists show action names
     prompt.oninput = () => { sync(); later(); };
     reset.onclick = () => {
       name.value = def.label;
       prompt.value = def.prompt;
       sync();
+      fillMain();
       save();
     };
     del.onclick = () => {
@@ -1159,8 +1183,20 @@
       sel.disabled = hasSubs;
     }
   }
+  // Every action that is on the menu itself can be the main one; when it leaves the menu, the choice is Automatic again.
+  function fillMain(want = $("mainact").value) {
+    const sel = $("mainact");
+    sel.textContent = "";
+    sel.add(new Option("Automatic", ""));
+    for (const c of document.querySelectorAll("#builtinlist .act, #actlist .act")) {
+      if (!c.hidden && !c.dataset.parent) sel.add(new Option(c.querySelector("input").value || c.dataset.id, c.dataset.id));
+    }
+    sel.value = want;
+    if (sel.selectedIndex < 0) sel.value = "";
+  }
   function refreshActions() {
     refreshParents();
+    fillMain();
     const own = [...$("actlist").querySelectorAll(".act")];
     const n = own.filter((c) => !c.dataset.parent).length;
     const room = ownRoom();
@@ -1291,6 +1327,9 @@
       agentControl: $("agentctl").checked,
       checkUpdates: $("updates").checked,
       popupAutoCloseSeconds: $("popupclose").value.trim() === "" ? NaN : Number($("popupclose").value),
+      popupClickClose: $("clickclose").checked,
+      mainAction: $("mainact").value,
+      hiddenTools: [...tools].filter((t) => !t.checked).map((t) => t.dataset.tool),
       ttsProvider: $("tts").value,
       voice: $("voice").value,
       rate: parseFloat($("rate").value),
@@ -1389,6 +1428,9 @@
   $("agentctl").onchange = save;
   $("updates").onchange = save;
   $("popupclose").oninput = later;
+  $("clickclose").onchange = save;
+  $("mainact").onchange = save;
+  for (const t of tools) t.onchange = save;
   function showHist(n) {
     $("histcount").textContent = n ? n + " saved on this PC" : "Off by default. Stored only on this PC, deleted after 7 days";
     $("histclear").disabled = !n;

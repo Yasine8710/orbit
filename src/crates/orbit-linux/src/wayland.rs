@@ -189,6 +189,8 @@ fn open() -> Option<Helper> {
     )
     .ok()?;
     let active = atom("_NET_ACTIVE_WINDOW")?;
+    let hear = ChangeWindowAttributesAux::new().event_mask(EventMask::PROPERTY_CHANGE);
+    conn.change_window_attributes(root, &hear).ok()?;
     conn.flush().ok()?;
     Some(Helper {
         root,
@@ -222,7 +224,18 @@ fn read(h: &'static Helper) {
                 *lock(&DOWN) = keys::keymap().unwrap_or([0; 32]);
                 FOCUSED.store(true, SeqCst);
             }
-            Event::FocusOut(e) if e.mode == NotifyMode::NORMAL => FOCUSED.store(false, SeqCst),
+            // Orbit gives the keyboard back only after clearing FOCUSED, so here someone took it: a click in an app.
+            Event::FocusOut(e) if e.mode == NotifyMode::NORMAL => {
+                if FOCUSED.swap(false, SeqCst) {
+                    crate::wheel::pressed(None);
+                }
+            }
+            // Over an X11 app the holder is not used: the keyboard left it for a Wayland app.
+            Event::PropertyNotify(e)
+                if e.atom == h.active && front_window() != 0 && keys::grab_foreground() == 0 =>
+            {
+                crate::wheel::pressed(None);
+            }
             Event::KeyRelease(e) => {
                 lock(&DOWN)[usize::from(e.detail / 8)] &= !(1 << (e.detail % 8))
             }
