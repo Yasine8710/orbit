@@ -27,8 +27,9 @@ const FONTS: [(&str, &[u8]); 4] = [
 /// The family names the UI's CSS asks for, in order.
 const SEGOE: [&str; 3] = ["Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI"];
 
-/// For letters Selawik lacks, such as Russian ones: the CSS asks for `system-ui` next, and WebKit hands that name to fontconfig,
-/// which answers DejaVu whatever font the desktop uses. DejaVu is so wide that words were cut off. The first one installed wins.
+/// For letters Selawik lacks, such as Russian ones. The CSS asks for `system-ui` next. Distributions list "Segoe UI" under that
+/// name, so it gave Selawik again and the letters came from the last resort, DejaVu, which is so wide that words were cut off.
+/// The first of these that is installed wins.
 const SYSTEM_UI: [&str; 6] = [
     "Ubuntu Sans",
     "Ubuntu",
@@ -83,19 +84,24 @@ fn config(dir: &Path, base: Option<&Path>) -> String {
     let include = base
         .map(|p| p.display().to_string())
         .unwrap_or_else(|| "/etc/fonts/fonts.conf".into());
-    let alias = |name: &str, fonts: &[&str]| {
-        let fonts: String = fonts
-            .iter()
-            .map(|f| format!("<family>{f}</family>"))
-            .collect();
-        format!(
-            "  <alias binding=\"strong\"><family>{name}</family><prefer>{fonts}</prefer></alias>\n"
-        )
-    };
-    let mut aliases: String = SEGOE.iter().map(|f| alias(f, &["Selawik"])).collect();
-    aliases += &alias("system-ui", &SYSTEM_UI);
+    let aliases: String = SEGOE
+        .iter()
+        .map(|f| {
+            format!(
+                "  <alias binding=\"strong\"><family>{f}</family><prefer><family>Selawik</family></prefer></alias>\n"
+            )
+        })
+        .collect();
+    let fonts: String = SYSTEM_UI
+        .iter()
+        .map(|f| format!("<string>{f}</string>"))
+        .collect();
+    // `prepend_first`: before whatever the system's files already put in front of the name.
+    let system_ui = format!(
+        "  <match><test name=\"family\"><string>system-ui</string></test><edit name=\"family\" mode=\"prepend_first\" binding=\"strong\">{fonts}</edit></match>\n"
+    );
     format!(
-        "<?xml version=\"1.0\"?>\n<!DOCTYPE fontconfig SYSTEM \"urn:fontconfig:fonts.dtd\">\n<fontconfig>\n  <include ignore_missing=\"yes\">{}</include>\n  <dir>{}</dir>\n{aliases}</fontconfig>\n",
+        "<?xml version=\"1.0\"?>\n<!DOCTYPE fontconfig SYSTEM \"urn:fontconfig:fonts.dtd\">\n<fontconfig>\n  <include ignore_missing=\"yes\">{}</include>\n  <dir>{}</dir>\n{aliases}{system_ui}</fontconfig>\n",
         xml(&include),
         xml(&dir.display().to_string())
     )
@@ -122,7 +128,7 @@ mod tests {
             )));
         }
         assert!(c.contains(
-            "<family>system-ui</family><prefer><family>Ubuntu Sans</family><family>Ubuntu</family>"
+            "<string>system-ui</string></test><edit name=\"family\" mode=\"prepend_first\" binding=\"strong\"><string>Ubuntu Sans</string>"
         ));
         let own = config(Path::new("/a&b"), Some(Path::new("/home/u/my.conf")));
         assert!(own.contains(">/home/u/my.conf</include>") && own.contains("<dir>/a&amp;b</dir>"));
