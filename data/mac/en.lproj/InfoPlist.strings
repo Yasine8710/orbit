@@ -1,0 +1,2 @@
+/* Why macOS asks for the microphone. */
+NSMicrophoneUsageDescription = "Orbit records only while you hold a voice shortcut or dictate in the chat, and sends the recording to Google Gemini to turn it into text.";

@@ -427,8 +427,8 @@ pub fn describe(s: &Step) -> String {
         AgentAction::Scroll { amount } => {
             format!("Scroll {}", if *amount > 0 { "down" } else { "up" })
         }
-        AgentAction::OpenApp { name } => format!("Open {}", cut(name)),
-        AgentAction::OpenUrl { url } => format!("Open {}", cut(url)),
+        AgentAction::OpenApp { name } => format!("Open \"{}\"", cut(name)),
+        AgentAction::OpenUrl { url } => format!("Open \"{}\"", cut(url)),
         AgentAction::Done { summary } => summary.clone(),
         AgentAction::Fail { reason } => reason.clone(),
     };

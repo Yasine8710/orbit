@@ -91,7 +91,8 @@ pub enum Ev {
     StopSpeaking,
     SpeakText(String, bool),
     SpeakAnswer(String),
-    SpeakTest(String, f64),
+    /// Voice, speed, and whether that voice speaks the interface language.
+    SpeakTest(String, f64, bool),
     /// Linux system voices: a script for a page, answering its speechSynthesis call.
     #[cfg(target_os = "linux")]
     Tts(Win, String),
@@ -2440,13 +2441,19 @@ fn main() {
                 let cfg = app.shared.store.load_settings();
                 app.speak(target, &text, &cfg.voice, cfg.rate, true);
             }
-            Ev::SpeakTest(voice, rate) => {
+            Ev::SpeakTest(voice, rate, own) => {
                 if app.is_speaking() {
                     app.stop_speaking();
                 } else {
+                    let sample = "This is how Orbit will read your text aloud.";
+                    let lang = if own {
+                        app.ui_lang
+                    } else {
+                        orbit_core::i18n::UiLang::En
+                    };
                     app.speak(
                         target,
-                        "This is how Orbit will read your text aloud.",
+                        &orbit_core::i18n::tr(lang, sample, &[]),
                         &voice,
                         rate,
                         false,

@@ -415,6 +415,55 @@ mod tests {
     }
 
     #[test]
+    fn russian_has_every_computer_control_step_and_provider() {
+        use crate::agent::{describe, AgentAction as A, Step};
+        let t = build(UiLang::Ru, System::Windows);
+        let click = |right, double| A::Click {
+            x: 1.0,
+            y: 1.0,
+            right,
+            double,
+        };
+        let acts = [
+            click(false, false),
+            click(true, false),
+            click(false, true),
+            A::Type { text: "42".into() },
+            A::Key { combo: "f5".into() },
+            A::Scroll { amount: 3 },
+            A::Scroll { amount: -3 },
+            A::OpenApp { name: "1C".into() },
+            A::OpenUrl {
+                url: "https://ya.ru".into(),
+            },
+        ];
+        let english = Regex::new("[A-Za-z]{4,}").unwrap();
+        for action in acts {
+            for (say, risky) in [("", false), ("", true), ("Шаг", false), ("Шаг", true)] {
+                let say = say.to_string();
+                let said = describe(&Step {
+                    action: action.clone(),
+                    say,
+                    risky,
+                });
+                let ru = tr_in(&t, &said, &[]).replace("https", "");
+                assert!(!english.is_match(&ru), "{said} -> {ru}");
+            }
+        }
+        for p in crate::settings::PROVIDERS {
+            assert!(!tr_in(&t, p.label, &[]).contains("local"), "{}", p.label);
+        }
+        assert_ne!(
+            tr(
+                UiLang::Ru,
+                "This is how Orbit will read your text aloud.",
+                &[]
+            ),
+            "This is how Orbit will read your text aloud."
+        );
+    }
+
+    #[test]
     fn locales_map_to_languages() {
         assert_eq!(locale_to_ui_lang("fr-FR"), UiLang::Fr);
         assert_eq!(locale_to_ui_lang("ar_SA"), UiLang::Ar);

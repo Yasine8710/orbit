@@ -21,8 +21,8 @@ import urllib.request
 import ApplicationServices as AX
 import objc
 import Quartz as Q
-from AppKit import (NSApplicationActivationPolicyAccessory, NSBitmapImageRep, NSDate, NSPasteboard, NSRunLoop,
-                    NSRunningApplication)
+from AppKit import (NSApplicationActivationPolicyAccessory, NSBitmapImageRep, NSBundle, NSDate, NSPasteboard,
+                    NSRunLoop, NSRunningApplication)
 
 ORBIT, PID, PORT, WORK, OUT = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4], sys.argv[5]
 LOG = os.path.join(OUT, "orbit.log")
@@ -946,6 +946,10 @@ def languages():
 
 def russian():
     """The interface in Russian: the menus, the card and Settings show Cyrillic text and the menu runs as before."""
+    bundle = NSBundle.bundleWithPath_(ORBIT.split("/Contents/")[0])  # what macOS itself shows, such as the microphone question
+    for user, want in (("ru-RU", "ru"), ("en-US", "en"), ("fr-FR", "en")):
+        got = NSBundle.preferredLocalizationsFromArray_forPreferences_(bundle.localizations(), [user])[0]
+        check(got == want, "macOS would use %s for a user with %s" % (got, user))
     path, before = configured(uiLanguage="ru")
     try:
         stop()

@@ -64,7 +64,7 @@
     ollamaPull: (m) => send("ollama-pull", m),
     ollamaPullCancel: () => send("ollama-pull-cancel"),
     listModels: (u) => call("settings-models", u),
-    speakTest: (v, r) => call("settings-speak-test", v, r),
+    speakTest: (v, r, own) => call("settings-speak-test", v, r, own),
     updateStatus: () => call("settings-update-status"),
     updateCheck: () => call("settings-update-check"),
     updateOpen: () => send("settings-update-open"),

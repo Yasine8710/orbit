@@ -133,6 +133,8 @@
   ["Keep model loaded", "Держать модель загруженной"],
   ["How long Ollama holds the model in memory after an answer. Orbit always frees it when you quit", "Сколько Ollama держит модель в памяти после ответа. При выходе Orbit всегда освобождает её"],
   ["Ollama default", "Как в Ollama"],
+  ["Ollama (local)", "Ollama (локально)"],
+  ["This is how Orbit will read your text aloud.", "Так Orbit будет читать ваш текст вслух."],
   ["Free it right away", "Выгружать сразу"],
   ["15 minutes", "15 минут"],
   ["1 hour", "1 час"],
@@ -396,7 +398,7 @@
   ["Ignored if you edited the Rewrite prompt", "Не действует, если вы изменили запрос «Переписать»"],
   ["Default", "Обычный"],
   ["Formal", "Деловой"],
-  ["Casual", "Непринуждённый"],
+  ["Casual", "Дружеский"],
   ["Short", "Кратко"],
   ["Highlight pointer", "Подсвечивать указатель"],
   ["Brackets flash around it when a shortcut fires", "Уголки вспыхивают вокруг него, когда срабатывает сочетание"],
@@ -480,7 +482,7 @@
   ["Theme must be System, Light or Dark.", "Оформление может быть системным, светлым или тёмным."],
   ["Keep at least one action.", "Оставьте хотя бы одно действие."],
   ["Menu style must be Ring, Stack, Arc or Dock.", "Вид меню: кольцо, стопка, дуга или панель."],
-  ["Rewrite tone must be Default, Formal, Casual or Short.", "Тон: обычный, деловой, непринуждённый или краткий."],
+  ["Rewrite tone must be Default, Formal, Casual or Short.", "Тон: обычный, деловой, дружеский или краткий."],
   ["Text alignment is not valid.", "Недопустимое выравнивание текста."],
   ["Text direction is not valid.", "Недопустимое направление текста."],
   ["No keyring is running (GNOME Keyring or KWallet), so the key was not saved.", "Связка ключей не запущена (GNOME Keyring или KWallet), поэтому ключ не сохранён."],
@@ -582,6 +584,12 @@
   {"src": "^Chat shortcut needs a function key \\(F1 to F24\\), or a modifier \\((.+?), (.+?) or (.+?)\\) plus a key\\.$", "to": "Для чата нужна функциональная клавиша (F1-F24) либо {a}, {b} или {c} и ещё одна клавиша.", "slots": ["a", "b", "c"]},
   {"src": "^Auto-close must be a whole number from 0 to (.+?) seconds\\.$", "to": "Время до закрытия должно быть целым числом от 0 до {n} секунд.", "slots": ["n"]},
   {"src": "^Font size must be between (.+?) and (.+?)\\.$", "to": "Размер шрифта должен быть от {a} до {b}.", "slots": ["a", "b"]},
-  {"src": "^(.+?) \\(key (.+?)\\)$", "to": "{x} (клавиша {n})", "slots": ["x", "n"]}
+  {"src": "^(.+?) \\(key (.+?)\\)$", "to": "{x} (клавиша {n})", "slots": ["x", "n"]},
+  {"src": "^(.+?) — Press (.+?)$", "to": "{s} — нажать {k}", "slots": ["s", "k"]},
+  {"src": "^(.+?) — Scroll down$", "to": "{s} — прокрутить вниз", "slots": ["s"]},
+  {"src": "^(.+?) — Scroll up$", "to": "{s} — прокрутить вверх", "slots": ["s"]},
+  {"src": "^(.+?) — Open \"(.+?)\"$", "to": "{s} — открыть «{x}»", "slots": ["s", "x"]},
+  {"src": "^Press (.+?)$", "to": "Нажать {k}", "slots": ["k"]},
+  {"src": "^Open \"(.+?)\"$", "to": "Открыть «{x}»", "slots": ["x"]}
  ]
 }
