@@ -1518,5 +1518,195 @@
    "OK",
    "好"
   ]
+ ],
+ "ru": [
+  [
+   "System follows Windows",
+   "«Системное» следует за macOS"
+  ],
+  [
+   "Start with Windows",
+   "Открывать при входе"
+  ],
+  [
+   "The key is encrypted by Windows and sent only to",
+   "Ключ хранится в вашей Связке ключей и отправляется только в"
+  ],
+  [
+   "Read any selection aloud with a natural neural voice (Gemini), or a Windows voice.",
+   "Читает вслух любой выделенный текст естественным нейросетевым голосом (Gemini) или голосом системы."
+  ],
+  [
+   "Windows voices (offline)",
+   "Голоса системы (без интернета)"
+  ],
+  [
+   "Automatic (Windows default)",
+   "Автоматически (голос системы по умолчанию)"
+  ],
+  [
+   "Privacy: with Gemini voices, the text you read aloud is sent to Google using your Gemini key (add it under Provider). Windows voices keep everything on this PC.",
+   "Конфиденциальность: с голосами Gemini текст для чтения отправляется в Google с вашим ключом Gemini (добавьте его в разделе «Провайдер ИИ»). С голосами системы всё остаётся на этом Mac."
+  ],
+  [
+   "With Windows voices, text in another script, such as Russian, Arabic or Chinese, switches to a matching voice when one is installed. Press the shortcut again or Esc to stop.",
+   "С голосами системы для текста на другой письменности, например русской, арабской или китайской, выбирается подходящий голос, если он установлен. Нажмите сочетание ещё раз или Esc, чтобы остановить."
+  ],
+  [
+   "Text recognition is not available. Add a language with text recognition in Windows Settings, Time & language.",
+   "Распознавание текста недоступно на этом Mac."
+  ],
+  [
+   "Microphone access is blocked. Check Windows Settings, Privacy, Microphone.",
+   "Доступ к микрофону запрещён. Включите Orbit в Системных настройках: «Конфиденциальность и безопасность», «Микрофон»."
+  ],
+  [
+   "No Windows voice available.",
+   "Нет доступных голосов системы."
+  ],
+  [
+   "The key is optional. It is encrypted by Windows and sent only to this server. When you run an action, the selected text goes to the same server.",
+   "Ключ необязателен. Он хранится в вашей Связке ключей и отправляется только на этот сервер. Когда вы запускаете действие, выделенный текст уходит на этот же сервер."
+  ],
+  [
+   "Asks GitHub for a newer version and downloads it in the background. Sends no data. You choose when to restart",
+   "Спрашивает у GitHub о новой версии и показывает ссылку на неё. Данные не отправляются"
+  ],
+  [
+   "- Orbit checks GitHub for a newer version at startup and daily and downloads it in the background. It sends no data, asks before restarting, and you can turn it off in Settings.",
+   "- Orbit проверяет новую версию на GitHub при запуске и раз в день и показывает ссылку на неё. Он не отправляет никаких данных, и это можно выключить в настройках."
+  ],
+  [
+   "Keys to press, for example Ctrl+Shift+T or Win+D",
+   "Клавиши, например Command+Shift+T или Control+Up"
+  ],
+  [
+   "Enter keys such as Ctrl+Shift+T or Win+D.",
+   "Введите клавиши, например Command+Shift+T или Control+Up."
+  ],
+  [
+   "Alt + Right-click",
+   "Option + правая кнопка"
+  ],
+  [
+   "Ctrl + Right-click",
+   "Control + правая кнопка"
+  ],
+  [
+   "Off by default. Stored only on this PC, deleted after 7 days",
+   "По умолчанию выключено. Хранится только на этом Mac и удаляется через 7 дней"
+  ],
+  [
+   "Bring your own key. It stays on this PC.",
+   "Используйте свой ключ. Он остаётся на этом Mac."
+  ],
+  [
+   "Ollama is not running, or not installed on this PC. Start it, or get it from ollama.com.",
+   "Ollama не запущена или не установлена на этом Mac. Запустите её или скачайте с ollama.com."
+  ],
+  [
+   "Runs on this PC through Ollama (127.0.0.1:11434). Nothing leaves your computer.",
+   "Работает на этом Mac через Ollama (127.0.0.1:11434). Ничего не покидает ваш компьютер."
+  ],
+  [
+   "History is opt-in and currently off. Turn on Keep history in General to save results on this PC.",
+   "История включается по желанию и сейчас выключена. Включите «Вести историю» в разделе «Общие», чтобы сохранять результаты на этом Mac."
+  ],
+  [
+   "Esc closes · Ctrl+Alt+V replaces your selection",
+   "Esc закрывает · Control+Option+V заменяет выделенный текст"
+  ],
+  [
+   "- The selected text is sent to the AI provider you choose in Settings (Anthropic, Google Gemini or OpenAI; with Ollama it stays on this PC). Their own terms and privacy policy apply.",
+   "- Выделенный текст отправляется провайдеру ИИ, которого вы выбрали в настройках (Anthropic, Google Gemini или OpenAI; с Ollama он остаётся на этом Mac). Действуют их условия и политика конфиденциальности."
+  ],
+  [
+   "- To read your selection, Orbit briefly copies it with Ctrl+C and then restores your clipboard. A clipboard manager may record that copy.",
+   "- Чтобы прочитать выделенный текст, Orbit на мгновение копирует его через Command+C, а затем восстанавливает буфер обмена. Менеджер буфера обмена может сохранить эту копию."
+  ],
+  [
+   "- Your API key is stored encrypted on this PC and is only sent to the provider.",
+   "- Ваш ключ API хранится на этом Mac в зашифрованном виде и отправляется только провайдеру."
+  ],
+  [
+   "Open Settings from the tray icon to add your API key.",
+   "Чтобы добавить ключ API, откройте настройки через значок в строке меню."
+  ],
+  [
+   "The answer streams in next to your pointer. Press Ctrl+Alt+C to copy it, Ctrl+Alt+V to replace your selection, or Esc to close it.",
+   "Ответ появляется рядом с указателем по мере написания. Нажмите Control+Option+C, чтобы скопировать его, Control+Option+V, чтобы заменить выделенный текст, или Esc, чтобы закрыть."
+  ],
+  [
+   "Press Ctrl+Alt+F under an answer to type a question about it, such as \"shorter\" or \"explain it simpler\", then press Enter. The new answer replaces the old one. Esc closes just the input.",
+   "Нажмите Control+Option+F под ответом, чтобы задать вопрос о нём, например «короче» или «объясни проще», и нажмите Enter. Новый ответ заменит старый. Esc закрывает только поле ввода."
+  ],
+  [
+   "While Popup follows pointer is on, the answer box moves with your pointer, so use its shortcuts instead of clicking: Ctrl+Alt+C copies and closes, Ctrl+Alt+F asks a follow-up. Turn the option off in Settings to keep the box where it appeared. A long answer stops following by itself so you can scroll it.",
+   "Когда включено «Окно следует за указателем», окно ответа движется вместе с указателем, поэтому вместо щелчков используйте сочетания: Control+Option+C копирует и закрывает, Control+Option+F задаёт уточняющий вопрос. Выключите этот параметр в настройках, чтобы окно оставалось на месте. Длинный ответ сам перестаёт двигаться, чтобы его можно было прокрутить."
+  ],
+  [
+   "Ctrl+Alt+C copies the answer, Ctrl+Alt+V replaces your selection with it, Ctrl+Alt+D or Esc closes it, and Ctrl+Alt+S opens Settings after an error. Esc works at any time before the box closes by itself.",
+   "Control+Option+C копирует ответ, Control+Option+V заменяет им выделенный текст, Control+Option+D или Esc закрывает его, а Control+Option+S открывает настройки после ошибки. Esc работает в любой момент, пока окно не закрылось само."
+  ],
+  [
+   "Orbit lives in the tray",
+   "Orbit живёт в строке меню"
+  ],
+  [
+   "Orbit runs quietly in the background. Double-click its icon in the tray to open Settings, or right-click it for the menu: Open chat, Show tutorial, Quit Orbit and more. It checks for updates by itself and asks before restarting.",
+   "Orbit тихо работает в фоне. Щёлкните его значок в строке меню, чтобы открыть меню: «Настройки», «Открыть чат», «Показать обучение», «Выйти из Orbit» и другое. Он сам проверяет обновления и показывает ссылку на новую версию."
+  ],
+  [
+   "Open Settings, AI provider, and paste a key from Google Gemini, Anthropic or OpenAI. Or choose Ollama to run a model on your PC, with no key.",
+   "Откройте настройки, раздел «Провайдер ИИ», и вставьте ключ Google Gemini, Anthropic или OpenAI. Или выберите Ollama, чтобы запускать модель на своём Mac без ключа."
+  ],
+  [
+   "This address is not on this PC: the selected text goes over the network to that machine. Use only a server you trust.",
+   "Этот адрес не на этом Mac: выделенный текст уйдёт по сети на другой компьютер. Используйте только сервер, которому доверяете."
+  ],
+  [
+   "{n} saved on this PC",
+   "Сохранено на этом Mac: {n}"
+  ],
+  [
+   "Select text first, then hold {key} and say \"make this shorter\" or \"translate it\". Orbit works on your selection, and Ctrl+Alt+V pastes the answer over it. Turn on Read voice answers aloud in Settings to hear the answer too.",
+   "Сначала выделите текст, затем удерживайте {key} и скажите «сделай короче» или «переведи». Orbit работает с выделенным текстом, а Control+Option+V вставляет ответ вместо него. Включите в настройках «Читать голосовые ответы вслух», чтобы ещё и слышать ответ."
+  ],
+  [
+   "Optional and off by default. Turn it on in Settings, then hold {key} and say a task, such as \"open Notepad\". Orbit shows a plan, you approve it once, then it uses your real mouse and keyboard. Every step sends a screenshot to Google Gemini. Esc stops it.",
+   "По желанию, по умолчанию выключено. Включите в настройках, затем удерживайте {key} и назовите задачу, например «открой TextEdit». Orbit покажет план, вы один раз его одобрите, и он начнёт работать вашими настоящими мышью и клавиатурой. На каждом шаге снимок экрана отправляется в Google Gemini. Esc останавливает."
+  ],
+  [
+   "Orbit needs the Accessibility permission",
+   "Orbit нужно разрешение «Универсальный доступ»"
+  ],
+  [
+   "With it Orbit reads the text you select, only when you ask, and pastes the answer when you press the replace shortcut. Turn on Orbit in System Settings, Privacy & Security, Accessibility.",
+   "С ним Orbit читает выделенный текст, только когда вы просите, и вставляет ответ, когда вы нажимаете сочетание замены. Включите Orbit в Системных настройках: «Конфиденциальность и безопасность», «Универсальный доступ»."
+  ],
+  [
+   "If Orbit is already on in the list, remove it with the minus button and add it again. macOS can ask for this after an update.",
+   "Если Orbit уже включён в списке, удалите его кнопкой «минус» и добавьте снова. macOS может попросить об этом после обновления."
+  ],
+  [
+   "Orbit needs the Screen Recording permission. Turn on Orbit in System Settings, Privacy & Security, Screen Recording, then open Orbit again.",
+   "Orbit нужно разрешение «Запись экрана». Включите Orbit в Системных настройках: «Конфиденциальность и безопасность», «Запись экрана», затем откройте Orbit снова."
+  ],
+  [
+   "Open System Settings",
+   "Открыть Системные настройки"
+  ],
+  [
+   "Yes",
+   "Да"
+  ],
+  [
+   "No",
+   "Нет"
+  ],
+  [
+   "OK",
+   "ОК"
+  ]
  ]
 }

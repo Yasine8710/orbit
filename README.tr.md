@@ -208,7 +208,7 @@ Kısayolları Ayarlar’dan değiştirebilirsiniz.
 <summary><b>Hangi dilleri destekliyor?</b></summary>
 <br>
 
-Orbit 111 dile çeviri yapar. Arayüz için İngilizce, Fransızca, İspanyolca, Almanca, Arapça, Farsça, Türkçe ve Basitleştirilmiş Çince seçenekleri bulunur. Türkçeyi seçmek için **Ayarlar → Genel → Arayüz dili** (Settings → General → Interface language) bölümünü açın.
+Orbit 111 dile çeviri yapar. Arayüz için İngilizce, Fransızca, İspanyolca, Almanca, Arapça, Farsça, Türkçe, Rusça ve Basitleştirilmiş Çince seçenekleri bulunur. Türkçeyi seçmek için **Ayarlar → Genel → Arayüz dili** (Settings → General → Interface language) bölümünü açın.
 
 </details>
 

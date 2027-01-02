@@ -1057,7 +1057,7 @@
       if (def) reset.hidden = name.value === def.label && prompt.value === def.prompt;
       count.textContent = prompt.value.length + " / 500";
       card.setAttribute("aria-label", name.value || "Custom action");
-      del.setAttribute("aria-label", "Delete " + (name.value || "action"));
+      del.setAttribute("aria-label", window.orbit.tr("Delete") + " " + (name.value || "action"));
     };
     sync();
     name.oninput = () => { sync(); refreshParents(); fillMain(); later(); }; // both lists show action names
@@ -1247,7 +1247,7 @@
       $("builtinlist").appendChild(card);
     }
   }
-  const NEW_PROMPT = "Describe what to do with the selected text.";
+  const NEW_PROMPT = window.orbit.tr("Describe what to do with the selected text.");
   function fillActions(list) {
     $("actlist").textContent = "";
     for (const a of list) $("actlist").appendChild(actionCard(a));
@@ -1259,7 +1259,7 @@
     const own = [...$("actlist").querySelectorAll(".act")];
     const top = own.filter((c) => !c.dataset.parent).length;
     const room = [...$("builtinlist").querySelectorAll(".act")].filter((c) => !c.hidden).map((c) => c.dataset.id).find((p) => own.filter((c) => c.dataset.parent === p).length < MAX_SUB);
-    const card = actionCard({ id, label: "New action", prompt: NEW_PROMPT, parent: top < ownRoom() ? "" : room });
+    const card = actionCard({ id, label: window.orbit.tr("New action"), prompt: NEW_PROMPT, parent: top < ownRoom() ? "" : room });
     $("actlist").appendChild(card);
     refreshActions();
     const input = card.querySelector("input");
@@ -1441,7 +1441,7 @@
   const histTab = $("tab-history");
   const fmtTime = (at) => new Date(at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
   const histMatch = (e, q) => !q || [e.action, e.provider, e.input, e.output].some((s) => s.toLowerCase().includes(q));
-  const histText = (cls, text) => { const p = document.createElement("p"); p.className = "hist-text " + cls; p.textContent = text; return p; };
+  const histText = (cls, text) => { const p = document.createElement("p"); p.className = "hist-text " + cls; p.setAttribute("data-notr", ""); p.textContent = text; return p; };
   function renderHist() {
     const list = $("histlist"), q = $("histsearch").value.trim().toLowerCase();
     const rows = histAll.filter((e) => histMatch(e, q));

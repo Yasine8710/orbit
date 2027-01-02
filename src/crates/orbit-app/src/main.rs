@@ -2043,10 +2043,12 @@ fn main() {
     // The installer adds WebView2 when it is missing; a portable copy has no installer, so it says what is needed.
     #[cfg(windows)]
     if wry::webview_version().is_err() {
+        let lang = current_ui(&store::Store::new());
+        let t = |s: &str| orbit_core::i18n::tr(lang, s, &[]);
         if sys::dialog::ask_yes_no(
             "Orbit",
-            "Orbit needs the Microsoft WebView2 runtime, which is missing on this PC.",
-            "Open Microsoft's download page? Start Orbit again once it is installed.",
+            &t("Orbit needs the Microsoft WebView2 runtime, which is missing on this PC."),
+            &t("Open Microsoft's download page? Start Orbit again once it is installed."),
         ) {
             sys::shell::open_url("https://developer.microsoft.com/microsoft-edge/webview2/");
         }

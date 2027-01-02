@@ -305,6 +305,7 @@
     $("copyicon").hidden = false;
     $("doneicon").hidden = true;
     body.setAttribute("role", s.kind === "error" ? "alert" : "status");
+    body.toggleAttribute("data-notr", s.kind === "result"); // an answer such as "close" is not interface text
     body.textContent = bodyText(s);
     body.classList.remove("fade");
     void body.offsetWidth;
@@ -348,6 +349,7 @@
     streamed = true;
     $("card").classList.remove("wait");
     $("body").classList.add("live");
+    $("body").setAttribute("data-notr", "");
     $("body").textContent = text;
     $("body").scrollTop = $("body").scrollHeight;
     requestAnimationFrame(() => { fit(); requestAnimationFrame(hint); });
